@@ -1,77 +1,51 @@
-# LLM Wiki
+# LLM Wiki 색인
 
-A pattern for building personal knowledge bases using LLMs.
+`camera-hal-sw-newsletter` 시스템 지식베이스. query 시 이 색인에서 관련 페이지를 먼저 찾고
+드릴다운한다. 스키마는 [[AGENTS]], 진입점은 [[overview]].
 
-This is an idea file, it is designed to be copy pasted to your own LLM Agent (e.g. OpenAI Codex, Claude Code, OpenCode / Pi, or etc.). Its goal is to communicate the high level idea, but your agent will build out the specifics in collaboration with you.
+## Overview
 
-## The core idea
+- [[overview]] — AOSP Camera HAL 뉴스레터 정적 사이트와 Node newsroom 자동화 저장소의 전체 개요(발행 파이프라인, 결정론적 선정 vs LLM, 발행 안전 원칙, src/ layer).
 
-Most people's experience with LLMs and documents looks like RAG: you upload a collection of files, the LLM retrieves relevant chunks at query time, and generates an answer. This works, but the LLM is rediscovering knowledge from scratch on every question. There's no accumulation. Ask a subtle question that requires synthesizing five documents, and the LLM has to find and piece together the relevant fragments every time. Nothing is built up. NotebookLM, ChatGPT file uploads, and most RAG systems work this way.
+## Entities (무엇이 존재하는가)
 
-The idea here is different. Instead of just retrieving from raw documents at query time, the LLM **incrementally builds and maintains a persistent wiki** — a structured, interlinked collection of markdown files that sits between you and the raw sources. When you add a new source, the LLM doesn't just index it for later retrieval. It reads it, extracts the key information, and integrates it into the existing wiki — updating entity pages, revising topic summaries, noting where new data contradicts old claims, strengthening or challenging the evolving synthesis. The knowledge is compiled once and then *kept current*, not re-derived on every query.
+- [[pipeline]] — source registry부터 사람 merge·GitHub Pages까지, 각 단계가 검토용 artifact를 남기는 발행 파이프라인의 단계별 흐름.
+- [[shared]] — cross-cutting 런타임/도메인 기반 layer(common·collect·domain·evidence·sources·llm·adapters·cli·tooling·config·data).
+- [[collector]] — candidate 수집 layer. news-sources.json 기반 후보 수집 → collected-news/ artifact와 raw candidate PR body.
+- [[discovery]] — Gemini source discovery layer: proposal 기반 source 승격, 중복/품질 점수화, source fact 추출, seed evidence, usage budget, fail-closed evidence 검증.
+- [[generator-select]] — candidate 점수화·shortlist·composition gate·publish mode를 코드로 판정하고 LLM용 article-capsule을 만드는 결정론적 선정 layer.
+- [[generator-reporter]] — LLM reporter layer: article building, source-binding 정책, article section 계약, background context, weekly 빌드.
+- [[generator-editor]] — editor layer: LLM editor 초안 출력 계약 검증·결정론 수선·weekly 병합·section 조립(LLM 변동성·schema 호환성에 민감).
+- [[generator-quality]] — 발행 가능 여부를 판정하는 결정론 quality 게이트(claim matching·section binding·stale claim·composition).
+- [[generator-repair]] — LLM repair를 기사 정체성 보존 텍스트 편집으로만 제한하는 repair-patch contract layer.
+- [[generator-render]] — 정적 newsletter 렌더링, article image resolver·fallback 계약, weekly 페이지·SEO·sitemap·image audit.
+- [[generator-validate]] — 발행 직전 산출물을 결정론적으로 검사하는 post-generation validator layer.
+- [[generator-publish]] — 파이프라인 실행 진입점과 PR body·status·artifact manifest·public-state reconciliation·실패 분류를 만드는 발행 CLI orchestrator.
+- [[state-stores]] — 파이프라인 운영 state 저장소(source-monitor-registry, source-snapshots, article-exposure-history).
+- [[github-workflows]] — newsroom PR 워크플로 00~03, validate-site, pages-deploy의 secret 처리·PR 기반 발행·publication-state label.
 
-This is the key difference: **the wiki is a persistent, compounding artifact.** The cross-references are already there. The contradictions have already been flagged. The synthesis already reflects everything you've read. The wiki keeps getting richer with every source you add and every question you ask.
+## Concepts (아이디어·계약·정책)
 
-You never (or rarely) write the wiki yourself — the LLM writes and maintains all of it. You're in charge of sourcing, exploration, and asking the right questions. The LLM does all the grunt work — the summarizing, cross-referencing, filing, and bookkeeping that makes a knowledge base actually useful over time. In practice, I have the LLM agent open on one side and Obsidian open on the other. The LLM makes edits based on our conversation, and I browse the results in real time — following links, checking the graph view, reading the updated pages. Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase.
+- [[publish-safety-contract]] — quality gate 비하향, 출처/날짜 근거 없는 main 발행 금지, 임의 이미지 URL·main 직접 push·Secrets 외부 키 금지 등 비협상 발행 안전 규칙.
+- [[deterministic-selection-vs-llm]] — main 선정은 결정론적 코드, 보강은 LLM, hard blocker 최종 방어선은 결정론적 validator.
+- [[quality-gate-llm-handoff]] — 편집 품질 판정은 fact-checker(LLM)로, 결정론 코드는 안전 검사만. 발행 후 validate-llm-publication-quality.js가 LLM judge로 P1/P2만 PR 차단.
+- [[weekly-newsletter-model]] — 데일리→ISO 주 단위 위클리 전환: 주 키·경로 도출, daily 자체 포함, 결정론+LLM 중복 병합, https 이미지 동기화.
+- [[config-driven-policy]] — 발행 정책 단일 출처 newsletter-policy.json + source registry news-sources.json, docs 동기화 규칙.
+- [[llm-provider-operation]] — default gemini, scheduled run은 code default·repo variable override 무시, Pro 모델 runtime 차단, provider 차이 adapters/llm/ 격리.
+- [[review-pr-publish-flow]] — 파이프라인은 리뷰용 PR artifact만 생성, 사람 merge 시에만 발행(자동 발행 없음, PR 생성 ≠ 발행 준비).
+- [[reason-codes-and-failure-modes]] — 생성 에러를 failure_stage/failure_class로 분류, diagnostics-only 발행차단 원인, public-state 정합화 복구.
 
-This can apply to a lot of different contexts. A few examples:
+## Sources (읽은 원본 요약)
 
-- **Personal**: tracking your own goals, health, psychology, self-improvement — filing journal entries, articles, podcast notes, and building up a structured picture of yourself over time.
-- **Research**: going deep on a topic over weeks or months — reading papers, articles, reports, and incrementally building a comprehensive wiki with an evolving thesis.
-- **Reading a book**: filing each chapter as you go, building out pages for characters, themes, plot threads, and how they connect. By the end you have a rich companion wiki. Think of fan wikis like [Tolkien Gateway](https://tolkiengateway.net/wiki/Main_Page) — thousands of interlinked pages covering characters, places, events, languages, built by a community of volunteers over years. You could build something like that personally as you read, with the LLM doing all the cross-referencing and maintenance.
-- **Business/team**: an internal wiki maintained by LLMs, fed by Slack threads, meeting transcripts, project documents, customer calls. Possibly with humans in the loop reviewing updates. The wiki stays current because the LLM does the maintenance that no one on the team wants to do.
-- **Competitive analysis, due diligence, trip planning, course notes, hobby deep-dives** — anything where you're accumulating knowledge over time and want it organized rather than scattered.
+- [[claude-md]] — CLAUDE.md: 발행 원칙·AGENTS.md 정본 체계·명령어·아키텍처·config 정책·LLM 운영·컨벤션.
+- [[agents-root]] — AGENTS.md(root): 발행 안전성·encoding/shell·PR scope·fixture trust·scoped AGENTS 정책 정본.
+- [[agents-src]] — src/AGENTS.md: layer 구성·한 방향 의존·safety deterministic validation·review-publication guardrail·fixture trust.
+- [[agents-workflows]] — .github/workflows/AGENTS.md: secret 처리·PR 기반 발행·publication-state label.
+- [[agents-state]] — state/AGENTS.md: 운영 state 계약과 검증 규칙.
+- [[agents-docs]] — docs/AGENTS.md: 한국어 작성·중간 산출물 배제·정본 문서 통합 규칙.
+- [[agents-articles-content]] — articles/content/AGENTS.md: generated/review artifact 4단계 retention과 대량 수정 금지.
+- [[newsroom-workflow]] — docs/NEWSROOM_WORKFLOW.md: role 기반 파이프라인 운영·stage별 model routing·thinking budget·cost report·3-stage 발행 흐름.
+- [[newsletter-policy-json]] — newsletter-policy.json: article count·bucket·selection window·quality threshold·hard-fail 조건.
 
-## Architecture
-
-There are three layers:
-
-**Raw sources** — your curated collection of source documents. Articles, papers, images, data files. These are immutable — the LLM reads from them but never modifies them. This is your source of truth.
-
-**The wiki** — a directory of LLM-generated markdown files. Summaries, entity pages, concept pages, comparisons, an overview, a synthesis. The LLM owns this layer entirely. It creates pages, updates them when new sources arrive, maintains cross-references, and keeps everything consistent. You read it; the LLM writes it.
-
-**The schema** — a document (e.g. CLAUDE.md for Claude Code or AGENTS.md for Codex) that tells the LLM how the wiki is structured, what the conventions are, and what workflows to follow when ingesting sources, answering questions, or maintaining the wiki. This is the key configuration file — it's what makes the LLM a disciplined wiki maintainer rather than a generic chatbot. You and the LLM co-evolve this over time as you figure out what works for your domain.
-
-## Operations
-
-**Ingest.** You drop a new source into the raw collection and tell the LLM to process it. An example flow: the LLM reads the source, discusses key takeaways with you, writes a summary page in the wiki, updates the index, updates relevant entity and concept pages across the wiki, and appends an entry to the log. A single source might touch 10-15 wiki pages. Personally I prefer to ingest sources one at a time and stay involved — I read the summaries, check the updates, and guide the LLM on what to emphasize. But you could also batch-ingest many sources at once with less supervision. It's up to you to develop the workflow that fits your style and document it in the schema for future sessions.
-
-**Query.** You ask questions against the wiki. The LLM searches for relevant pages, reads them, and synthesizes an answer with citations. Answers can take different forms depending on the question — a markdown page, a comparison table, a slide deck (Marp), a chart (matplotlib), a canvas. The important insight: **good answers can be filed back into the wiki as new pages.** A comparison you asked for, an analysis, a connection you discovered — these are valuable and shouldn't disappear into chat history. This way your explorations compound in the knowledge base just like ingested sources do.
-
-**Lint.** Periodically, ask the LLM to health-check the wiki. Look for: contradictions between pages, stale claims that newer sources have superseded, orphan pages with no inbound links, important concepts mentioned but lacking their own page, missing cross-references, data gaps that could be filled with a web search. The LLM is good at suggesting new questions to investigate and new sources to look for. This keeps the wiki healthy as it grows.
-
-## Indexing and logging
-
-Two special files help the LLM (and you) navigate the wiki as it grows. They serve different purposes:
-
-**index.md** is content-oriented. It's a catalog of everything in the wiki — each page listed with a link, a one-line summary, and optionally metadata like date or source count. Organized by category (entities, concepts, sources, etc.). The LLM updates it on every ingest. When answering a query, the LLM reads the index first to find relevant pages, then drills into them. This works surprisingly well at moderate scale (~100 sources, ~hundreds of pages) and avoids the need for embedding-based RAG infrastructure.
-
-**log.md** is chronological. It's an append-only record of what happened and when — ingests, queries, lint passes. A useful tip: if each entry starts with a consistent prefix (e.g. `## [2026-04-02] ingest | Article Title`), the log becomes parseable with simple unix tools — `grep "^## \[" log.md | tail -5` gives you the last 5 entries. The log gives you a timeline of the wiki's evolution and helps the LLM understand what's been done recently.
-
-## Optional: CLI tools
-
-At some point you may want to build small tools that help the LLM operate on the wiki more efficiently. A search engine over the wiki pages is the most obvious one — at small scale the index file is enough, but as the wiki grows you want proper search. [qmd](https://github.com/tobi/qmd) is a good option: it's a local search engine for markdown files with hybrid BM25/vector search and LLM re-ranking, all on-device. It has both a CLI (so the LLM can shell out to it) and an MCP server (so the LLM can use it as a native tool). You could also build something simpler yourself — the LLM can help you vibe-code a naive search script as the need arises.
-
-## Tips and tricks
-
-- **Obsidian Web Clipper** is a browser extension that converts web articles to markdown. Very useful for quickly getting sources into your raw collection.
-- **Download images locally.** In Obsidian Settings → Files and links, set "Attachment folder path" to a fixed directory (e.g. `raw/assets/`). Then in Settings → Hotkeys, search for "Download" to find "Download attachments for current file" and bind it to a hotkey (e.g. Ctrl+Shift+D). After clipping an article, hit the hotkey and all images get downloaded to local disk. This is optional but useful — it lets the LLM view and reference images directly instead of relying on URLs that may break. Note that LLMs can't natively read markdown with inline images in one pass — the workaround is to have the LLM read the text first, then view some or all of the referenced images separately to gain additional context. It's a bit clunky but works well enough.
-- **Obsidian's graph view** is the best way to see the shape of your wiki — what's connected to what, which pages are hubs, which are orphans.
-- **Marp** is a markdown-based slide deck format. Obsidian has a plugin for it. Useful for generating presentations directly from wiki content.
-- **Dataview** is an Obsidian plugin that runs queries over page frontmatter. If your LLM adds YAML frontmatter to wiki pages (tags, dates, source counts), Dataview can generate dynamic tables and lists.
-- The wiki is just a git repo of markdown files. You get version history, branching, and collaboration for free.
-
-## Why this works
-
-The tedious part of maintaining a knowledge base is not the reading or the thinking — it's the bookkeeping. Updating cross-references, keeping summaries current, noting when new data contradicts old claims, maintaining consistency across dozens of pages. Humans abandon wikis because the maintenance burden grows faster than the value. LLMs don't get bored, don't forget to update a cross-reference, and can touch 15 files in one pass. The wiki stays maintained because the cost of maintenance is near zero.
-
-The human's job is to curate sources, direct the analysis, ask good questions, and think about what it all means. The LLM's job is everything else.
-
-The idea is related in spirit to Vannevar Bush's Memex (1945) — a personal, curated knowledge store with associative trails between documents. Bush's vision was closer to this than to what the web became: private, actively curated, with the connections between documents as valuable as the documents themselves. The part he couldn't solve was who does the maintenance. The LLM handles that.
-
-
-## Note
-
-This document is intentionally abstract. It describes the idea, not a specific implementation. The exact directory structure, the schema conventions, the page formats, the tooling — all of that will depend on your domain, your preferences, and your LLM of choice. Everything mentioned above is optional and modular — pick what's useful, ignore what isn't. For example: your sources might be text-only, so you don't need image handling at all. Your wiki might be small enough that the index file is all you need, no search engine required. You might not care about slide decks and just want markdown pages. You might want a completely different set of output formats. The right way to use this is to share it with your LLM agent and work together to instantiate a version that fits your needs. The document's only job is to communicate the pattern. Your LLM can figure out the rest.
 ---
-*이 페이지는 [`llm-wiki.md`](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/llm-wiki.md)에서 자동 생성됩니다. 여기서 직접 편집한 내용은 다음 동기화 때 덮어써집니다 — 원본 파일을 수정하세요.*
+*마지막 갱신: 2026-06-19*
