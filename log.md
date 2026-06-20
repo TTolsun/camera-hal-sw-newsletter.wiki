@@ -34,3 +34,14 @@
 - 거짓 양성 회피(수정 안 함): #648은 `common/aosp-camera-scope.js` re-export shim만 삭제했고 [[shared]]가 나열하는 `domain/aosp-camera-scope.js` 정본 모듈(26KB)은 그대로 존재 → clean. #661 timeout(`callWithTimeout`/`geminiCallTimeoutMs`)은 [[llm-provider-operation]]·[[shared]]가 retry 루프를 서술하지 않아 stale claim 아님 → 미수록(다음 ingest 대상).
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: ① #661 LLM 호출 wall-clock timeout(`callWithTimeout`, `geminiCallTimeoutMs` 기본 480000ms=8분, timeout 시 같은 모델 재시도 없이 다음 fallback) → [[llm-provider-operation]]에 retry/timeout 섹션 추가, ② #574 weekly 비용 실측(평소 ~$0.17, 간헐 outlier ~$1.25=runaway 출력토큰) 반영.
+
+## [2026-06-21] lint | 전체 wiki(35페이지) — #652·#651 merge 후 점검 + 경량 coverage refresh
+
+- 기계 검사 통과: frontmatter·`derived_from` 경로 존재·BOM 없음(`verify.js`), 끊긴 위키링크·orphan·index 누락·repo 상대링크 0(`lint.js`, 35페이지 0 findings).
+- 의미 검사(2026-06-21 1차 lint 이후 merge분 대조 — #652 schema-drift 감지(PR #664) · #651 claim-level salvage(PR #665)): **stale claim 0건**. 두 변경 모두 기존 위키 문장을 거짓으로 만들지 않음(claim 바인딩은 여전히 fail-closed가 원칙, schema 호환성 이슈 존재 서술도 유효) → '거짓 수정'이 아니라 '신규 동작 미수록'이라, 위키를 코드에 충실히 맞추기 위한 경량 coverage 추가로 처리.
+- 추가한 coverage(신규 동작 반영):
+  - #652: [[llm-provider-operation]]에 호출 실패 분류 단락 추가(`timeout`=다음 fallback / `schema_incompatible`=`isSchemaComplexityError`로 too-many-states 감지·fail-fast, 영구 vs 일시 오류 구분), `derived_from`에 `src/shared/llm/llm-errors.js` 추가.
+  - #651: [[generator-quality]]에 claim-level salvage 한 문장 추가(resolved·allowed 지원 evidence가 있고 유일 blocker가 redundant `unknown_evidence_id`일 때만 advisory 강등, 그 외 fail-closed 유지), `derived_from`에 `claim-source-binding.js` 명시.
+- 거짓 양성 회피(수정 안 함): [[reason-codes-and-failure-modes]]의 failure_class(provider/adapter/domain) 분류는 `schema_incompatible`(lastStatus 라벨)과 층위가 달라 불변. [[generator-editor]]의 "editor schema 특정 모델만 수용" 서술도 여전히 유효(존재 사실 서술).
+- repo-level follow-up: 없음.
+- 다음 ingest 제안(잔여): #661 timeout은 이번에 [[llm-provider-operation]]에 함께 반영됨(해소). 남은 후보 — #574 weekly 비용 실측 수치 반영, #658 장기 observability(`report:publish-reliability`).
