@@ -24,3 +24,13 @@
   - 저위험 정정: [[generator-editor]] 검증 순서(public_article→article_sections), [[generator-select]] 게이트 출력 키 위치, [[generator-validate]] CLAUDE.md 오귀속, [[quality-gate-llm-handoff]] image-fallback은 비차단 soft, [[overview]] fallback 실제 경로(`articles/` 접두).
 - repo-level follow-up(wiki는 원본 미수정): `docs/NEWSROOM_WORKFLOW.md` 본문이 thinking budget(reporter 512/repair 1024/factcheck 2048/judge 1024)·editor temperature 0.4·cost 0.2/0.35·weekly cadence에서 코드(runtime-config.js)와 어긋남 → [[newsroom-workflow]] note에 코드 정본 명시. CLAUDE.md/AGENTS.md의 fallback 경로 약식 표기도 동일.
 - 다음 ingest 제안: ① `runtime-config.js` DEFAULT_RUNTIME_CONFIG 재인용(budget/temperature/cost), ② #574 weekly 운영 결과(비용 ~$1.25/run 등) 반영, ③ `docs/NEWSROOM_WORKFLOW.md` 본문 갱신 추적.
+
+## [2026-06-21] lint | 전체 wiki(35페이지) — 2026-06-20 lint 이후 변경분 점검
+
+- 기계 검사 통과: frontmatter·`derived_from` 경로 존재·BOM 없음(`verify.js`), 끊긴 위키링크·orphan·index 누락·repo 상대링크 0(`lint.js`, 35페이지 0 findings).
+- 의미 검사(직전 lint 이후 merge분 대조 — #661 LLM wall-clock timeout · #648 aosp shim 제거 · #662 neural ISP 소스 +3): 1 drift 수정, 나머지 clean.
+- 수정한 drift:
+  - 소스 수: `news-sources.json` 약 62→65개(#662로 MicroISP/PyNET/MAI Learned ISP seed 3개 추가) ([[config-driven-policy]]).
+- 거짓 양성 회피(수정 안 함): #648은 `common/aosp-camera-scope.js` re-export shim만 삭제했고 [[shared]]가 나열하는 `domain/aosp-camera-scope.js` 정본 모듈(26KB)은 그대로 존재 → clean. #661 timeout(`callWithTimeout`/`geminiCallTimeoutMs`)은 [[llm-provider-operation]]·[[shared]]가 retry 루프를 서술하지 않아 stale claim 아님 → 미수록(다음 ingest 대상).
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: ① #661 LLM 호출 wall-clock timeout(`callWithTimeout`, `geminiCallTimeoutMs` 기본 480000ms=8분, timeout 시 같은 모델 재시도 없이 다음 fallback) → [[llm-provider-operation]]에 retry/timeout 섹션 추가, ② #574 weekly 비용 실측(평소 ~$0.17, 간헐 outlier ~$1.25=runaway 출력토큰) 반영.
