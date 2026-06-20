@@ -4,9 +4,9 @@
 
 실제 키 예시:
 - `articlePolicy.mainArticleCount` = `{ "min": 1, "max": 5 }`, bucket은 `primaryCameraStack.buckets`(`direct_aosp_camera`, `camera_driver_image_pipeline`, `android_platform_camera_adjacent`)와 `supportingMainBuckets`, `forbiddenMainBuckets`(`generic_tech_watchlist`)로 정의.
-- `selectionWindowPolicy` = `primarySelectionDays:7`, `fallbackSelectionDays:21`, `referenceContextDays:90`.
+- `selectionWindowPolicy` = `primarySelectionDays:7`, `fallbackSelectionDays:21`, `referenceContextDays:35`.
 - `qualityGatePolicy.threshold` = `60`, `hardFailConditions`에 `source-less main article`, `source candidate binding failure`, `missing dated evidence`, `fact-check must_fix` 등 11개 조건.
-- weekly 발행 관련은 `weeklyArticlePolicy`(`dailyNewArticleLimit:3`, `weeklyArticleLimit:10`)에 분리되어 있다(참고: [[weekly-newsletter-model]]).
+- weekly 발행 관련은 `weeklyArticlePolicy`(`dailyNewArticleLimit:5`, `weeklyArticleLimit:10`)에 분리되어 있다(참고: [[weekly-newsletter-model]]).
 
 [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)은 별도의 source registry로, `schemaVersion:2`, 카테고리를 뉴스레터 섹션으로 매핑하는 `sectionMap`, 그리고 약 62개 source 항목을 담은 `sources` 배열로 구성된다. 각 source는 `priority`, `reliability`, `mainArticlePolicy`, `linkedEvidencePolicy` 같은 수집·검증용 메타데이터를 가진다.
 
@@ -16,4 +16,4 @@ README와 docs에 들어 있는 정책 텍스트는 이 JSON에서 생성된 산
 
 ---
 **출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)  
-*마지막 갱신: 2026-06-19*
+*마지막 갱신: 2026-06-20*

@@ -14,9 +14,9 @@ post-generation validator layer로, 발행 직전 산출물을 결정론적으�
 - `validate-public-newsletter.js` — 공개 newsletter artifact와 article contract를 검사한다.
 - `validate-llm-publication-quality.js` — 유일하게 LLM(`callLlmJson`)을 호출해 발행 품질을 판정하는 검사로, P1/P2/P3 severity를 다룬다.
 
-CLAUDE.md는 이 layer를 "site/quality/archive/url-parity/localization/seo/pr-body/public-newsletter/llm-publication-quality"로 서술하나, 코드에는 그 밖에 `validate-external-images.js`(이미지 URL 검증)도 함께 존재한다.
+CLAUDE.md는 `validate`를 "encoding, hygiene, fixtures, policy, config, site, quality, localization, ..."로만 요약하며(CLAUDE.md:41) validator를 일일이 나열하지는 않는다. 실제 이 layer의 validator는 위에 나열한 9개에 더해 `validate-external-images.js`(외부 이미지 URL 검증)까지 총 10개이며, 그 정본 목록은 package.json의 `validate:*` 스크립트(`validate:site`/`quality`/`archive`/`url-parity`/`localization`/`seo`/`public`/`llm-publication-quality`/`images`)다.
 
 연결: [[publish-safety-contract]], [[generator-publish]], [[generator-quality]], [[review-pr-publish-flow]]. 원본 안전 규칙은 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) 참고.
 
 ---
-*마지막 갱신: 2026-06-19*
+*마지막 갱신: 2026-06-20*

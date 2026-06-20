@@ -27,7 +27,7 @@ src/shared/data/news-sources.json (source registry, source of truth)
 
 - **어떤 단계도 `main`에 자동 발행하지 않습니다.** 실제 발행은 사람이 승인한 PR을 `main`에 merge할 때만 일어납니다. ([[publish-safety-contract]], [[review-pr-publish-flow]])
 - 출처 없는 main article, 날짜 근거 없이 main으로 승격된 watch/reference page는 발행하지 않습니다.
-- article image를 임의 URL로 대체하지 않고 resolver와 `assets/images/fallback/` 계약을 따릅니다.
+- article image를 임의 URL로 대체하지 않고 resolver와 `assets/images/fallback/`(실제 디스크 경로는 `articles/assets/images/fallback/`. CLAUDE.md/AGENTS.md가 약식 표기를 쓴다) 계약을 따릅니다.
 - quality gate나 threshold를 통과시키려고 낮추지 않습니다.
 - `GEMINI_API_KEY`/`INTERNAL_LLM_API_KEY`는 GitHub Secrets 이외의 경로에서 읽지 않습니다.
 
@@ -46,4 +46,4 @@ src/shared/data/news-sources.json (source registry, source of truth)
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/) · [src/generator/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/)  
-*마지막 갱신: 2026-06-19*
+*마지막 갱신: 2026-06-20*
