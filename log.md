@@ -67,3 +67,12 @@
 - 거짓 양성 회피(수정 안 함): PR2~#676의 publication_mode/homepage_visibility 어휘 단일화(소비자들이 `publication-mode.js` 정본 상수를 import)는 위키가 "어느 파일이 mode를 정의한다"고 주장하지 않아 stale claim 없음 → clean. [[reason-codes-and-failure-modes]]의 4개 상태·diagnostics-only 조건·`reconcilePublicState` 복구 동작 서술은 behavior-preserving이라 모두 유효.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: ① 신규 `publication-state-schema.js`(발행 상태 단일 진실원: 4 PUBLIC_STATES + run mode + artifact 정책 + 순수 `classifyPublicState`/`resolvePublicStateFields`, `requiresEditorReview`/`archiveSync` 1급 필드)를 [[state-stores]] 또는 신규 concept 페이지로 별도 ingest 검토, ② 잔여 — #574 weekly 비용 실측 수치, #658 장기 observability.
+
+## [2026-06-21] lint | 재검증 + GitHub Wiki 발행 (repo-health-review 위임)
+
+- 기계 검사 통과: `verify.js`(frontmatter·derived_from 경로 존재·BOM 없음), `lint.js`(35페이지 0 findings).
+- 의미 검사: 35페이지 clean, **신규 drift 0**. 같은 날 #650 PR(#672~#676) merge 후 lint에서 [[generator-publish]]·[[reason-codes-and-failure-modes]] 2페이지를 이미 수정·반영했고, main 코드와 재대조 결과 두 페이지가 현재 schema 모듈(`publication-state-schema.js`의 `classifyPublicState`/`resolvePublicStateFields` 단일 진실원, reconcile은 I/O만)을 정확히 서술 → 잔여 drift 없음.
+- 수정한 drift: 없음(이미 당일 반영 완료).
+- 거짓 양성 회피: #650 후속 PR #678(`STATE_OUTPUT_CONTRACT`/`assertPublicStateOutput` 추가)은 아직 main 미merge라 위키가 언급하지 않는 것이 정상 — merge 후 후속 lint 대상.
+- repo-level follow-up: 없음.
+- 발행: 앞선 #672~#676 lint의 수정분이 GitHub Wiki 발행 대기 상태였음(auto-mode 분류기 차단). 사용자 승인으로 `node llm-wiki/sync-to-github-wiki.js` 실행해 발행.
