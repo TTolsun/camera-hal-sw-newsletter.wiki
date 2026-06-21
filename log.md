@@ -56,3 +56,14 @@
 - 거짓 양성 회피(수정 안 함): [[generator-publish]] line 26의 source-effectiveness/source-quality-diagnosis 진단 CLI 언급은 여전히 사실(파일 존재) → clean. 두 진단 파일의 byte-identical 10 helper를 `diagnostics-helpers.js`로 추출했으나 내부 helper라 위키 주장과 무관. discovery 술어/image-audit 중복 제거도 모두 내부 구현이라 stale claim 아님.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: ① `src/generator/publish/orchestrator-reporter-normalize.js`(reporter 출력 정규화·image provenance 복원·editor section 정규화 24함수)와 `src/generator/diagnostics/diagnostics-helpers.js`(진단 공용 10 helper) 신규 모듈 → [[generator-publish]] derived_from/커버 반영 검토, ② #574 weekly 비용 실측 수치(잔여).
+
+## [2026-06-21] lint | #650 발행 상태 schema 단일화 5개 PR(#672~#676) merge 후 점검
+
+- 기계 검사 통과: `verify.js`(frontmatter·derived_from 경로 존재·BOM 없음), `lint.js`(35페이지 0 findings).
+- 의미 검사: 35페이지 중 **2 drift 수정**, 나머지 clean. 지배적 원인: PR1(#672)이 발행 상태 분류 로직을 신규 순수 모듈 `src/generator/publish/publication-state-schema.js`로 추출하고 `public-state-reconciliation.js`는 그것을 import해 I/O만 수행하도록 이전(`PUBLIC_STATES`/`RUN_MODES`/`RECONCILIATION_ACTIONS`/`classifyPublicState`/`resolvePublicStateFields`/`latestDiagnosticsOnly` 정의가 schema로 이동).
+- 수정한 drift:
+  - [[generator-publish]]: "`public-state-reconciliation.js`가 `PUBLIC_STATES`…를 **정의해**" → 이제 거짓(정의는 schema로 이동). "발행 상태 분류의 단일 진실원은 `publication-state-schema.js`(순수 로직), reconcile은 import해 디스크 구조·retention·index·archive I/O 수행"으로 수정 + `derived_from`에 `publication-state-schema.js` 추가.
+  - [[reason-codes-and-failure-modes]]: `classifyLatestPublicState`는 reconcile에 wrapper로 여전히 존재(동작 불변)하나 분류 규칙 정의가 schema로 이동 → "분류 규칙 자체는 `publication-state-schema.js`의 `classifyPublicState`가 정의, reconcile이 I/O를 더해 호출" 한 절 추가 + `derived_from`에 schema 추가, `updated` 2026-06-21.
+- 거짓 양성 회피(수정 안 함): PR2~#676의 publication_mode/homepage_visibility 어휘 단일화(소비자들이 `publication-mode.js` 정본 상수를 import)는 위키가 "어느 파일이 mode를 정의한다"고 주장하지 않아 stale claim 없음 → clean. [[reason-codes-and-failure-modes]]의 4개 상태·diagnostics-only 조건·`reconcilePublicState` 복구 동작 서술은 behavior-preserving이라 모두 유효.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: ① 신규 `publication-state-schema.js`(발행 상태 단일 진실원: 4 PUBLIC_STATES + run mode + artifact 정책 + 순수 `classifyPublicState`/`resolvePublicStateFields`, `requiresEditorReview`/`archiveSync` 1급 필드)를 [[state-stores]] 또는 신규 concept 페이지로 별도 ingest 검토, ② 잔여 — #574 weekly 비용 실측 수치, #658 장기 observability.
