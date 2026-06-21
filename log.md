@@ -76,3 +76,13 @@
 - 거짓 양성 회피: #650 후속 PR #678(`STATE_OUTPUT_CONTRACT`/`assertPublicStateOutput` 추가)은 아직 main 미merge라 위키가 언급하지 않는 것이 정상 — merge 후 후속 lint 대상.
 - repo-level follow-up: 없음.
 - 발행: 앞선 #672~#676 lint의 수정분이 GitHub Wiki 발행 대기 상태였음(auto-mode 분류기 차단). 사용자 승인으로 `node llm-wiki/sync-to-github-wiki.js` 실행해 발행.
+
+## [2026-06-22] lint | #684(generationStatus 추출) merge 후 + GitHub Wiki 발행 (repo-health-review 위임)
+
+- 기계 검사: `verify.js`·`lint.js` 통과(frontmatter·derived_from 경로·BOM·끊긴 링크·orphan·index, 35페이지 0 findings).
+- 의미 검사: 32 콘텐츠 페이지 중 **1 drift 수정**, 나머지 clean. 지배적 원인: #655 god-file 분할 후속(#681/#682/#683 leaf 추출 + #684 generationStatus 추출)으로 orchestrator 줄수·모듈 목록이 stale.
+- 수정한 drift:
+  - [[generator-publish]] line20: god-file `gemini-newsroom-newsletter.js` "약 3,900줄"→"약 3,560줄"(실측 3,555). `orchestrator-*.js` 모듈 목록을 현재 9개(reporter-match·reporter-normalize·judge-helpers·repair-plan·section-locking·editor-retry-contract·completion·generation-status·shared-helpers)로 갱신 + 신규 `orchestrator-generation-status.js`(생성 등급 PASS/UNDERFILLED_NEEDS_FIX/NEEDS_FIX/QUALITY_NEEDS_FIX 결정 순수 분류기 `classifyGenerationStatus`, #655) 한 문장 추가. `updated` 2026-06-22.
+- 거짓 양성 회피(수정 안 함): line22 "publish/generation status는 `publish-status.js`/`write-generation-status-output.js`가 만든다"는 status artifact 빌더 서술로 여전히 유효(generationStatus 등급 분류기 추출과 별개 개념). [[reason-codes-and-failure-modes]]·[[review-pr-publish-flow]]는 generationStatus 분류 추출과 무관(failure classification / PR 발행 흐름 서술)이라 clean. log.md의 과거 줄수 항목(line55)은 append-only 이력이라 미수정.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: 신규 `orchestrator-generation-status.js`는 [[generator-publish]] 커버로 충분(별도 페이지 불요). 잔여 — #574 weekly 비용 실측 수치.
