@@ -45,3 +45,14 @@
 - 거짓 양성 회피(수정 안 함): [[reason-codes-and-failure-modes]]의 failure_class(provider/adapter/domain) 분류는 `schema_incompatible`(lastStatus 라벨)과 층위가 달라 불변. [[generator-editor]]의 "editor schema 특정 모델만 수용" 서술도 여전히 유효(존재 사실 서술).
 - repo-level follow-up: 없음.
 - 다음 ingest 제안(잔여): #661 timeout은 이번에 [[llm-provider-operation]]에 함께 반영됨(해소). 남은 후보 — #574 weekly 비용 실측 수치 반영, #658 장기 observability(`report:publish-reliability`).
+
+## [2026-06-21] lint | 코드스멜 리팩터링 후 점검 (discovery 배럴 제거 · god-file Module 1 추출 · 중복 제거)
+
+- 기계 검사: `verify.js` FAIL→OK, `lint.js` 1 finding→0. 삭제한 `src/discovery/index.js`로 끊긴 `derived_from`·repo 링크 1건이 유일한 발견.
+- 의미 검사: 35페이지 중 2 drift 수정, 나머지 clean. 지배적 원인: `src/discovery/index.js` re-export 배럴 제거 + god-file 축소.
+- 수정한 drift:
+  - [[discovery]]: `src/discovery/index.js`(linked-evidence 8개 모듈을 `../shared/evidence/`에서 re-export하던 배럴)가 삭제됨. `derived_from`에서 제거하고, 본문 "index.js가 8개를 re-export" 주장을 "linked-evidence 본체는 [[shared]]의 `src/shared/evidence/`에 있고 discovery 코드(예: seed-evidence.js가 link-classifier를 직접 import)가 직접 소비, 배럴은 제거됨"으로 수정.
+  - [[generator-publish]]: god-file `gemini-newsroom-newsletter.js` 약 4330→약 3,900줄(순수 helper 클러스터 24함수를 `orchestrator-reporter-normalize.js`로 분리). `orchestrator-*.js` 분리 서술 한 문장 추가.
+- 거짓 양성 회피(수정 안 함): [[generator-publish]] line 26의 source-effectiveness/source-quality-diagnosis 진단 CLI 언급은 여전히 사실(파일 존재) → clean. 두 진단 파일의 byte-identical 10 helper를 `diagnostics-helpers.js`로 추출했으나 내부 helper라 위키 주장과 무관. discovery 술어/image-audit 중복 제거도 모두 내부 구현이라 stale claim 아님.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: ① `src/generator/publish/orchestrator-reporter-normalize.js`(reporter 출력 정규화·image provenance 복원·editor section 정규화 24함수)와 `src/generator/diagnostics/diagnostics-helpers.js`(진단 공용 10 helper) 신규 모듈 → [[generator-publish]] derived_from/커버 반영 검토, ② #574 weekly 비용 실측 수치(잔여).
