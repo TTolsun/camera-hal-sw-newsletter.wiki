@@ -149,3 +149,7 @@
 ## [2026-06-23] lint | #706(repair-failure artifacts 추출) merge 후 + 발행 (issue-655 슬라이스)
 
 - 기계 검사 통과. 1 drift([[generator-publish]]): writeReviewableRepairFailureArtifacts(207줄)→orchestrator-repair-failure-artifacts.js(byte-identical, clean importer, re-export 유지). god-file "약 1,837줄"→"약 1,635줄".
+
+## [2026-06-23] lint | #707(terminal/image/failure 헬퍼 추출) merge 후 + 발행 (issue-655 슬라이스)
+
+- 기계 검사 통과. 1 drift([[generator-publish]]): 7개 head/tail 헬퍼→3개 역할 모듈(terminal-contracts·image-warnings·terminal-failure, byte-identical, clean importer). god-file "약 1,635줄"→"약 1,446줄".
