@@ -157,3 +157,7 @@
 ## [2026-06-23] lint | #708·#709(in-main finalize + publish-decision 블록 추출) merge 후 + 발행 (issue-655 슬라이스)
 
 - 기계 검사 통과. 1 drift([[generator-publish]]): main() 내부 post-loop 결정론 블록 2개(finalizeDraftAfterAttempts→orchestrator-finalize.js, decidePublishReadinessAndWriteStatus→orchestrator-publish-decision.js, byte-identical, local 스레딩). god-file "약 1,446줄"→"약 1,275줄"(main() 890). top-level 함수는 전부 추출 완료, 잔여는 main() attempt-loop spine.
+
+## [2026-06-23] lint | #710(in-loop editor stage 추출, sentinel) merge 후 + 발행
+
+- 1 drift([[generator-publish]]): attempt 루프 editor stage→orchestrator-editor-stage.js(early-return을 reviewableReturn sentinel로, byte-identical). god-file "약 1,275줄"→"약 1,255줄".
