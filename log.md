@@ -161,3 +161,8 @@
 ## [2026-06-23] lint | #710(in-loop editor stage 추출, sentinel) merge 후 + 발행
 
 - 1 drift([[generator-publish]]): attempt 루프 editor stage→orchestrator-editor-stage.js(early-return을 reviewableReturn sentinel로, byte-identical). god-file "약 1,275줄"→"약 1,255줄".
+
+## [2026-06-23] lint | #711(in-loop repair+completion passes 추출, #655 ≤1000 달성) merge 후 + 발행
+
+- 기계 검사 통과. 1 drift([[generator-publish]]): attempt 루프 repair+completion 패스를 runRepairAndCompletionPasses로 추출(2 sentinel·20-local 스레딩, byte-identical). **god-file "약 1,255줄"→"약 944줄" — #655 thin-dispatcher 목표(≤1000) 달성, main() 564줄.** 세션 누적 2676→944, orchestrator-* 모듈 31개로 역할별 분리 완료.
+- 다음 ingest 제안: #655 종료. main()은 이제 얇은 orchestration spine(setup→attempt loop[runEditorStage/fact-check/runRepairAndCompletionPasses]→finalizeDraftAfterAttempts→decidePublishReadinessAndWriteStatus→terminal routing).
