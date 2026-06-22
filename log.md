@@ -132,3 +132,8 @@
 - 의미 검사: 1 drift 수정([[generator-publish]] 한정). #702로 buildGenerationStatus·recordEditorSemanticStatus·editorSemanticStatusExtra·selectionStatusExtra 4개가 orchestrator-status-builders.js로 분리(byte-동등, deps 전부 import라 주입0, god-file re-export 유지).
 - 수정: god-file "약 2,490줄"→"약 2,269줄"(실측 2,269) + 모듈목록에 status-builders 추가.
 - 다음: #655 남은 슬라이스 진행 시 재대조.
+
+## [2026-06-23] lint | #703(recovery/review-package writer 추출) merge 후 + 발행 (issue-655 슬라이스)
+
+- 기계 검사 통과(35페이지 0 findings).
+- 1 drift 수정([[generator-publish]]): #703로 writeRecoveryPrompt·writeSelectionDiagnosticsArtifact→orchestrator-recovery-writers.js, writeDateReviewPackage→orchestrator-review-package-writer.js 분리(byte-동등, 주입0, re-export/io-injection 유지). god-file "약 2,269줄"→"약 2,017줄" + 모듈목록 갱신.
