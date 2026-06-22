@@ -153,3 +153,7 @@
 ## [2026-06-23] lint | #707(terminal/image/failure 헬퍼 추출) merge 후 + 발행 (issue-655 슬라이스)
 
 - 기계 검사 통과. 1 drift([[generator-publish]]): 7개 head/tail 헬퍼→3개 역할 모듈(terminal-contracts·image-warnings·terminal-failure, byte-identical, clean importer). god-file "약 1,635줄"→"약 1,446줄".
+
+## [2026-06-23] lint | #708·#709(in-main finalize + publish-decision 블록 추출) merge 후 + 발행 (issue-655 슬라이스)
+
+- 기계 검사 통과. 1 drift([[generator-publish]]): main() 내부 post-loop 결정론 블록 2개(finalizeDraftAfterAttempts→orchestrator-finalize.js, decidePublishReadinessAndWriteStatus→orchestrator-publish-decision.js, byte-identical, local 스레딩). god-file "약 1,446줄"→"약 1,275줄"(main() 890). top-level 함수는 전부 추출 완료, 잔여는 main() attempt-loop spine.
