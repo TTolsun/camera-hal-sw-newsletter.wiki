@@ -96,3 +96,13 @@
 - 거짓 양성 회피(수정 안 함): orchestrator 구조를 언급하는 wiki 페이지는 [[generator-publish]] 하나뿐(grep 확인). log.md 과거 줄수 항목은 append-only 이력이라 미수정. 나머지 33페이지는 이번 델타(publish orchestrator 영역)와 무관해 clean.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: 신규 `orchestrator-run-state.js`는 [[generator-publish]] 커버로 충분(별도 페이지 불요). #655 다음 슬라이스(`runQualityGateAndPersist` quality-gate runner 추출)가 진행되면 [[generator-publish]] 재대조 필요.
+
+## [2026-06-23] lint | #695(quality-gate runner 추출) merge 후 + GitHub Wiki 발행 (repo-health-review 위임)
+
+- 기계 검사: `verify.js`·`lint.js` 통과(frontmatter·derived_from·BOM·끊긴 링크·orphan·index, 35페이지 0 findings).
+- 의미 검사: **1 drift 수정**(같은 세션 직전 lint가 예고한 재대조 대상), 나머지 clean. 원인: #695로 `runQualityGateAndPersist`가 main()에서 `orchestrator-quality-gate-runner.js`로 추출되어 god-file 줄수·모듈 목록 stale.
+- 수정한 drift:
+  - [[generator-publish]] line20: god-file "약 2,855줄"→"약 2,845줄"(실측 2,845). 신규 `orchestrator-quality-gate-runner.js`(품질 게이트 실행 `runQualityGateAndPersist`를 main()에서 분리, run-state enabler를 발판으로, attempt/repair/completion 세 경로 호출) 한 문장 추가 → orchestrator-* 모듈 15개. `updated` 2026-06-23.
+- 거짓 양성 회피: orchestrator 구조 언급 wiki는 [[generator-publish]] 하나뿐(grep 확인). [[quality-gate-llm-handoff]]는 품질 판정 주체(LLM fact-checker) 서술이라 runner 추출과 무관·clean.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: #655 남은 슬라이스(EditorRetryOrchestrator / PublicationStateClassifier / writeJson 중앙화)가 진행되면 [[generator-publish]] 재대조.
