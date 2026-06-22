@@ -116,3 +116,12 @@
 - 거짓 양성 회피: orchestrator 구조 언급 wiki는 [[generator-publish]] 하나뿐(grep 확인). [[quality-gate-llm-handoff]]는 품질 판정 주체(LLM fact-checker) 서술이라 judge 흐름 추출과 무관·clean. 같은 PR에서 정정한 orchestrator-judge-helpers 헤더 주석은 repo 추적 코드라 wiki 미반영(정본).
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: #655 남은 슬라이스(main() editor 재시도 루프 / PublicationStateClassifier / writeJson 33곳 중앙화)가 진행되면 [[generator-publish]] 재대조.
+
+## [2026-06-23] lint | #701(stage 시스템 프롬프트 추출) merge 후 + GitHub Wiki 발행 (issue-655 슬라이스 1, PR마다 lint)
+
+- 기계 검사: `verify.js`·`lint.js` 통과(35페이지 0 findings).
+- 의미 검사: **1 drift 수정**([[generator-publish]] 한정), 나머지 clean. 원인: #701로 reporter/editor/fact-check/repair/completion 7개 인라인 LLM 시스템 프롬프트가 main()에서 `orchestrator-stage-prompts.js` 빌더로 분리되어 god-file 줄수 stale.
+- 수정한 drift: [[generator-publish]] line20 god-file "약 2,676줄"→"약 2,490줄"(실측 2,490) + 신규 `orchestrator-stage-prompts.js`(단계별 시스템 프롬프트 빌더 7개, prompt/policy 헬퍼 직접 import·실행값만 인자, byte-동등) 한 문장 추가. `updated` 2026-06-23.
+- 거짓 양성 회피: 프롬프트 자체 내용은 불변(byte-동등)이라 [[quality-gate-llm-handoff]] 등 품질판정 서술 무관·clean.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: #655 남은 슬라이스(fact-check 후처리 dedupe / validate-runner+callLlmJson / status 빌더 / writer 클러스터 / editor-validation / repair-failure / terminal-failure / finalize-tail / publish-decision / runEditorStage)가 ≤1000까지 진행되면 [[generator-publish]] 재대조.
