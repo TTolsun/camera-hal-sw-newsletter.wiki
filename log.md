@@ -137,3 +137,7 @@
 
 - 기계 검사 통과(35페이지 0 findings).
 - 1 drift 수정([[generator-publish]]): #703로 writeRecoveryPrompt·writeSelectionDiagnosticsArtifact→orchestrator-recovery-writers.js, writeDateReviewPackage→orchestrator-review-package-writer.js 분리(byte-동등, 주입0, re-export/io-injection 유지). god-file "약 2,269줄"→"약 2,017줄" + 모듈목록 갱신.
+
+## [2026-06-23] lint | #704(callLlmJson 계측+validate runner 추출) merge 후 + 발행 (issue-655 슬라이스)
+
+- 기계 검사 통과(35페이지 0 findings). 1 drift([[generator-publish]]): callLlmJson→orchestrator-llm-instrumentation.js(이후 슬라이스가 import하는 seam), runNpmScript/runValidate/readSeedEvidencePackForDate/containsTodo→orchestrator-validate-runner.js. god-file "약 2,017줄"→"약 1,969줄".
