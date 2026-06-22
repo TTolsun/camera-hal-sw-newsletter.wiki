@@ -106,3 +106,13 @@
 - 거짓 양성 회피: orchestrator 구조 언급 wiki는 [[generator-publish]] 하나뿐(grep 확인). [[quality-gate-llm-handoff]]는 품질 판정 주체(LLM fact-checker) 서술이라 runner 추출과 무관·clean.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: #655 남은 슬라이스(EditorRetryOrchestrator / PublicationStateClassifier / writeJson 중앙화)가 진행되면 [[generator-publish]] 재대조.
+
+## [2026-06-23] lint | #699(public-article judge 흐름 추출) merge 후 + GitHub Wiki 발행 (repo-health-review 위임)
+
+- 기계 검사: `verify.js`·`lint.js` 통과(frontmatter·derived_from·BOM·끊긴 링크·orphan·index, 35페이지 0 findings).
+- 의미 검사: **1 drift 수정**(직전 lint가 예고한 재대조 대상), 나머지 clean. 원인: #699로 editor public-article judge / semantic repair 비동기 흐름이 main()에서 `orchestrator-public-article-judge.js`로 추출되어 god-file 줄수·모듈 목록 stale.
+- 수정한 drift:
+  - [[generator-publish]] line20: god-file "약 2,845줄"→"약 2,676줄"(실측 2,676). 신규 `orchestrator-public-article-judge.js`(`validatePublicArticleJudgeOrRepair`: judge→차단 시 repair→재judge→상태 기록, run-state 결합 함수 callLlmJson·recordEditorSemanticStatus·validateEditor를 deps 주입) 한 문장 추가 → orchestrator-* 모듈 16개. `updated` 2026-06-23.
+- 거짓 양성 회피: orchestrator 구조 언급 wiki는 [[generator-publish]] 하나뿐(grep 확인). [[quality-gate-llm-handoff]]는 품질 판정 주체(LLM fact-checker) 서술이라 judge 흐름 추출과 무관·clean. 같은 PR에서 정정한 orchestrator-judge-helpers 헤더 주석은 repo 추적 코드라 wiki 미반영(정본).
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: #655 남은 슬라이스(main() editor 재시도 루프 / PublicationStateClassifier / writeJson 33곳 중앙화)가 진행되면 [[generator-publish]] 재대조.
