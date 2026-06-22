@@ -125,3 +125,10 @@
 - 거짓 양성 회피: 프롬프트 자체 내용은 불변(byte-동등)이라 [[quality-gate-llm-handoff]] 등 품질판정 서술 무관·clean.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: #655 남은 슬라이스(fact-check 후처리 dedupe / validate-runner+callLlmJson / status 빌더 / writer 클러스터 / editor-validation / repair-failure / terminal-failure / finalize-tail / publish-decision / runEditorStage)가 ≤1000까지 진행되면 [[generator-publish]] 재대조.
+
+## [2026-06-23] lint | #702(status 빌더 추출) merge 후 + 발행 (issue-655 슬라이스, PR마다 lint)
+
+- 기계 검사: verify·lint 통과(35페이지 0 findings).
+- 의미 검사: 1 drift 수정([[generator-publish]] 한정). #702로 buildGenerationStatus·recordEditorSemanticStatus·editorSemanticStatusExtra·selectionStatusExtra 4개가 orchestrator-status-builders.js로 분리(byte-동등, deps 전부 import라 주입0, god-file re-export 유지).
+- 수정: god-file "약 2,490줄"→"약 2,269줄"(실측 2,269) + 모듈목록에 status-builders 추가.
+- 다음: #655 남은 슬라이스 진행 시 재대조.
