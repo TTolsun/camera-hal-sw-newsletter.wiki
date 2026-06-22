@@ -86,3 +86,13 @@
 - 거짓 양성 회피(수정 안 함): line22 "publish/generation status는 `publish-status.js`/`write-generation-status-output.js`가 만든다"는 status artifact 빌더 서술로 여전히 유효(generationStatus 등급 분류기 추출과 별개 개념). [[reason-codes-and-failure-modes]]·[[review-pr-publish-flow]]는 generationStatus 분류 추출과 무관(failure classification / PR 발행 흐름 서술)이라 clean. log.md의 과거 줄수 항목(line55)은 append-only 이력이라 미수정.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: 신규 `orchestrator-generation-status.js`는 [[generator-publish]] 커버로 충분(별도 페이지 불요). 잔여 — #574 weekly 비용 실측 수치.
+
+## [2026-06-23] lint | #685~#691 + #694(run-state 분리) merge 후 + GitHub Wiki 발행 (repo-health-review 위임)
+
+- 기계 검사: `verify.js`·`lint.js` 통과(frontmatter·derived_from 경로·BOM·끊긴 링크·orphan·index, 35페이지 0 findings).
+- 의미 검사: 34 콘텐츠 페이지 중 **1 drift 수정**, 나머지 clean. 지배적 원인: #655 god-file 분할 후속(#685~#691 leaf 클러스터 6종 추출 + #694 generationRunState 싱글톤 분리)으로 orchestrator 줄수·모듈 목록이 stale.
+- 수정한 drift:
+  - [[generator-publish]] line20: god-file `gemini-newsroom-newsletter.js` "약 3,560줄"→"약 2,855줄"(실측 2,855). `orchestrator-*.js` 모듈 목록을 현재 14개로 갱신(신규 report-builders·selection-preflight·targeted-repair·artifact-writers 4개 추가) + 신규 `orchestrator-run-state.js`(reporter/editor/fact-check/quality 시도 전반 공유 가변 실행 상태 `generationRunState` 싱글톤, god-file 분리로 결합 로직 추가 추출을 여는 enabler, #655) 한 문장 추가. `updated` 2026-06-23.
+- 거짓 양성 회피(수정 안 함): orchestrator 구조를 언급하는 wiki 페이지는 [[generator-publish]] 하나뿐(grep 확인). log.md 과거 줄수 항목은 append-only 이력이라 미수정. 나머지 33페이지는 이번 델타(publish orchestrator 영역)와 무관해 clean.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: 신규 `orchestrator-run-state.js`는 [[generator-publish]] 커버로 충분(별도 페이지 불요). #655 다음 슬라이스(`runQualityGateAndPersist` quality-gate runner 추출)가 진행되면 [[generator-publish]] 재대조 필요.
