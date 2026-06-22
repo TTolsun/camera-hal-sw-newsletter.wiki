@@ -141,3 +141,7 @@
 ## [2026-06-23] lint | #704(callLlmJson 계측+validate runner 추출) merge 후 + 발행 (issue-655 슬라이스)
 
 - 기계 검사 통과(35페이지 0 findings). 1 drift([[generator-publish]]): callLlmJson→orchestrator-llm-instrumentation.js(이후 슬라이스가 import하는 seam), runNpmScript/runValidate/readSeedEvidencePackForDate/containsTodo→orchestrator-validate-runner.js. god-file "약 2,017줄"→"약 1,969줄".
+
+## [2026-06-23] lint | #705(editor-validation 클러스터 추출) merge 후 + 발행 (issue-655 슬라이스)
+
+- 기계 검사 통과. 1 drift([[generator-publish]]): validateEditor·validateOrRepairEditor·recordLastKnownValidEditor·buildBackgroundContextReport 등 7함수+publicArticleJudgeDeps→orchestrator-editor-validation.js(byte-동등, publicArticleJudgeDeps 신규모듈서 빌드·export, re-export 유지). god-file "약 1,969줄"→"약 1,837줄".
