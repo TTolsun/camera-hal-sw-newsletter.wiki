@@ -145,3 +145,7 @@
 ## [2026-06-23] lint | #705(editor-validation 클러스터 추출) merge 후 + 발행 (issue-655 슬라이스)
 
 - 기계 검사 통과. 1 drift([[generator-publish]]): validateEditor·validateOrRepairEditor·recordLastKnownValidEditor·buildBackgroundContextReport 등 7함수+publicArticleJudgeDeps→orchestrator-editor-validation.js(byte-동등, publicArticleJudgeDeps 신규모듈서 빌드·export, re-export 유지). god-file "약 1,969줄"→"약 1,837줄".
+
+## [2026-06-23] lint | #706(repair-failure artifacts 추출) merge 후 + 발행 (issue-655 슬라이스)
+
+- 기계 검사 통과. 1 drift([[generator-publish]]): writeReviewableRepairFailureArtifacts(207줄)→orchestrator-repair-failure-artifacts.js(byte-identical, clean importer, re-export 유지). god-file "약 1,837줄"→"약 1,635줄".
