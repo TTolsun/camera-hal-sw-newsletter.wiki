@@ -2,7 +2,7 @@
 
 default provider는 `gemini`다([src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)의 `DEFAULT_LLM_PROVIDER = 'gemini'`). scheduled run(예약 자동 실행)은 `DEFAULT_RUNTIME_CONFIG`에 박힌 provider/model/fallback model code default를 그대로 쓰고, `LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS` 같은 repo variable override는 읽지 않는다. 이 값들이 runtime env로 전달되는 경로는 수동 `workflow_dispatch`뿐이다([newsroom-workflow](newsroom-workflow) 참고).
 
-stage별 default model은 code에 고정돼 있다(reporter `gemini-2.5-flash`, editor `gemini-3.5-flash`, factcheck `gemini-2.5-flash`, repair `gemini-3.5-flash`, judge·sourceDiscovery `gemini-2.5-flash-lite`). 공용 fallback은 `['gemini-2.5-flash', 'gemini-2.5-flash-lite']`다.
+stage별 default model은 code에 고정돼 있다(reporter `gemini-2.5-flash`, editor `gemini-3.5-flash`, factcheck `gemini-2.5-flash`, repair `gemini-3.5-flash`, editorialPlan `gemini-2.5-flash`, judge·sourceDiscovery `gemini-2.5-flash-lite`). 공용 fallback은 `['gemini-2.5-flash', 'gemini-2.5-flash-lite']`다. editorial-plan은 prose 생성이 아니라 분류·judgment stage라 자체 `editorialPlan` 그룹(`NEWSROOM_EDITORIALPLAN_MODEL` 노브)으로 라우팅된다 — 단계명 "editorial-plan"이 `/editor/` substring에 오매칭돼 editor의 비싼 `gemini-3.5-flash`를 물려받던 것을 #700에서 분리했고(model-policy·temperatureForStage·thinkingBudgetForStage 세 함수 모두 `/editor/`보다 먼저 가로챔), temperature 0.20·thinking budget 1024는 judge 수준을 재사용한다.
 
 Gemini Pro급 model 이름은 runtime validation이 차단한다. `validateRuntimeConfig`가 설정된 모든 model을 `isGeminiProModel`([src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js), 정규식 `/^gemini-[\w.-]*pro\b/`)로 검사해 하나라도 걸리면 에러를 던지므로, scheduled든 manual override든 Pro 계열은 들어올 수 없다. 과거 Pro 승격용 env key들도 deprecated로 거부된다.
 
@@ -14,4 +14,4 @@ provider별 raw request/response shape 차이는 [src/shared/adapters/llm/](http
 
 ---
 **출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-06-21*
+*마지막 갱신: 2026-06-24*

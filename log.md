@@ -184,3 +184,14 @@
 - clean 확인: #650 `isTrue`/`isFalse`→`value-coercion.js` 단일화는 wiki 드리프트 0 — 어느 페이지도 헬퍼 위치를 문서화하지 않음. [[generator-publish]] "단일 진실원" 서술은 schema 동작 미변경이라 정확(consumer-list 보강 제안은 #650이 over-build로 판정해 미수행 → 서술 갱신 불요).
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: 없음(델타 narrow, 헬퍼/워크플로 국한).
+
+## [2026-06-24] lint | #693/#700 editorial-plan 기능(PR #718·#720·#721) merge 후 + 발행
+
+- 기계 검사: verify.js·lint.js 통과(35페이지, 0 findings; frontmatter·derived_from·BOM·끊긴 위키링크·orphan·index 무결).
+- 의미 검사: 33 clean / 2 drift. 지배적 원인: #700 editorial-plan 신규 LLM 단계 + 전용 모델 그룹.
+- 수정한 drift:
+  - [[generator-publish]]: god-file "약 944줄"→"약 959줄"(editorial-plan main() 와이어링); orchestrator-* 모듈 목록에 `editorial-plan-stage` 추가; 단계별 시스템 프롬프트 빌더 "7개"→"8개"(editorialPlanSystemPrompt); best-effort editorial assessment & planning 단계 한 문단 추가(`buildEditorialPlanReport`, flag `NEWSROOM_EDITORIAL_PLAN_STAGE` 기본 OFF, coverage 권한 신호는 `editorFacingEditorialPlan`으로 strip하고 framing만 editor에 전달, 전용 `editorialPlan` 모델 그룹 라우팅). derived_from에 orchestrator-editorial-plan-stage.js·orchestrator-editor-stage.js 추가. updated 06-23→06-24.
+  - [[llm-provider-operation]]: stage default model 목록에 `editorialPlan gemini-2.5-flash` 추가; 단계명 "editorial-plan"이 `/editor/` substring에 오매칭돼 editor의 비싼 gemini-3.5-flash를 물려받던 것을 #700이 전용 그룹으로 분리(model-policy·temperature·thinking 세 함수 모두 /editor/보다 먼저 가로챔, temp 0.20·thinking 1024 judge 재사용)한 서술 추가. updated 06-21→06-24.
+- clean 확인: [[pipeline]] "LLM reporter → editor → fact-checker"는 editorial-plan이 기본 OFF·best-effort라 default 흐름 서술로 정확(false 아님). [[generator-reporter]] "prompt 가드레일 문자열(linked-evidence, source-extraction, section 계약)" 서술은 generic 예시라 신규 cameraHalEditorialVoicePrompt/editorialPlanPrompt 미열거가 stale 주장 아님.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: editorial-plan flag가 production ON으로 전환되면 [[pipeline]] 흐름에 editorial assessment 단계 추가, [[generator-reporter]]에 editorial voice/plan prompt 명시. #700 후속 슬라이스(coverage 권한 wiring: plan의 coverage_decision이 렌더 set 결정) 진행 시 [[deterministic-selection-vs-llm]]·[[generator-publish]]의 "어떤 기사를 main으로 낼지는 selection의 몫" 서술 갱신.
