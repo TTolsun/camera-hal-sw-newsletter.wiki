@@ -175,3 +175,12 @@
 - 수정한 drift: 없음.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: #650 잔여 consolidation(`validate-quality.js`·`publication-mode.js`→schema) 진행 시 [[generator-publish]]의 "단일 진실원" 서술을 실제 consumer 목록으로 보강. 신규 #712(CI validate-site에 archive/public/url-parity 추가) merge 시 workflow 페이지 갱신.
+
+## [2026-06-23] lint | #650(헬퍼 단일화)·#712(CI 검증기) merge 후 + 발행
+
+- 기계 검사: verify.js·lint.js 통과(35페이지, 0 findings).
+- 의미 검사: 34 clean / 1 drift. 지배적 원인: #712 CI 검증기 추가.
+- 수정한 drift: [[github-workflows]] line 19 — validate-site.yml 구조 검증 목록이 8개로 열거돼 있어 #712로 추가된 `validate:archive`·`validate:public`·`validate:url-parity` 3개 누락. 세 검증기(committed state만 보는 blocking)와 `validate:quality` 제외 사유 한 문장 보강. updated 2026-06-20→2026-06-23. (직전 routine 항목이 예고한 "#712 merge 시 workflow 페이지 갱신" 이행.)
+- clean 확인: #650 `isTrue`/`isFalse`→`value-coercion.js` 단일화는 wiki 드리프트 0 — 어느 페이지도 헬퍼 위치를 문서화하지 않음. [[generator-publish]] "단일 진실원" 서술은 schema 동작 미변경이라 정확(consumer-list 보강 제안은 #650이 over-build로 판정해 미수행 → 서술 갱신 불요).
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: 없음(델타 narrow, 헬퍼/워크플로 국한).
