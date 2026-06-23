@@ -166,3 +166,12 @@
 
 - 기계 검사 통과. 1 drift([[generator-publish]]): attempt 루프 repair+completion 패스를 runRepairAndCompletionPasses로 추출(2 sentinel·20-local 스레딩, byte-identical). **god-file "약 1,255줄"→"약 944줄" — #655 thin-dispatcher 목표(≤1000) 달성, main() 564줄.** 세션 누적 2676→944, orchestrator-* 모듈 31개로 역할별 분리 완료.
 - 다음 ingest 제안: #655 종료. main()은 이제 얇은 orchestration spine(setup→attempt loop[runEditorStage/fact-check/runRepairAndCompletionPasses]→finalizeDraftAfterAttempts→decidePublishReadinessAndWriteStatus→terminal routing).
+
+## [2026-06-23] lint | routine(repo-health-review 위임): #697 allowlist·#650 schema·신규 #712 확인
+
+- 기계 검사: verify.js·lint.js 통과(35페이지, 0 findings; frontmatter·derived_from·BOM·끊긴 위키링크·orphan·index 무결).
+- 의미 검사: 35 clean / 0 drift. vault는 HEAD(#711)까지 이미 lint·발행됨 — 신규 코드 델타 없음.
+- 점검 대상: [[reason-codes-and-failure-modes]]·[[generator-publish]]의 `publication-state-schema.js` 주장은 정확 — "단일 진실원" 정의 + reconcile만 importer로 명시하고, `validate-quality.js`·`publication-mode.js`가 아직 schema로 수렴 안 된 점을 over-claim하지 않음(#650 부분 구현 상태와 일치). #697 audit-path allowlist 추가는 [[generator-render]]의 "publish PR commit allowlist" 서술과 모순 없음(exactCatalog 내용을 열거하지 않으므로 stale 주장 미발생).
+- 수정한 drift: 없음.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: #650 잔여 consolidation(`validate-quality.js`·`publication-mode.js`→schema) 진행 시 [[generator-publish]]의 "단일 진실원" 서술을 실제 consumer 목록으로 보강. 신규 #712(CI validate-site에 archive/public/url-parity 추가) merge 시 workflow 페이지 갱신.
