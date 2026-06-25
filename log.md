@@ -195,3 +195,14 @@
 - clean 확인: [[pipeline]] "LLM reporter → editor → fact-checker"는 editorial-plan이 기본 OFF·best-effort라 default 흐름 서술로 정확(false 아님). [[generator-reporter]] "prompt 가드레일 문자열(linked-evidence, source-extraction, section 계약)" 서술은 generic 예시라 신규 cameraHalEditorialVoicePrompt/editorialPlanPrompt 미열거가 stale 주장 아님.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: editorial-plan flag가 production ON으로 전환되면 [[pipeline]] 흐름에 editorial assessment 단계 추가, [[generator-reporter]]에 editorial voice/plan prompt 명시. #700 후속 슬라이스(coverage 권한 wiring: plan의 coverage_decision이 렌더 set 결정) 진행 시 [[deterministic-selection-vs-llm]]·[[generator-publish]]의 "어떤 기사를 main으로 낼지는 selection의 몫" 서술 갱신.
+
+## [2026-06-26] lint | editorial-plan flag 제거 + 필수 fail-fast 전환 (#728)
+
+- 기계 검사: verify.js·lint.js 통과(35페이지, 0 findings; frontmatter·derived_from·BOM·끊긴 위키링크·orphan·index 무결).
+- 의미 검사: 33 clean / 2 drift. 지배적 원인: #728이 editorial-plan stage flag(`NEWSROOM_EDITORIAL_PLAN_STAGE`)를 제거하고 항상 실행되는 필수 fail-fast 단계로 바꿈(직전 #700 lint가 예고한 "production ON 전환" 후속이 도래).
+- 수정한 drift:
+  - [[generator-publish]]: editorial-plan stage 서술을 "best-effort·flag `NEWSROOM_EDITORIAL_PLAN_STAGE` 기본 OFF"에서 "toggle 없는 필수 단계, LLM 호출 실패/빈 결과 시 throw해서 editor·fact-check·quality 등 비싼 뒤 단계 전에 파이프라인 중단(#728, 비용 우선)"으로 갱신. editor=plan 전제 `cameraHalEditorialVoiceWithPlanPrompt()` / completion=full `cameraHalEditorialVoicePrompt()` voice 분리 추가. coverage strip(`editorFacingEditorialPlan`)·전용 `editorialPlan` 모델 그룹 라우팅은 #728로 안 바뀌어 그대로 유지. updated 06-24→06-26.
+  - [[pipeline]]: 5번 단계 흐름을 "LLM reporter → editor → fact-checker"에서 "LLM reporter → editorial-plan → editor → fact-checker"로 갱신(editorial-plan을 실패 시 파이프라인을 멈추는 필수 안내 단계로 명시). derived_from에 `src/generator/publish/orchestrator-editorial-plan-stage.js` 추가. updated 06-19→06-26.
+- clean 확인: [[llm-provider-operation]]의 editorialPlan 모델 그룹(`gemini-2.5-flash`, `NEWSROOM_EDITORIALPLAN_MODEL` 노브) 라우팅 서술은 stage flag와 무관(stage 토글만 제거, 모델 노브는 별개)이라 #728로 안 바뀜 — 정확. 나머지 페이지는 publish/select 흐름과 무관해 clean.
+- repo-level follow-up: 없음(docs ACTION_VARIABLES.md·NEWSROOM_LLM_PROMPTS.md는 #728 PR에서 코드와 함께 갱신됨).
+- 다음 ingest 제안: 없음(델타 한정 — #728 flag 제거 단일 변경).
