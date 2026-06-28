@@ -11,5 +11,5 @@ article image resolver는 `article-image-resolver.js`에 있고 fallback 계약�
 관련 페이지: [[generator-publish]], [[generator-editor]], [[generator-quality]], [[pipeline]].
 
 ---
-**출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/) · [src/generator/render/article-image-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/article-image-resolver.js) · [src/generator/render/seo-metadata.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/seo-metadata.js) · [src/generator/render/generate-sitemap.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/generate-sitemap.js) · [src/generator/render/newsletter-image-audit.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-image-audit.js) · [src/generator/render/newsletter-renderer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-renderer.js) · [src/generator/render/weekly-newsletter-page.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-page.js)  
-*마지막 갱신: 2026-06-19*
+**출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/)  
+*마지막 갱신: 2026-06-28*

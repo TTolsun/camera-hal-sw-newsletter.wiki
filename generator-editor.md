@@ -11,4 +11,5 @@
 editor가 LLM 변동성·schema 호환성에 민감하다는 점은 코드에서 드러난다. 출력 검증이 다수의 hard blocker를 fail-closed로 두고, deterministic 수선이 막히면 곧장 LLM 재수선에 의존하며, 그 재수선조차 patch 계약으로 제약된다. editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-codes-and-failure-modes]]와 [[quality-gate-llm-handoff]]에 정리돼 있다. 결정·발행 흐름의 전체 맥락은 [[pipeline]]·[[deterministic-selection-vs-llm]]·[[publish-safety-contract]]를 본다.
 
 ---
-*마지막 갱신: 2026-06-20*
+**출처(repo 원본):** [src/generator/editor/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/)  
+*마지막 갱신: 2026-06-28*

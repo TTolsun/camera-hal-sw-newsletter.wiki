@@ -15,4 +15,5 @@ CLAUDE.md는 LLM client와 provider를 reporter 하위에 둔다고 적지만, �
 관련: [[pipeline]], [[generator-select]], [[generator-editor]], [[generator-quality]], [[config-driven-policy]].
 
 ---
-*마지막 갱신: 2026-06-19*
+**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/)  
+*마지막 갱신: 2026-06-28*

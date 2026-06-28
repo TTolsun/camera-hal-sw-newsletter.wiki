@@ -10,4 +10,5 @@ candidate를 점수화·shortlist·최종 선정하는 결정론적 layer다. LL
 - 이 layer의 산출물은 [[generator-reporter]]·[[generator-editor]]로 흘러가고, source binding과 hard blocker의 최종 방어선은 [[generator-quality]]·[[generator-validate]]가 맡는다([[publish-safety-contract]]).
 
 ---
-*마지막 갱신: 2026-06-20*
+**출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
+*마지막 갱신: 2026-06-28*

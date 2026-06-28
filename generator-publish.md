@@ -12,4 +12,5 @@
 참고: CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest, validator"로 서술하지만, 실제 디렉터리에는 source-effectiveness/source-quality-diagnosis/evidence-pack/hal-signal-quality 등 진단 리포트 CLI와 newsletter 이미지 audit/repair, historical-newsletter audit 같은 추가 운영 CLI도 함께 들어 있다([package.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/package.json) 참고).
 
 ---
-*마지막 갱신: 2026-06-26*
+**출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
+*마지막 갱신: 2026-06-28*

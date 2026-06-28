@@ -23,6 +23,15 @@
 - [[generator-publish]] — 파이프라인 실행 진입점과 PR body·status·artifact manifest·public-state reconciliation·실패 분류를 만드는 발행 CLI orchestrator.
 - [[state-stores]] — 파이프라인 운영 state 저장소(source-monitor-registry, source-snapshots, article-exposure-history).
 - [[github-workflows]] — newsroom PR 워크플로 00~03, validate-site, pages-deploy의 secret 처리·PR 기반 발행·publication-state label.
+- [[shared-common]] — shared layer의 runtime config·artifact path·policy loader 하위 디렉터리.
+- [[shared-tooling]] — check-*/validate/test entrypoint를 담는 tooling 하위 디렉터리.
+- [[shared-evidence]] — linked-evidence 추출·해소·resolver 하위 디렉터리.
+- [[shared-collect]] — source parsing·candidate collection 공통 로직 하위 디렉터리.
+- [[shared-llm]] — model-policy·LLM provider 공통 로직 하위 디렉터리.
+- [[shared-domain]] — 도메인 모델·분류 규칙 하위 디렉터리.
+- [[generator-diagnostics]] — source·HAL 신호 품질을 분석해 진단 리포트를 만드는 하위 디렉터리.
+- [[generator-test]] — generator layer 테스트(contract/newsroom/unit) 디렉터리.
+- [[shared-test]] — shared layer 테스트·fixture 디렉터리.
 
 ## Concepts (아이디어·계약·정책)
 
@@ -48,4 +57,4 @@
 - [[newsletter-policy-json]] — newsletter-policy.json: article count·bucket·selection window·quality threshold·hard-fail 조건.
 
 ---
-*마지막 갱신: 2026-06-19*
+*마지막 갱신: 2026-06-28*

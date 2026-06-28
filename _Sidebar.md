@@ -10,6 +10,7 @@
 - [GitHub Actions 워크플로](github-workflows)
 - [src/collector layer](collector)
 - [src/discovery layer](discovery)
+- [src/generator/diagnostics](generator-diagnostics)
 - [src/generator/editor](generator-editor)
 - [src/generator/publish](generator-publish)
 - [src/generator/quality](generator-quality)
@@ -17,8 +18,16 @@
 - [src/generator/repair](generator-repair)
 - [src/generator/reporter](generator-reporter)
 - [src/generator/select](generator-select)
+- [src/generator/test](generator-test)
 - [src/generator/validate](generator-validate)
 - [src/shared layer](shared)
+- [src/shared/collect](shared-collect)
+- [src/shared/common](shared-common)
+- [src/shared/domain](shared-domain)
+- [src/shared/evidence](shared-evidence)
+- [src/shared/llm](shared-llm)
+- [src/shared/test](shared-test)
+- [src/shared/tooling](shared-tooling)
 
 **Concepts — 아이디어·계약·정책**
 

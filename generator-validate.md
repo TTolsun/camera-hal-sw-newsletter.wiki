@@ -19,4 +19,5 @@ CLAUDE.md는 `validate`를 "encoding, hygiene, fixtures, policy, config, site, q
 연결: [[publish-safety-contract]], [[generator-publish]], [[generator-quality]], [[review-pr-publish-flow]]. 원본 안전 규칙은 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) 참고.
 
 ---
-*마지막 갱신: 2026-06-20*
+**출처(repo 원본):** [src/generator/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/)  
+*마지막 갱신: 2026-06-28*
