@@ -14,6 +14,34 @@ CLAUDE.md는 LLM client와 provider를 reporter 하위에 둔다고 적지만, �
 
 관련: [[pipeline]], [[generator-select]], [[generator-editor]], [[generator-quality]], [[config-driven-policy]].
 
+## 구성 파일
+
+- [archive-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/archive-policy.js)
+- [article-anchor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-anchor.js)
+- [article-exposure-history.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-exposure-history.js)
+- [article-field-builder.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-field-builder.js)
+- [article-section-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-section-contract.js)
+- [article-structure-summary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-structure-summary.js)
+- [background-context.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/background-context.js)
+- [decision-metadata.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/decision-metadata.js)
+- [editor-publication-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/editor-publication-policy.js)
+- [editorial-decision-summary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/editorial-decision-summary.js)
+- [fact-check-repair.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/fact-check-repair.js)
+- [hal-impact-classifier.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/hal-impact-classifier.js)
+- [hal-signal-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/hal-signal-quality.js)
+- [headline-render-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/headline-render-reconciliation.js)
+- [homepage-headline.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/homepage-headline.js)
+- [news-summary-cache.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/news-summary-cache.js)
+- [newsletter-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/newsletter-prompts.js)
+- [public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)
+- [public-prose-leakage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-prose-leakage.js)
+- [source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js)
+- [source-fact-bundle.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-fact-bundle.js)
+- [validation-targets.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/validation-targets.js)
+- [weekly-article-limits.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-article-limits.js)
+- [weekly-duplicate-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-duplicate-merge.js)
+- [weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)
+
 ---
 **출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/)  
 *마지막 갱신: 2026-06-28*

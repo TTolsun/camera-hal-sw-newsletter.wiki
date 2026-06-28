@@ -7,6 +7,17 @@
 - provider: `providers/` 하위의 `gemini-provider.js`·`openapi-provider.js`와 `provider-registry.js`가 provider 구현과 등록을 가둔다.
 - 상위 layer 개요는 [[shared]], provider 운영 세부는 [[llm-provider-operation]] 참고.
 
+## 구성 파일
+
+- [llm-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-client.js)
+- [llm-cost.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-cost.js)
+- [llm-diagnostics.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-diagnostics.js)
+- [llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js)
+- [model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)
+- [gemini-provider.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/gemini-provider.js)
+- [openapi-provider.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/openapi-provider.js)
+- [provider-registry.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/provider-registry.js)
+
 ---
 **출처(repo 원본):** [src/shared/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/)  
 *마지막 갱신: 2026-06-28*

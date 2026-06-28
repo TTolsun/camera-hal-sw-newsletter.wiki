@@ -12,6 +12,29 @@ candidate를 보강하는 Gemini source discovery layer. LLM은 newsletter artic
 
 코드 확인 사항: linked-evidence 본체 구현(types/schema/extractor/link-classifier/resolver, impact-classifier, event-bundle-builder, diagnostics — 총 8개)은 [[shared]] layer의 [src/shared/evidence/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/evidence/)에 있고, discovery 코드(예: [seed-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/seed-evidence.js)는 link-classifier를 직접 import)는 이를 직접 import해 소비한다. 과거 이들을 한데 묶어 re-export하던 `src/discovery/index.js` 배럴은 제거되었고, 소비자는 `src/shared/evidence/` 모듈을 직접 참조한다(직접 import 원칙). 이 layer는 [[collector]] 수집을 보강하며 [[deterministic-selection-vs-llm]] 원칙과 [[publish-safety-contract]]를 따른다.
 
+## 구성 파일
+
+- [check-source-duplicates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/check-source-duplicates.js)
+- [extract-source-facts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/extract-source-facts.js)
+- [gemini-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-client.js)
+- [gemini-source-discovery-boundary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-source-discovery-boundary.js)
+- [gemini-source-discovery.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-source-discovery.js)
+- [gemini-usage-budget.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-usage-budget.js)
+- [linked-evidence-candidate-expansion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/linked-evidence-candidate-expansion.js)
+- [score-source-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/score-source-candidates.js)
+- [seed-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/seed-evidence.js)
+- [linked-evidence-candidate-expansion.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/collect/linked-evidence-candidate-expansion.test.js)
+- [source-discovery-handoff.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/collect/source-discovery-handoff.test.js)
+- [gemini-usage-budget.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/common/gemini-usage-budget.test.js)
+- [impact-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/impact-classifier.test.js)
+- [linked-evidence-extractor.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/linked-evidence-extractor.test.js)
+- [linked-evidence-link-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/linked-evidence-link-classifier.test.js)
+- [linked-evidence-resolver.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/linked-evidence-resolver.test.js)
+- [linked-evidence-schema.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/linked-evidence-schema.test.js)
+- [source-aware-linked-evidence-baseline.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/source-aware-linked-evidence-baseline.test.js)
+- [validate-candidate-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/validate-candidate-evidence.test.js)
+- [validate-candidate-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/validate-candidate-evidence.js)
+
 ---
 **출처(repo 원본):** [src/discovery/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/)  
 *마지막 갱신: 2026-06-28*

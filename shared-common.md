@@ -7,6 +7,31 @@
 - 식별·정규화 헬퍼: `source-identity.js`·`article-identity.js`·`value-coercion.js`·`date-signals.js` 등 다른 모듈이 공유하는 순수 유틸.
 - 상위 layer 개요는 [[shared]], 정책 단일 출처는 [[config-driven-policy]]·[[newsletter-policy-json]] 참고.
 
+## 구성 파일
+
+- [article-groups.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/article-groups.js)
+- [article-identity.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/article-identity.js)
+- [artifact-paths.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/artifact-paths.js)
+- [audit-paths.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/audit-paths.js)
+- [candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js)
+- [common.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/common.js)
+- [date-signals.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/date-signals.js)
+- [editor-pr-summary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/editor-pr-summary.js)
+- [json.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/json.js)
+- [markdown.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/markdown.js)
+- [newsletter-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/newsletter-policy.js)
+- [playlist-url.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/playlist-url.js)
+- [publication-mode.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/publication-mode.js)
+- [quality-gate-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/quality-gate-policy.js)
+- [runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)
+- [section-identity.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/section-identity.js)
+- [selection-normalizers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/selection-normalizers.js)
+- [source-identity.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/source-identity.js)
+- [source-url-key.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/source-url-key.js)
+- [status-format.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/status-format.js)
+- [text.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/text.js)
+- [value-coercion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/value-coercion.js)
+
 ---
 **출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/)  
 *마지막 갱신: 2026-06-28*

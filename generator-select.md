@@ -9,6 +9,21 @@ candidate를 점수화·shortlist·최종 선정하는 결정론적 layer다. LL
 - LLM에 넘기는 압축본은 [article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js)가 만든다. CLAUDE.md는 이를 `article-capsules.json`이라 부르는데, 코드상 실제 빌더는 `buildArticleCapsuleReport`/`buildArticleCapsule`이며 각 capsule을 `CAPSULE_TOKEN_TARGET`(700-1200 토큰)으로 줄이고 source-quality·readiness blocker·do_not_claim 가드레일을 같이 담는다.
 - 이 layer의 산출물은 [[generator-reporter]]·[[generator-editor]]로 흘러가고, source binding과 hard blocker의 최종 방어선은 [[generator-quality]]·[[generator-validate]]가 맡는다([[publish-safety-contract]]).
 
+## 구성 파일
+
+- [article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js)
+- [camera-release-notes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/camera-release-notes.js)
+- [mailing-list-patch-eligibility.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/mailing-list-patch-eligibility.js)
+- [newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js)
+- [publish-mode.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/publish-mode.js)
+- [selection-candidate-fields.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-candidate-fields.js)
+- [selection-candidate-scoring.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-candidate-scoring.js)
+- [selection-composition-gates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-composition-gates.js)
+- [selection-diagnostics.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-diagnostics.js)
+- [selection-policy-constants.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-policy-constants.js)
+- [selection-scoring.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-scoring.js)
+- [stage-status-tracker.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/stage-status-tracker.js)
+
 ---
 **출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
 *마지막 갱신: 2026-06-28*

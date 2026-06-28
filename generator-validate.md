@@ -18,6 +18,19 @@ CLAUDE.md는 `validate`를 "encoding, hygiene, fixtures, policy, config, site, q
 
 연결: [[publish-safety-contract]], [[generator-publish]], [[generator-quality]], [[review-pr-publish-flow]]. 원본 안전 규칙은 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) 참고.
 
+## 구성 파일
+
+- [validate-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-archive.js)
+- [validate-external-images.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-external-images.js)
+- [validate-llm-publication-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-llm-publication-quality.js)
+- [validate-localization.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-localization.js)
+- [validate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-pr-body.js)
+- [validate-public-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-public-newsletter.js)
+- [validate-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-quality.js)
+- [validate-seo-metadata.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-seo-metadata.js)
+- [validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js)
+- [validate-url-parity.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-url-parity.js)
+
 ---
 **출처(repo 원본):** [src/generator/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/)  
 *마지막 갱신: 2026-06-28*

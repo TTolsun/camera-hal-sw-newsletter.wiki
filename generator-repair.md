@@ -11,6 +11,10 @@ repair layer는 LLM "repair" 단계가 만든 결과를 **기사 정체성(artic
 
 이 layer는 [[generator-editor]] 산출물을 입력으로 받고 source binding을 보호한다는 점에서 [[publish-safety-contract]], [[deterministic-selection-vs-llm]]의 결정론적 방어선과 같은 계열이다. CLAUDE.md는 repair를 layer로만 짧게 언급하는데, 실제 코드 기준으로 repair layer의 구현 책임은 이 patch-contract 한 모듈에 한정된다.
 
+## 구성 파일
+
+- [repair-patch-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/repair/repair-patch-contract.js)
+
 ---
 **출처(repo 원본):** [src/generator/repair/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/repair/)  
 *마지막 갱신: 2026-06-28*

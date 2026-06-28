@@ -20,6 +20,17 @@
 
 테스트는 `src/shared/test/**`에, fixture는 `src/shared/test/fixtures/**`에 둡니다. 관련 페이지: [[shared-common]], [[shared-tooling]], [[shared-evidence]], [[shared-collect]], [[shared-llm]], [[shared-domain]], [[shared-test]], [[pipeline]].
 
+## 구성 파일
+
+- [gemini-newsletter-response-adapter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/gemini-newsletter-response-adapter.js)
+- [llm-response-adapter-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/llm-response-adapter-contract.js)
+- [openapi-newsletter-response-adapter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/openapi-newsletter-response-adapter.js)
+- [collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)
+- [image-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/render/image-candidates.js)
+- [android-developers-jetpack-release.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/sources/adapters/android-developers-jetpack-release.js)
+- [registry.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/sources/registry.js)
+- [source-monitor-registry-validator.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/validate/source-monitor-registry-validator.js)
+
 ---
 **출처(repo 원본):** [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [src/shared/cli/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/) · [src/shared/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/render/) · [src/shared/sources/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/sources/) · [src/shared/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/validate/) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
 *마지막 갱신: 2026-06-28*

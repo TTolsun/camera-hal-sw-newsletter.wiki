@@ -10,6 +10,10 @@ candidate 수집 layer. 실제 후보 수집 런타임은 [src/shared/cli/collec
 
 여기서 선택 자체를 확정하지는 않는다. 후보를 모아 리뷰 가능한 artifact만 만들고, main 승격 결정은 deterministic selection이 맡는다. [[discovery]], [[pipeline]], [[deterministic-selection-vs-llm]]와 연결된다.
 
+## 구성 파일
+
+- [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js)
+
 ---
 **출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/)  
 *마지막 갱신: 2026-06-28*
