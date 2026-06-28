@@ -206,3 +206,21 @@
 - clean 확인: [[llm-provider-operation]]의 editorialPlan 모델 그룹(`gemini-2.5-flash`, `NEWSROOM_EDITORIALPLAN_MODEL` 노브) 라우팅 서술은 stage flag와 무관(stage 토글만 제거, 모델 노브는 별개)이라 #728로 안 바뀜 — 정확. 나머지 페이지는 publish/select 흐름과 무관해 clean.
 - repo-level follow-up: 없음(docs ACTION_VARIABLES.md·NEWSROOM_LLM_PROMPTS.md는 #728 PR에서 코드와 함께 갱신됨).
 - 다음 ingest 제안: 없음(델타 한정 — #728 flag 제거 단일 변경).
+
+## [2026-06-28] lint | 6/27~6/28 변경(#669 워크플로 rename·#654 fact-check confidence·#732·#734·#731·#733) merge 후 + 발행
+
+- 기계 검사: 최초 verify.js·lint.js에서 #669 워크플로 rename으로 derived_from broken-ref 5건 발견 → 수정 후 재실행 둘 다 통과(35페이지, 0 findings; frontmatter·derived_from·BOM·끊긴 위키링크·orphan·index 무결).
+- 의미 검사: 페이지당 1 에이전트 fan-out(33페이지) + synthesis. 26 clean / 6 drift. 지배적 원인: #669 domain-first 워크플로 rename(파일명만 stale, cron·weekly·collect→discover→generate 행위 서술은 정확).
+- 수정한 drift:
+  - 워크플로 rename(#669) — [[github-workflows]]·[[review-pr-publish-flow]]·[[newsroom-workflow]]·[[agents-articles-content]]: derived_from·본문 링크·인라인 파일명을 새 이름으로 일괄 교체(`00-newsletters-auto-daily-pr.yml`→`newsletters-00-orchestrator.yml`, `01/02/03-newsletters-*`→`newsletters-01/02/03-*`, `validate-site.yml`→`site-01-validate.yml`, `pages-deploy.yml`→`site-02-deploy.yml`). [[github-workflows]]의 "`auto-daily` 파일명을 호환 위해 유지" 문장은 #669로 obsolete이라 제거. 새 파일명은 `ls .github/workflows/`와 각 파일 `name:` 필드로 직접 재확인.
+  - [[quality-gate-llm-handoff]]: #654 fact-check `confidence` self-assessment 누락 보강(`unpublishable_articles` 각 항목에 high/medium/low, 그 외 `unspecified`; `newsletter-quality.js`의 `VERDICT_CONFIDENCE_LEVELS`/`normalizeVerdictConfidence`:569-576, set at :864). advisory라 boolean 게이트 불변임을 명시. updated 06-20→06-28.
+  - [[newsletter-policy-json]]: `selectionScoringPolicy`(`mainArticleScoreThreshold: 42`, newsletter-policy.json:47-49) 키 누락 보강(2026-06-21 추가분, 페이지가 06-20이라 predate). updated 06-20→06-28.
+  - [[newsroom-workflow]]: stage default 목록에 editorial-plan `gemini-2.5-flash`(env `NEWSROOM_EDITORIALPLAN_MODEL`, #700) 누락 보강. updated 06-20→06-28.
+  - [[state-stores]]: reference-style `[agents-state]`(정의 없어 literal 렌더)를 위키링크 `[[agents-state]]`로 교정(기계 lint가 이중 대괄호 위키링크 형식만 봐 single-bracket reference-style을 미검출했던 끊긴 교차참조; verdict는 clean이었으나 finding 동반). updated 06-19→06-28.
+- clean 확인: [[collector]]·[[discovery]]는 #734(ASB 카메라 CVE 추출)가 현재 derived_from 밖이라 clean — 신규 코드라 드리프트가 아니라 미커버. [[llm-provider-operation]]의 editorialPlan 모델 그룹 서술은 정확(이미 06-24 반영).
+- repo-level follow-up: `docs/NEWSROOM_WORKFLOW.md` 본문이 editorial-plan stage default를 누락(원본 doc stale, [[newsroom-workflow]] 기존 note 유지). wiki는 코드 정본 따라 보강만 함.
+- 다음 ingest 제안:
+  - #734 Android Security Bulletin 카메라 RAW/image-codec CVE 추출(collect/discovery, AOSP source-path 게이트) — 전용 wiki 커버리지 없음. gap-audit 메모리가 지적한 카메라-CVE 갭의 실제 구현이라 독자가 찾을 영역.
+  - #731/#733 historical newsletter 이미지 처리(`validate-external-images.js`의 strictTargetDates live-validation 분기, dead isocpp.org→local fallback provenance) — [[generator-validate]]에 live-vs-historical 구분 명시.
+  - editorial-plan stage(#700/#728, 필수 fail-fast, 전용 모델 그룹)는 pipeline·generator-publish·llm-provider-operation에 산재 — 단일 entity/concept 페이지로 consolidate.
+  - #725 desk-review coverage(PR #737, 진행 중·미머지) merge 시 [[generator-publish]]·[[generator-reporter]]에 judge desk 4축(desk_target_explanation/layer_distinction/source_limitations/subject_attribution)·repair 교정 반영.

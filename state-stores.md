@@ -1,6 +1,6 @@
 # 파이프라인 상태 저장소(state/)
 
-`state/`는 파이프라인이 실행 중에 쌓는 **운영 state**를 둡니다. 읽기 전용 source registry([src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json))나 서빙되는 site data(`articles/data/`)와는 구분되는 곳이며, 여기 파일은 public newsletter renderer 입력이 아닙니다. JSON key와 enum-like 값은 machine contract라서 번역하지 않습니다([agents-state] 참고).
+`state/`는 파이프라인이 실행 중에 쌓는 **운영 state**를 둡니다. 읽기 전용 source registry([src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json))나 서빙되는 site data(`articles/data/`)와는 구분되는 곳이며, 여기 파일은 public newsletter renderer 입력이 아닙니다. JSON key와 enum-like 값은 machine contract라서 번역하지 않습니다([[agents-state]] 참고).
 
 세 가지 핵심 저장소가 있습니다.
 
@@ -14,4 +14,4 @@
 
 ---
 **출처(repo 원본):** [state/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/) · [state/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/AGENTS.md) · [state/README.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/README.md) · [state/source-monitor-registry.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/source-monitor-registry.json) · [state/source-snapshots/aosp-camera-docs.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/source-snapshots/aosp-camera-docs.json) · [state/article-exposure-history.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/article-exposure-history.json)  
-*마지막 갱신: 2026-06-19*
+*마지막 갱신: 2026-06-28*
