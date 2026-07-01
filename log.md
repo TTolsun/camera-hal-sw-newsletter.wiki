@@ -224,3 +224,15 @@
   - #731/#733 historical newsletter 이미지 처리(`validate-external-images.js`의 strictTargetDates live-validation 분기, dead isocpp.org→local fallback provenance) — [[generator-validate]]에 live-vs-historical 구분 명시.
   - editorial-plan stage(#700/#728, 필수 fail-fast, 전용 모델 그룹)는 pipeline·generator-publish·llm-provider-operation에 산재 — 단일 entity/concept 페이지로 consolidate.
   - #725 desk-review coverage(PR #737, 진행 중·미머지) merge 시 [[generator-publish]]·[[generator-reporter]]에 judge desk 4축(desk_target_explanation/layer_distinction/source_limitations/subject_attribution)·repair 교정 반영.
+
+## [2026-07-02] lint | #725 desk-review merge 반영 (repo-health-review review #10 연계)
+
+- 기계 검사: verify OK, lint 44 pages findings 0(소스 커버리지 Check 5 포함 통과).
+- 의미 검사: delta=2026-06-28 이후(#725 PR #737 merge 4da2c93, #654 PR #740, 소스 커버리지 스펙 문서). 1 drift 수정(06-28 log가 예고한 #725 merge 후속 해소).
+- 수정한 drift:
+  - [[generator-reporter]]: `newsletter-prompts.js` public-article judge 프롬프트의 desk-review 4축(desk_target_explanation/layer_distinction/source_limitations/subject_attribution, advisory·severity P3·비차단, 근거 부족 시 보수적 통과) 반영. updated 06-28→07-02.
+  - [[generator-publish]]: `orchestrator-public-article-judge.js`의 desk advisory 배선 반영 — **비차단은 `orchestrator-judge-helpers.js`에서 issue field가 `desk_*`이면 차단 목록에서 제외하는 코드 불변식**(severity 라벨 비의존), desk-only repair 실패는 발행 안 막고 원본 editor 반환, 잔여는 `editor_desk_advisory`로 surface. updated 06-28→07-02.
+- repo-level follow-up: 없음(코드 정본 따라 wiki 보강만).
+- 다음 ingest 제안:
+  - #744(신규, 2026-07-02 gap-audit 파생): candidate classifier가 ISP 드라이버명(atomisp/rkisp1)을 카메라로 미인식해 generic_tech_watchlist로 강등 — `aosp-camera-scope.js` DRIVER_PATTERNS. [[shared-domain]] 커버 대상.
+  - #738 재범위화(release 수집→patchwork.libcamera.org patch-review 커버리지, gap-audit 실증) merge 시 [[shared-collect]]에 libcamera 소스 채널(릴리스 vs patch-review) 구분 반영.
