@@ -5,6 +5,8 @@
 - source 모니터링: [source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js)가 source별 변경을 추적해 candidate를 만들고, `source-quality-classifier.js`가 source 품질을 분류한다.
 - parser: `source-item-parsers.js`·`news-source-section-resolver.js`·`versioned-release-row.js`·[libcamera-release-announcements.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/libcamera-release-announcements.js) 등 source 유형별 파서.
 - 보안 게시판: [security-bulletin-cve.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-cve.js)가 Android Security Bulletin 월별 페이지를 따라가 카메라/미디어 CVE를 CVE별 후보로 만든다.
+- followed-source 리졸버: [followed-source-item-resolvers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/followed-source-item-resolvers.js)가 인덱스 페이지(월별/아카이브 링크)만 가진 공식 소스를 `source.id` 기준 레지스트리 테이블로 디스패치(새 리졸버는 테이블 항목만 추가, OCP)해 상세를 따라가 dated 후보를 만든다. 등록: `android-security-bulletin`·`libcamera-release-announcements`·[raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)(Raspberry Pi 다운스트림 libcamera `releases.atom`을 파싱해 릴리스 태그 후보를 만들고 `pios/`·`upstream/` packaging 태그는 제외 — upstream libcamera-devel 메일링엔 릴리스 공지가 없어 구조적으로 0건인 것과 대조).
+- 폴백 억제 계약: followed-resolver가 등록된 소스는 큐레이션 추출이 비면 "이번 window 신호 없음"이므로 `shouldSuppressGenericFallback`가 제너릭 `parseRss`/`parseHtmlPage` 폴백을 막는다([collect-news-candidates.js:1382](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js#L1382)). 인덱스 나비링크(pipermail 아카이브·bulletin 목차)를 후보로 만들던 origin을 제거한다.
 - 상위 layer 개요는 [[shared]], 전체 수집·발행 흐름은 [[pipeline]], collector entrypoint는 [[collector]] 참고.
 
 ## 구성 파일
@@ -15,6 +17,7 @@
 - [linked-release-note-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/linked-release-note-evidence.js)
 - [news-source-section-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/news-source-section-resolver.js)
 - [outgoing-links.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/outgoing-links.js)
+- [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)
 - [roundup-child-topic-extractor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/roundup-child-topic-extractor.js)
 - [security-bulletin-cve.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-cve.js)
 - [source-intelligence-utils.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-intelligence-utils.js)
@@ -25,4 +28,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-04*

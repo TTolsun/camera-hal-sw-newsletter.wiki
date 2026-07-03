@@ -236,3 +236,14 @@
 - 다음 ingest 제안:
   - #744(신규, 2026-07-02 gap-audit 파생): candidate classifier가 ISP 드라이버명(atomisp/rkisp1)을 카메라로 미인식해 generic_tech_watchlist로 강등 — `aosp-camera-scope.js` DRIVER_PATTERNS. [[shared-domain]] 커버 대상.
   - #738 재범위화(release 수집→patchwork.libcamera.org patch-review 커버리지, gap-audit 실증) merge 시 [[shared-collect]]에 libcamera 소스 채널(릴리스 vs patch-review) 구분 반영.
+
+## [2026-07-04] lint | #738 병합(PR #745, 8af2597) 반영 (repo-health-review review #11 연계)
+
+- 기계 검사: verify OK, lint 44 pages findings 0(소스 커버리지 Check 5 포함 통과 — 신규 `raspberrypi-libcamera-releases.js`가 [[shared-collect]] derived_from `src/shared/collect/` prefix로 이미 커버).
+- 의미 검사: delta=2026-07-02 lint 이후(#738 구현·병합 465f5f0/8af2597만; 그 외 커밋 없음). 1 drift 수정.
+- **직전(07-02) log의 "다음 ingest 제안" #738 항목이 오도됨을 정정**: 그 항목은 #738을 patchwork.libcamera.org patch-review 커버리지로 예고했으나, 실제 병합은 **Raspberry Pi 다운스트림 릴리스 소스 + curated-source 폴백 억제**로 확정됨(라이브 확인이 patch-review 방향을 교정 — upstream git.libcamera.org 403·libcamera-devel 릴리스 0건, 놓친 `v0.7.1+rpt20260609`는 RPi GitHub Releases였음). patchwork patch-review는 범위 밖 follow-up(고노이즈·#744 ISP 필터 선행)으로 남음.
+- 수정한 drift:
+  - [[shared-collect]]: #738 신규 코드 반영 — ①followed-source 리졸버 레지스트리([followed-source-item-resolvers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/followed-source-item-resolvers.js), `source.id` 기준 OCP 디스패치, 등록 `android-security-bulletin`·`libcamera-release-announcements`·신규 `raspberrypi-libcamera-releases`) 프로세 서술 추가, ②신규 파서 [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)(`releases.atom` 파싱, `pios/`·`upstream/` packaging 태그 제외)를 구성 파일 목록+프로세에 추가, ③**폴백 억제 계약** `shouldSuppressGenericFallback`(followed-resolver 소스는 큐레이션 추출이 비면 "신호 없음"이므로 제너릭 `parseRss`/`parseHtmlPage` 폴백 차단, `collect-news-candidates.js:1382` — pipermail/bulletin 나비링크를 후보로 만들던 origin 제거) 명시. updated 06-28→07-04.
+- repo-level follow-up: 없음(코드 정본 따라 wiki 보강만).
+- 다음 ingest 제안:
+  - #744(2026-07-02 gap-audit 파생, 여전히 OPEN·미머지): candidate classifier가 ISP 드라이버명(atomisp/rkisp1)을 카메라로 미인식해 강등 — `aosp-camera-scope.js` DRIVER_PATTERNS/CAMERA_IMPACT_PATTERNS의 `\bISP\b` 단어경계가 복합 드라이버명 미매칭. merge 시 [[shared-domain]] 반영(현재는 미머지라 드리프트 아닌 미커버).
