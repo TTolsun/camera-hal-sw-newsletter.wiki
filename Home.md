@@ -23,6 +23,7 @@
 - [[generator-publish]] — 파이프라인 실행 진입점과 PR body·status·artifact manifest·public-state reconciliation·실패 분류를 만드는 발행 CLI orchestrator.
 - [[state-stores]] — 파이프라인 운영 state 저장소(source-monitor-registry, source-snapshots, article-exposure-history).
 - [[github-workflows]] — newsroom PR 워크플로 00~03, validate-site, pages-deploy의 secret 처리·PR 기반 발행·publication-state label.
+- [[public-site-surface]] — GitHub Pages가 서빙하는 정적 표면(손수 관리 index.html·archive.html + 생성 이슈 페이지)과 공유 styles.css·클라이언트 JS·assemble-site 조립, 그리고 homepage-archive.test.js/validate-site.js가 고정하는 프레젠테이션 계약.
 - [[shared-common]] — shared layer의 runtime config·artifact path·policy loader 하위 디렉터리.
 - [[shared-tooling]] — check-*/validate/test entrypoint를 담는 tooling 하위 디렉터리.
 - [[shared-evidence]] — linked-evidence 추출·해소·resolver 하위 디렉터리.
@@ -57,4 +58,4 @@
 - [[newsletter-policy-json]] — newsletter-policy.json: article count·bucket·selection window·quality threshold·hard-fail 조건.
 
 ---
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-04*

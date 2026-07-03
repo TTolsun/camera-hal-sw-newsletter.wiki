@@ -247,3 +247,22 @@
 - repo-level follow-up: 없음(코드 정본 따라 wiki 보강만).
 - 다음 ingest 제안:
   - #744(2026-07-02 gap-audit 파생, 여전히 OPEN·미머지): candidate classifier가 ISP 드라이버명(atomisp/rkisp1)을 카메라로 미인식해 강등 — `aosp-camera-scope.js` DRIVER_PATTERNS/CAMERA_IMPACT_PATTERNS의 `\bISP\b` 단어경계가 복합 드라이버명 미매칭. merge 시 [[shared-domain]] 반영(현재는 미머지라 드리프트 아닌 미커버).
+
+## [2026-07-04] ingest | 공개 사이트 프레젠테이션 층 신규 entity ([[public-site-surface]])
+
+- 갭 확인: 기존 wiki는 newsroom **생성** 파이프라인을 촘촘히 커버하나, GitHub Pages가 **서빙하는 정적 표면**(손수 관리 `index.html`·`articles/archive.html`, 공유 `articles/css/styles.css`, 클라이언트 JS, `assemble-site.js` 조립)과 그 **프레젠테이션 계약**을 서술한 페이지가 없었음. `styles.css`·`homepage-archive.test.js`·`assemble-site.js`는 기존 페이지의 파일 목록에만 나열될 뿐 산문 커버 0(grep 확인). log의 과거 "다음 ingest 제안"에도 이 영역은 한 번도 등장하지 않음.
+- 신규 [[public-site-surface]](entity) 작성: 서빙 3종 페이지(정적 홈/아카이브 + 생성 이슈)가 공유 CSS 하나를 링크해 CSS 변경이 전 페이지에 일관 반영되는 구조, 공유 토큰 스타일시트, 미사용 `hero-override.css`(서빙 HTML 미링크·README만), 클라이언트 JS(archive 필터/정렬/URL canonical·헤더 mount), `_site/` 평탄화 조립(URL parity)을 서술.
+- **핵심 비자명 사실**: 프레젠테이션이 결정론 테스트로 잠긴 계약임 — `homepage-archive.test.js`가 `styles.css`의 셀렉터 포맷·특정 선언·기하값·초록 액센트(홈 hero 그라디언트, 페이지 초록 radial, issue hero glow, 마스코트 drop-shadow)를 리터럴 assert하고 `index.html` 마크업도 고정; `validate-site.js`가 HTML 계약(fetch 경로·`data-*` hook·nav 라벨·이슈 페이지 필수 클래스·anchor 균형) 강제. 디자인 변경은 테스트 동반 수정 필요(게이트 약화 아님).
+- 계기: DESIGN.md 기준 UI 정렬 작업(PR #747, 공유 CSS 웜 크림 캔버스 증분)에서 이 계약 구조를 실측·확인. 후속은 이슈 #748~#751.
+- index.md Entities에 등재, `updated` 06-28→07-04. 기계 검사(verify/lint)로 derived_from 경로·BOM·orphan·index 커버·끊긴 위키링크 확인.
+- 다음 ingest 제안: `assemble-site.js`의 정확한 copy 매핑·commit allowlist를 [[generator-publish]]와 교차 보강 검토; 미사용 `hero-override.css` 제거(이슈 #750) 반영 시 이 페이지 갱신.
+
+## [2026-07-04] lint | #744(ISP 드라이버명 분류) merge 후 vault 점검 + GitHub Wiki 발행
+
+- 기계 검사: verify.js·lint.js 통과(45페이지, 0 findings; frontmatter·derived_from 경로·BOM·끊긴 위키링크·orphan·index 커버·소스 커버리지 Check 5 무결). 같은 날 신규 [[public-site-surface]] ingest 포함.
+- 의미 검사: delta = 직전 lint(#738, `8af2597`) 이후 main 병합분 = **#744 하나뿐**(5cfcaee/741aac4, `aosp-camera-scope.js` +8줄 + 테스트). 44 clean / 1 coverage-add(거짓 수정 아님, 직전 #738 log가 예고한 "merge 시 [[shared-domain]] 반영" 이행).
+- 반영한 신규 동작 coverage:
+  - [[shared-domain]]: `DRIVER_PATTERNS`에 vendor 카메라/ISP 드라이버 모듈명(`atomisp`·`rkisp\d*`·`camss`·`mtk-isp`·`mtk-cam`) 추가(#744) 반영. `\bISP\b`가 `atomisp`/`rkisp1` 토큰 내부 ISP를 놓쳐 짧은 lore 패치 제목이 `generic_tech_watchlist`로 강등되던 것을, driver 이름 자체를 카메라 근거로 인정해 `camera_driver_image_pipeline`로 분류하도록 교정(선정 점수·게이트 불변). updated 06-28→07-04.
+- 거짓 양성 회피(수정 안 함): grep으로 classifier/camera-core 언급 9페이지 확인했으나 [[shared-domain]] 외에는 `DRIVER_PATTERNS`나 ISP 제외를 주장하는 페이지 없음 → stale claim 아님. 신규 [[public-site-surface]]는 이번 세션 작성분이라 코드와 일치(`homepage-archive.test.js`/`validate-site.js` 실측).
+- repo-level follow-up: 없음(#744가 코드·테스트 함께 병합).
+- 다음 ingest 제안: #748~#751(DESIGN.md UI 후속 증분·렌더러 시맨틱·hero-override 제거·모바일 hero) merge 시 [[public-site-surface]]·[[generator-render]] 재대조.

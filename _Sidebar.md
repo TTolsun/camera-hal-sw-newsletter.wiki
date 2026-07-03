@@ -5,6 +5,7 @@
 
 **Entities — 무엇이 존재하는가**
 
+- [공개 사이트 표면 (정적 프레젠테이션 층)](public-site-surface)
 - [발행 파이프라인](pipeline)
 - [파이프라인 상태 저장소(state/)](state-stores)
 - [GitHub Actions 워크플로](github-workflows)
