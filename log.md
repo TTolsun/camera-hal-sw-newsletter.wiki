@@ -266,3 +266,14 @@
 - 거짓 양성 회피(수정 안 함): grep으로 classifier/camera-core 언급 9페이지 확인했으나 [[shared-domain]] 외에는 `DRIVER_PATTERNS`나 ISP 제외를 주장하는 페이지 없음 → stale claim 아님. 신규 [[public-site-surface]]는 이번 세션 작성분이라 코드와 일치(`homepage-archive.test.js`/`validate-site.js` 실측).
 - repo-level follow-up: 없음(#744가 코드·테스트 함께 병합).
 - 다음 ingest 제안: #748~#751(DESIGN.md UI 후속 증분·렌더러 시맨틱·hero-override 제거·모바일 hero) merge 시 [[public-site-surface]]·[[generator-render]] 재대조.
+
+## [2026-07-06] lint | #755(patchwork 소스) merge 후 + #750/#754 드리프트 반영 + GitHub Wiki 발행
+
+- 기계 검사: verify.js·lint.js가 [[public-site-surface]]의 삭제된 `articles/css/hero-override.css` 참조를 FAIL/broken-repo-link 2건으로 검출(#750 제거분 미반영) → 수정 후 재실행 둘 다 통과.
+- 의미 검사: delta = 직전 lint(2026-07-04, #744) 이후 main 병합분(#750 CSS 위생·#752 배포 분할·#739 recall PR #754·#755 patchwork PR #757). 3 drift 수정 / 나머지 clean. 지배적 원인 = 최근 merge 반영 지연.
+- 수정한 drift:
+  - [[public-site-surface]]: `hero-override.css`가 #750(PR #753)에서 제거됐으므로 derived_from·본문·구성파일에서 삭제하고 "서빙 CSS는 `styles.css` 하나뿐"으로 갱신(직전 07-04 ingest log가 예고한 후속). updated 07-04→07-06.
+  - [[shared-domain]]: `DRIVER_PATTERNS`에 `uvcvideo`(USB Video Class webcam)·`vidioc_[a-z]`(V4L2 `VIDIOC_*` userspace ioctl) recall 패턴 추가(#739 recall, PR #754) 반영. 분류만 확장·선정 점수/게이트 불변. updated 07-04→07-06.
+  - [[shared-collect]]: followed-source 리졸버 레지스트리에 `patchwork-libcamera-patches`(patchwork.libcamera.org REST API JSON→patch별 실제 date로 dated 후보, `project_mailing_list_source` cross-check 경로, summary에 카메라 키워드 미주입으로 `technicalDepth`가 patch 제목-주도→실질 카메라 패치만 main 승급·dev churn은 watch) 추가로 3→4개. 구성파일 목록도 갱신(#755, PR #757). updated 07-04→07-06.
+- repo-level follow-up: 없음(세 변경 모두 코드·테스트와 함께 병합됨, wiki 반영 지연이 유일 원인).
+- 다음 ingest 제안: #741(위클리 incremental run이 미커밋 `editor-draft.json`을 최종 상태로 미갱신) 처리 시 [[generator-publish]] 재대조; #748~#751(UI 후속 증분) 여전히 대기.

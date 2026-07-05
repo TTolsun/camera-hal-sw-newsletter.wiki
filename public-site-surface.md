@@ -12,7 +12,7 @@ GitHub Pages가 서빙하는 공개 사이트의 표면 층이다. newsroom 파�
 
 ## 공유 CSS
 
-[articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)가 유일한 정본 스타일시트다. 디자인 토큰(`--space-*`·`--radius-*`·`--shadow-*`·색·`--focus-ring`), 반응형 breakpoint, `:focus-visible` 링, `prefers-reduced-motion`, `.sr-only`를 담는다. [articles/css/hero-override.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/hero-override.css)는 파일로 존재하지만 **어떤 서빙 HTML도 링크하지 않는다**(`articles/css/README.md` 문서에만 언급, 셀렉터가 현재 마크업에 없고 미정의 토큰을 참조) → 사실상 미사용.
+[articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)가 유일한 정본 스타일시트다. 디자인 토큰(`--space-*`·`--radius-*`·`--shadow-*`·색·`--focus-ring`), 반응형 breakpoint, `:focus-visible` 링, `prefers-reduced-motion`, `.sr-only`를 담는다. (과거 존재하던 `hero-override.css`는 어떤 서빙 HTML도 링크하지 않던 죽은 파일이라 #750에서 제거됐다 — 이제 서빙 CSS는 `styles.css` 하나뿐이다.)
 
 ## 클라이언트 JS
 
@@ -37,7 +37,6 @@ GitHub Pages가 서빙하는 공개 사이트의 표면 층이다. newsroom 파�
 - [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html)
 - [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html)
 - [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)
-- [articles/css/hero-override.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/hero-override.css)
 - [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)
 - [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js)
 - [assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js)
@@ -45,5 +44,5 @@ GitHub Pages가 서빙하는 공개 사이트의 표면 층이다. newsroom 파�
 - [homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)
 
 ---
-**출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/css/hero-override.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/hero-override.css) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-07-04*
+**출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
+*마지막 갱신: 2026-07-06*
