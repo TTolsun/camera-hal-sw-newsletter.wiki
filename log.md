@@ -277,3 +277,16 @@
   - [[shared-collect]]: followed-source 리졸버 레지스트리에 `patchwork-libcamera-patches`(patchwork.libcamera.org REST API JSON→patch별 실제 date로 dated 후보, `project_mailing_list_source` cross-check 경로, summary에 카메라 키워드 미주입으로 `technicalDepth`가 patch 제목-주도→실질 카메라 패치만 main 승급·dev churn은 watch) 추가로 3→4개. 구성파일 목록도 갱신(#755, PR #757). updated 07-04→07-06.
 - repo-level follow-up: 없음(세 변경 모두 코드·테스트와 함께 병합됨, wiki 반영 지연이 유일 원인).
 - 다음 ingest 제안: #741(위클리 incremental run이 미커밋 `editor-draft.json`을 최종 상태로 미갱신) 처리 시 [[generator-publish]] 재대조; #748~#751(UI 후속 증분) 여전히 대기.
+
+## [2026-07-07] ingest+lint | #724 coverage 권한 wiring merge(PR #766) + GitHub Wiki 발행
+
+- 기계 검사: verify.js·lint.js 둘 다 통과(46페이지, 0 findings; frontmatter·derived_from 경로·BOM·끊긴 위키링크·orphan·index 커버·소스 커버리지 Check 5 무결). 신규 페이지 [[coverage-authority]] 1개 추가로 45→46페이지. 신규 `src/generator/select/coverage-reconciliation.js`는 [[generator-select]] derived_from 디렉터리 prefix로 커버.
+- 의미 검사: delta = #724 merge(PR #766, main `8d0c923`, 2026-07-07). editorial-plan `coverage_decision`을 결정론 재조정 스테이지 경유로 main-set에 반영, `NEWSROOM_LLM_COVERAGE_AUTHORITY`(default OFF) 뒤. 2 drift 수정 + 1 신규 페이지. 지배적 원인 = 발행안전 경계 재정의(24-06/24 log가 예고한 "#700 후속 coverage 권한 wiring" 도래).
+- 신규 페이지: [[coverage-authority]](concept) — 경계 재정의(자격은 결정론·등급 재배치만 LLM)·재조정 3불변식(승급 자격 가드/cap clamp[emit은 editorial_priority 순서 보존]/발행 floor backfill)·배선(pristine `primary_selected_articles` baseline·ON-only 변형·publish_ready 단조 하향·`coverage-reconciliation.json` 기록)·플래그·**재개 가능한 롤아웃 상태**(현재 OFF; 잔여=워크플로에 플래그 배선→프로덕션 A/B ≥2주기→승인 후 flip default ON; Phase 2=참고섹션 위임). 정본 스펙/계획 링크 포함.
+- 수정한 drift:
+  - [[deterministic-selection-vs-llm]]: 절대 원칙 "main 선정은 전부 결정론"을 "기본(default OFF) 동작에서 결정론"으로 좁히고 #724 게이트 경계 재정의 문단 + [[coverage-authority]] 링크 추가. derived_from에 `coverage-reconciliation.js` 추가, updated 06-19→07-07.
+  - [[generator-publish]]: coverage_decision이 `editorFacingEditorialPlan`으로 stripped된다는 서술에, 게이트 ON에서 main()이 editorial-plan 뒤·editor 앞에 `reconcileCoverage`를 호출(pristine baseline·ON-only selected/capsule 교체·publish_ready 단조 하향 재계산·`coverage-reconciliation.json` 기록)하고 `editorialPlanCapsuleView`로 shortlisted view를 받는다는 사실 반영. updated 07-02→07-07.
+  - [[generator-select]]: 신규 `reconcileCoverage` bullet + 구성 파일에 `coverage-reconciliation.js` 추가, "기본 동작에서 결정론" qualifier. updated 06-28→07-07.
+  - [[Home]]: Concepts에 [[coverage-authority]] 한 줄 추가, deterministic 항목에 "(기본)" 표기.
+- repo-level follow-up: 없음(코드·테스트·문서[src/AGENTS.md]가 PR #766에 함께 병합). #724 자체는 OPEN 유지 = A/B+flip 잔여(코드 아닌 운영).
+- 다음 ingest 제안: #724 A/B로 default ON 승격 시 [[coverage-authority]]·[[deterministic-selection-vs-llm]]의 "현재 OFF" 서술 갱신; 워크플로에 `NEWSROOM_LLM_COVERAGE_AUTHORITY` 배선되면 [[github-workflows]] 재대조. #741·#748~#751 여전히 대기.

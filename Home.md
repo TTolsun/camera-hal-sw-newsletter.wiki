@@ -37,7 +37,8 @@
 ## Concepts (아이디어·계약·정책)
 
 - [[publish-safety-contract]] — quality gate 비하향, 출처/날짜 근거 없는 main 발행 금지, 임의 이미지 URL·main 직접 push·Secrets 외부 키 금지 등 비협상 발행 안전 규칙.
-- [[deterministic-selection-vs-llm]] — main 선정은 결정론적 코드, 보강은 LLM, hard blocker 최종 방어선은 결정론적 validator.
+- [[deterministic-selection-vs-llm]] — main 선정은 (기본) 결정론적 코드, 보강은 LLM, hard blocker 최종 방어선은 결정론적 validator.
+- [[coverage-authority]] — #724 게이트된 기능(`NEWSROOM_LLM_COVERAGE_AUTHORITY`, default OFF): LLM coverage_decision을 결정론 reconciler로 main-set에 반영. 자격은 결정론·등급 재배치만 LLM. 코드는 merge(PR #766), 잔여=A/B→flip ON(재개 가능 롤아웃 상태 기록).
 - [[quality-gate-llm-handoff]] — 편집 품질 판정은 fact-checker(LLM)로, 결정론 코드는 안전 검사만. 발행 후 validate-llm-publication-quality.js가 LLM judge로 P1/P2만 PR 차단.
 - [[weekly-newsletter-model]] — 데일리→ISO 주 단위 위클리 전환: 주 키·경로 도출, daily 자체 포함, 결정론+LLM 중복 병합, https 이미지 동기화.
 - [[config-driven-policy]] — 발행 정책 단일 출처 newsletter-policy.json + source registry news-sources.json, docs 동기화 규칙.

@@ -38,6 +38,7 @@
 - [위클리 뉴스레터 모델](weekly-newsletter-model)
 - [품질 게이트의 LLM 이전](quality-gate-llm-handoff)
 - [config 기반 정책](config-driven-policy)
+- [LLM coverage 권한 (#724)](coverage-authority)
 - [LLM provider 운영](llm-provider-operation)
 - [reason code와 발행 실패 모드](reason-codes-and-failure-modes)
 
