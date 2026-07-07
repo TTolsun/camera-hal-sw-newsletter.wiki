@@ -290,3 +290,11 @@
   - [[Home]]: Concepts에 [[coverage-authority]] 한 줄 추가, deterministic 항목에 "(기본)" 표기.
 - repo-level follow-up: 없음(코드·테스트·문서[src/AGENTS.md]가 PR #766에 함께 병합). #724 자체는 OPEN 유지 = A/B+flip 잔여(코드 아닌 운영).
 - 다음 ingest 제안: #724 A/B로 default ON 승격 시 [[coverage-authority]]·[[deterministic-selection-vs-llm]]의 "현재 OFF" 서술 갱신; 워크플로에 `NEWSROOM_LLM_COVERAGE_AUTHORITY` 배선되면 [[github-workflows]] 재대조. #741·#748~#751 여전히 대기.
+
+## [2026-07-08] lint | verify-only(delta 0, wiki 무변경) + superpowers 문서 정리
+
+- 기계 검사: verify.js·lint.js 둘 다 통과(46페이지, 0 findings; frontmatter·derived_from·BOM·끊긴 링크·orphan·index·소스 커버리지 무결).
+- 의미 검사: 직전 lint(2026-07-07 #724 ingest) 이후 main 병합 코드 0(HEAD `8d0c923` 동일) → 새 드리프트 없음. 구현 완료 superpowers 문서 5기능이 전부 이미 in-wiki임을 재확인 — #724=[[coverage-authority]], #725 desk-review 4축=[[generator-publish]]/[[generator-reporter]], #738 libcamera 릴리스 리졸버=[[shared-collect]], mailing-list patch eligibility=[[generator-select]]/[[shared-collect]], source-coverage=wiki 자체 lint 도구(Check 5, repo src 아님).
+- wiki 수정: 없음(이미 최신, 동기화 불필요).
+- repo 정리(참고, wiki 밖): CLOSED 이슈 5개 superpowers design/plan 문서를 repo에서 삭제(구현·wiki 반영 완료, 어떤 wiki 페이지도 미참조 확인 후). **⚠️ #724 문서 3종(design/plan/rollout)은 유지** — [[coverage-authority]]가 `docs/superpowers/specs/2026-07-07-issue-724-llm-coverage-authority-design.md`를 derived_from + repo-link로 참조하므로 #724 close 전 삭제 시 verify/lint FAIL. #724 close될 때 이 3종·derived_from·repo-link 동반 정리.
+- 다음 ingest 제안: #724 A/B로 default ON 승격 시 [[coverage-authority]]·[[deterministic-selection-vs-llm]] "현재 OFF" 서술 갱신; `NEWSROOM_LLM_COVERAGE_AUTHORITY` 워크플로 배선되면 [[github-workflows]] 재대조.
