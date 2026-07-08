@@ -1,6 +1,6 @@
 # LLM coverage 권한 (#724)
 
-editorial-plan LLM이 만드는 `coverage_decision`(main_article/short_mention/reference_only/exclude)을 **결정론 재조정 스테이지**를 거쳐 실제 main-set composition에 반영하는 기능이다(#724, PR #766 merge=`8d0c923`, 2026-07-07). 발행안전 계약을 바꾸는 가장 민감한 슬라이스라 **runtime 플래그 `NEWSROOM_LLM_COVERAGE_AUTHORITY`(default OFF) 뒤**에 있고, **현재는 OFF라 프로덕션 동작이 변하지 않는다.**
+editorial-plan LLM이 만드는 `coverage_decision`(main_article/short_mention/reference_only/exclude)을 **결정론 재조정 스테이지**를 거쳐 실제 main-set composition에 반영하는 기능이다(#724). 초기 슬라이스는 runtime 플래그 뒤에서 랜딩했으나(PR #766), 이후 **플래그 `NEWSROOM_LLM_COVERAGE_AUTHORITY`를 제거하고 무조건(unconditional) 항상 켜지도록 승격**됐다(PR #769). 발행안전 계약을 바꾸는 슬라이스지만, 결정론 reconciler가 아래 불변식을 강제하므로 hard blocker와 발행 floor는 보존된다.
 
 ## 경계 재정의
 
@@ -11,7 +11,7 @@ editorial-plan LLM이 만드는 `coverage_decision`(main_article/short_mention/r
 
 ## 재조정 모듈 (순수 함수)
 
-[coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)의 `reconcileCoverage`가 LLM 제안을 받아 세 불변식을 강제한다:
+[coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)의 `reconcileCoverage({ shortlistReport, editorialPlanReport })`가 LLM 제안을 받아 세 불변식을 강제한다:
 
 1. **승급 자격 가드** — tier=main 제안은 결정론적으로 main-eligible한 후보(`main_article_source_allowed===true` ∧ `main_article_score_eligible!==false` ∧ 비-forbidden 버킷)에만 허용. 위반은 main에서 제외 → LLM은 결정론이 자격을 주지 않은 후보를 main으로 못 올린다.
 2. **cap clamp** — `mainArticleCount.max`·`supportingMainMaxAllowed`·forbidden 규칙. 생존 후보는 impact→deterministic_score로 고르되, **emit 순서는 결정론 `editorial_priority` 입력 순서를 보존**한다(리드 기사가 뒤집히지 않게).
@@ -21,28 +21,22 @@ LLM 4등급 중 이 슬라이스는 **`main_article`만 main으로 매핑**하�
 
 ## 파이프라인 배선
 
-[[generator-publish]]의 `gemini-newsroom-newsletter.js`가 editorial-plan과 editor 사이에 재조정을 삽입한다. 재조정 입력은 항상 **pristine 결정론 baseline(`primary_selected_articles`)**이라 attempt 재시도에도 누적되지 않는다(교차-attempt 안전, 적대적 리뷰로 검증됨). 플래그 ON일 때만:
+[[generator-publish]]의 `gemini-newsroom-newsletter.js`가 editorial-plan과 editor 사이에서 **항상** 재조정을 실행한다. 재조정 입력은 항상 **pristine 결정론 baseline(`primary_selected_articles`)**이라 attempt 재시도에도 누적되지 않는다(교차-attempt 안전, retry-idempotent). 매 실행에서:
 
+- `reconcileCoverage`를 호출하고 결과 diff를 항상 `coverage-reconciliation.json`(결정론 편성 vs LLM 제안 vs 재조정 diff)로 기록,
 - `shortlistReport.selected_articles`를 재조정 집합으로 교체하고 승급된 reserve를 `reserve_candidates`에서 제거,
-- `composition_summary`를 재계산하고 `publish_ready`를 **단조 하향**만 한다(재조정 편성이 composition/publish 게이트를 못 넘으면 false),
-- `article-capsules.json`을 재조정 집합으로 다시 빌드,
-- editorial-plan 입력도 ON에서만 `shortlisted`(selected+reserve) view를 받아 승급 후보까지 등급을 매긴다([orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)의 `editorialPlanCapsuleView`).
+- `composition_summary`를 재계산하고 `publish_ready`를 결정론 값에서 **단조 하향**만 한다(재조정 편성이 composition/publish 게이트를 못 넘으면 false — 결정론 편성 불변식을 재조정이 우회하지 못하게),
+- **reporter 선택을 재조정 main-set에 재동기화**한다(`syncReporterSelectionToMain`). 이것이 없으면 editor/fact-check/repair/completion/judge(전부 reporter 선택 캡슐 소비)가 재조정 前 집합을 작성·검증해 발행 콘텐츠가 게이트가 승인한 편성과 어긋난다,
+- `article-capsules.json`을 재조정 집합으로 다시 빌드한다.
 
-플래그 OFF는 `shortlistReport`/capsule/editorial-plan 입력을 전혀 건드리지 않아 현행과 바이트 동일하다. 재조정 결과는 항상 `coverage-reconciliation.json`(결정론 편성 vs LLM 제안 vs 재조정 diff)로 기록된다.
+editorial-plan 입력은 항상 `shortlisted`(selected+reserve) view를 받아 승급 후보까지 등급을 매긴다([orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)). coverage 권한이 무조건 켜져 있어 별도 토글 분기는 없다(경계 계약은 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)).
 
-## 재개 가능한 롤아웃 상태 (이 기능은 아직 "완료"가 아니다)
+## 슬라이스 경계
 
-코드 슬라이스는 **OFF로 랜딩만** 됐다. 기능이 실제로 작동하려면 아래가 남았다(언제든 여기서 재개):
-
-1. **플래그를 워크플로에 배선** — 현재 `NEWSROOM_LLM_COVERAGE_AUTHORITY`는 [runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)에서 파싱만 되고 어떤 워크플로 env에도 연결돼 있지 않다. 프로덕션 A/B를 켜려면 workflow_dispatch 입력→env 배선이 선행이다. (로컬은 `NEWSROOM_LLM_COVERAGE_AUTHORITY=true npm.cmd run generate`로 즉시 실행 가능.)
-2. **프로덕션 A/B** — ON vs OFF를 ≥2 주기 돌려 각 run의 `coverage-reconciliation.json` diff가 "사람 리뷰어에게 방어 가능"한지 + 안전 불변식 무회귀를 확인한다("더 낫다"는 증명은 요구 안 함 — 동기가 버그 수정이 아니라 #700 설계 완성).
-3. **default ON 승격** — 승인 후에만 `DEFAULT_RUNTIME_CONFIG.newsroomLlmCoverageAuthority`를 `true`로(별도 커밋).
-4. **Phase 2(별도)** — 참고자료 섹션 위임(`reference_only` vs `exclude` 실제 구분)은 이 슬라이스에서 제외했다.
-
-정본 스펙/계획: [design](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-07-07-issue-724-llm-coverage-authority-design.md) · [plan](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/plans/2026-07-07-issue-724-llm-coverage-authority.md). 이슈 #724는 이 롤아웃을 추적하기 위해 OPEN 유지.
+이 슬라이스는 **main 집합 권한만** 배선한다. 참고자료 섹션 위임(`reference_only` vs `exclude` 실제 구분)은 [[generator-render]] 결정론 로직에 남아 있다(별도 후속 범위).
 
 관련: [[deterministic-selection-vs-llm]], [[generator-select]], [[generator-publish]], [[publish-safety-contract]], [[config-driven-policy]].
 
 ---
-**출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) · [docs/superpowers/specs/2026-07-07-issue-724-llm-coverage-authority-design.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-07-07-issue-724-llm-coverage-authority-design.md)  
-*마지막 갱신: 2026-07-07*
+**출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
+*마지막 갱신: 2026-07-08*

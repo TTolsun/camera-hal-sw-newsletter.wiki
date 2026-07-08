@@ -298,3 +298,17 @@
 - wiki 수정: 없음(이미 최신, 동기화 불필요).
 - repo 정리(참고, wiki 밖): CLOSED 이슈 5개 superpowers design/plan 문서를 repo에서 삭제(구현·wiki 반영 완료, 어떤 wiki 페이지도 미참조 확인 후). **⚠️ #724 문서 3종(design/plan/rollout)은 유지** — [[coverage-authority]]가 `docs/superpowers/specs/2026-07-07-issue-724-llm-coverage-authority-design.md`를 derived_from + repo-link로 참조하므로 #724 close 전 삭제 시 verify/lint FAIL. #724 close될 때 이 3종·derived_from·repo-link 동반 정리.
 - 다음 ingest 제안: #724 A/B로 default ON 승격 시 [[coverage-authority]]·[[deterministic-selection-vs-llm]] "현재 OFF" 서술 갱신; `NEWSROOM_LLM_COVERAGE_AUTHORITY` 워크플로 배선되면 [[github-workflows]] 재대조.
+
+## [2026-07-08] lint | #724 무조건화(플래그 제거) 드리프트 반영 + obsolete 문서 정리 + 발행
+
+- 기계 검사: verify.js·lint.js 통과(46페이지, 0 findings).
+- 의미 검사: 직전 항목 예고와 달리 A/B→flip이 아니라 **#724가 무조건화(unconditional)로 shipped** — 사용자가 별도 세션에서 플래그 `NEWSROOM_LLM_COVERAGE_AUTHORITY`를 제거하고 coverage authority를 항상 켜지도록 만들어 main 머지(PR #769=`09329ef`; e3c8306 flag 제거·무조건화 + 50ba151 reporter 선택을 재조정 main-set에 재동기화·retry-idempotent). 5개 콘텐츠 페이지가 "default OFF/게이트/재개 가능 롤아웃"을 서술하던 드리프트를 코드(runtime-config에 플래그 0, reconcile 무조건 호출) 기준으로 수정.
+- 수정한 drift:
+  - [[coverage-authority]]: 전면 재작성 — 무조건 항상 실행·`syncReporterSelectionToMain` 재동기화 반영, "재개 가능한 롤아웃 상태"·플래그/OFF 섹션 삭제, derived_from에서 `runtime-config.js`(플래그 제거됨)·삭제된 design doc 제거, 정본 스펙/계획 repo-link 푸터 제거. updated 07-07→07-08.
+  - [[deterministic-selection-vs-llm]]: "기본(default) 동작에서 결정론"→"main **자격**은 결정론, 봉투 안 등급 재배치는 LLM(무조건)". 플래그 OFF 문구 제거. updated 07-07→07-08.
+  - [[generator-publish]]: "게이트 ON/OFF no-op"→reconcileCoverage 항상 호출 + reporter 재동기화(`syncReporterSelectionToMain`)·editorial-plan 항상 shortlisted. updated 07-07→07-08.
+  - [[generator-select]]: "게이트된(default OFF)"→"무조건", 플래그 OFF 문구 제거. updated 07-07→07-08.
+  - [[Home]]: coverage-authority 항목을 "무조건 shipped(PR #766 슬라이스→#769 무조건화)"로, deterministic "(기본)"→"자격은 결정론·등급 재배치는 LLM". updated 07-04→07-08.
+- repo 정리(wiki 밖): 직전 항목이 "유지"했던 #724 문서 3종을 이번엔 삭제 — obsolete flag-gated design/plan(2026-07-07) + A/B rollout plan(2026-07-08)이 무조건화로 superseded되어 main에서 제거(`720f957`; wiki가 더는 미참조 확인 후). 앞선 5 구현문서 삭제(`c9d715b`)와 함께 origin push(`09329ef..720f957`). **docs/superpowers 디렉터리 비워짐.** **#724 CLOSED(completed)** — 무조건화로 목표 달성.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: 없음(coverage 권한 무조건화 반영 완료). 참고자료 위임(reference_only vs exclude)은 미착수 별도 범위로 남음.
