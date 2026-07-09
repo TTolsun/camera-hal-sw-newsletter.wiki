@@ -312,3 +312,15 @@
 - repo 정리(wiki 밖): 직전 항목이 "유지"했던 #724 문서 3종을 이번엔 삭제 — obsolete flag-gated design/plan(2026-07-07) + A/B rollout plan(2026-07-08)이 무조건화로 superseded되어 main에서 제거(`720f957`; wiki가 더는 미참조 확인 후). 앞선 5 구현문서 삭제(`c9d715b`)와 함께 origin push(`09329ef..720f957`). **docs/superpowers 디렉터리 비워짐.** **#724 CLOSED(completed)** — 무조건화로 목표 달성.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: 없음(coverage 권한 무조건화 반영 완료). 참고자료 위임(reference_only vs exclude)은 미착수 별도 범위로 남음.
+
+## [2026-07-09] lint | Camera SW Newsroom 공개 사이트 리디자인 드리프트 반영 + 발행
+
+- 기계 검사: verify.js·lint.js 통과(46페이지, 0 findings).
+- 의미 검사: 직전 lint(2026-07-08) 이후 main 병합 = **Camera SW Newsroom 공개 사이트 리디자인 7 PR(#770–776, `b0efd3c`→`de93b3a`)**. 콘텐츠 페이지 대조 결과 드리프트는 [[public-site-surface]] 1곳에 집중 — generator-render/generator-publish/pipeline/overview/weekly-newsletter-model은 clean(데이터 파이프라인·weekly 모델·이미지 리졸버·SEO는 불변, 프레젠테이션 층만 변경). `public-structure.js` 발행 계약 마커 변경(latest-card/archive-list→featured-card/latest-grid)은 wiki 산문에 미기재라 드리프트 아님.
+- 수정한 drift([[public-site-surface]], updated 07-06→07-09):
+  - 홈페이지 섹션 서술: "hero+featured headline+latest+archive preview"→**featured 히어로 + "최신 소식" 그리드(토픽 chip 필터·정렬, 이미지-포워드 카드)**. 구 latest-card/archive-preview/headline-card 제거 명시.
+  - **CSS 계약: "초록 액센트" + 구 예시(hero 초록 그라디언트 `#0c9650/#08783a`·초록 radial `rgba(24,128,56,*)`·마스코트 shadow·mobileHero) → 단일 blue `#0066cc` + 현재 잠긴 값**(blue radial `rgba(0,102,204,0.09)`·issue glow `rgba(0,102,204,0.12)`·archive 3col@1000px·featured-hero·이슈 wrap 760px·단일 컬럼 히어로). ※초록→블루 자체는 #748(2026-07-06 shipped)이나 직전 lint들이 #724만 봐서 누적됐던 드리프트를 이번에 함께 정리.
+  - `renderArchiveCard` = 이미지-포워드 카드로 서술, 홈/아카이브 그리드 공유 명시.
+  - 신규 "디자인 언어(Camera SW Newsroom)" 섹션 추가: Pretendard·blue·flat·Newsroom 헤더(HALley-logo+워드마크)+3-컬럼 푸터·이슈 760px 마스코트 없는 히어로. 이슈 레이아웃은 **렌더러만 변경**(기존 발행 페이지는 다음 주간 생성 때 재렌더)임을 명시.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: 없음. (참고: newsletter-renderer.js의 `homepageHeaderHtml`/`siteFooterHtml` 공유 chrome은 [[generator-render]] 소관이나 산문 미기재 — 필요 시 후속 ingest.)
