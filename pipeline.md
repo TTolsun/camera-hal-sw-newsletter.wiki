@@ -6,7 +6,7 @@
 2. candidate collector — enabled source의 RSS/HTML에서 후보를 수집한다. ([[collector]]) 그 앞에 Gemini source discovery 단계가 후보 출처를 보강한다. ([[discovery]])
 3. `articles/content/collected-news/YYYY-MM-DD/` — `candidates.json` 등 수집 결과.
 4. 결정론적 shortlist + 최종 기사 선정 — **LLM이 아니라** `src/generator/select/newsroom-selection.js`가 후보를 dedupe·점수화해 shortlist(기본 8~12개, 상한 12개)를 만들고, `article-capsules.json`의 compact capsule만 LLM에 넘긴다. ([[generator-select]], [[deterministic-selection-vs-llm]])
-5. LLM reporter → editorial-plan → editor → fact-checker (default: Gemini). reporter는 capsule을 보강하되 `selected=true` 결정을 유지하고, editorial-plan은 선택된 기사마다 내부 editorial plan을 만들어 editor 작성을 안내하는 필수 단계로 실패 시 파이프라인을 멈추며(#728), editor는 한국어 초안을, fact-checker는 `must_fix` 판정을 남긴다. ([[generator-reporter]], [[generator-editor]], [[generator-publish]], [[generator-quality]])
+5. LLM reporter → editorial-plan → editor → fact-checker (default: Gemini). reporter는 capsule을 보강하되 `selected=true` 결정을 유지하고, editorial-plan은 shortlisted(selected+reserve) capsule view를 받아 기사마다 내부 editorial plan과 coverage 등급을 만들어 editor 작성을 안내하는 필수 단계로([[coverage-authority]] 결정론 재조정의 입력, #724) 실패 시 파이프라인을 멈추며(#728), editor는 한국어 초안을, fact-checker는 `must_fix` 판정을 남긴다. ([[generator-reporter]], [[generator-editor]], [[generator-publish]], [[generator-quality]])
 6. quality gate — 결정론적 안전 검사(source/binding/hard-fail)는 코드가, 품질 판정은 fact-checker(LLM)가 맡는다. ([[quality-gate-llm-handoff]])
 7. `articles/content/newsroom/YYYY-MM-DD/` — quality-report, fact-check-report, editor-draft, manifest 등 검토용 artifact.
 8. static artifact writer — public 산출물을 만든다. ([[generator-render]])
@@ -24,4 +24,4 @@
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [articles/data/newsletters.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/data/newsletters.json)  
-*마지막 갱신: 2026-06-26*
+*마지막 갱신: 2026-07-11*

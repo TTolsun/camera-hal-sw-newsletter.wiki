@@ -342,3 +342,19 @@
   - [[public-site-surface]]: ①nav 라벨 Home/Archive/GitHub(3곳) → 홈/아카이브/GitHub(PR #780; `site-header.js:5-6`·`validate-site.js` `siteHeaderExpectedLabels` 실측) ②CSS 계약 예시의 페이지 배경 blue radial `rgba(0,102,204,0.09)` → 순백 `#ffffff` 풀블리드(`styles.css` `.homepage,.newsletter-issue-page`; 0.09 값은 styles.css에 grep 0건) ③issue hero glow `rgba(0,102,204,0.12)` → 장식 glow 없는 평문(`homepage-archive.test.js`가 `.issue-hero::before` 부재를 assert; 0.12 잔존은 죽은 레거시 `.site-hero::before`뿐). 겸하여 디자인 언어 문단에 #779–784 마무리(풀블리드 셸·이슈 평문 흐름: 아웃라인 번호+카테고리 눈썹·하단 내비)·푸터 리소스 노트·weekly 재렌더 최종본=PR #784를 반영. updated 07-10(동일 날짜 유지).
 - repo-level follow-up: 없음(코드·테스트가 각 PR에 함께 병합됨, wiki 반영 지연이 유일 원인).
 - 다음 ingest 제안: 없음.
+
+## [2026-07-11] lint | 전수(43페이지) fan-out 대조 — 누적 드리프트 7페이지 수정 + 발행
+
+- 기계 검사: verify.js·lint.js 통과(46페이지, 0 findings).
+- 의미 검사: 델타 스코프가 아니라 **전 콘텐츠 페이지 43개를 페이지당 1 에이전트로 병렬 대조**(Workflow fan-out + 종합 1). 36 clean / 7 drift. 지배적 원인 = 과거 델타 스코프 lint가 놓친 누적 드리프트(#724 슬라이스 여파·테스트 파일 목록 미갱신·인용 라인 이동). 2026-07-09/10 리디자인 PR(#770–784)의 신규 드리프트는 0(직전 lint가 이미 정리, [[public-site-surface]]·[[generator-render]] clean 재확인).
+- 수정한 drift(수정 전 값 전부 직접 grep/read 재검증):
+  - [[generator-publish]]: ①존재하지 않는 심볼 `editorialPlanCapsuleView` → 실제 메커니즘 `capsuleInputFromReport(articleCapsuleReport, 'shortlisted')`(orchestrator-editorial-plan-stage.js:47) ②god-file 줄수 약 959→약 980(실측 982줄; 에이전트 보고 1015는 오측정이라 직접 재측정으로 교정) ③orchestrator-* 열거의 `finalize` 중복 제거(실파일 1개) ④"selected capsule마다"→"shortlisted capsule마다".
+  - [[pipeline]]: editorial-plan "선택된 기사마다" → shortlisted(selected+reserve) capsule view + coverage 등급([[coverage-authority]] 결정론 재조정의 입력, #724) 반영.
+  - [[newsroom-workflow]]: 기본 fallback 단일 `gemini-2.5-flash-lite` → 2단 체인 `gemini-2.5-flash`→`gemini-2.5-flash-lite`(runtime-config.js:18 `DEFAULT_LLM_FALLBACK_MODELS`). 원본 doc 237행 stale 명시(코드 정본).
+  - [[shared-common]]: quality-gate-policy.js는 threshold 로더가 아니라 content-quality 정규식·상수(`SCOPE_SCORE_FIELDS`·`TOPIC_TIER_BUCKETS` 등) 제공 — 실제 threshold는 newsletter-policy.js `getQualityGatePolicy`가 로드.
+  - [[generator-test]]: contract 목록에 coverage-reconciliation·coverage-reporter-sync 2건 추가(#724 슬라이스, 계 28), unit 하위 열거에 llm-response 추가.
+  - [[shared-test]]: 목록에 site-02-deploy-workflow(#752)·patchwork-libcamera-patches(#755)·raspberrypi-libcamera-releases(#738) 3건 추가.
+  - [[generator-validate]]: CLAUDE.md 인용 라인 41→52(Karpathy 절 삽입으로 밀림).
+- 페이지 간 모순 해소: editorial-plan capsule view 서술을 3페이지([[pipeline]]·[[generator-publish]]·[[coverage-authority]]) 중 검증된 [[coverage-authority]] 서술로 정렬; fallback 체인 서술을 [[llm-provider-operation]]과 정렬.
+- repo-level follow-up(wiki는 원본 미수정): ①CLAUDE.md 83행이 제거된 `NEWSROOM_LLM_COVERAGE_AUTHORITY`(default OFF)를 여전히 서술(코드 grep 0건, e3c8306에서 제거됨) ②AGENTS.md 10행 이미지 fallback 경로가 `assets/images/fallback/`로 축약 표기(실경로 `articles/assets/images/fallback/`; 이를 인용한 [[publish-safety-contract]]·[[agents-root]]는 원본과 동일 표기라 wiki 단독 드리프트 아님) ③docs/NEWSROOM_WORKFLOW.md 237행 기본 fallback 단일 표기 stale(종합 에이전트가 thinking budget 등 추가 stale 가능성도 보고 — 미검증, docs 정리 시 재확인).
+- 다음 ingest 제안: 없음.

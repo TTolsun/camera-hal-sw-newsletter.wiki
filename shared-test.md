@@ -50,6 +50,8 @@
 - [libcamera-release-announcements.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/libcamera-release-announcements.test.js)
 - [lore-thread-inreplyto.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-thread-inreplyto.test.js)
 - [outgoing-link-preservation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/outgoing-link-preservation.test.js)
+- [patchwork-libcamera-patches.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/patchwork-libcamera-patches.test.js)
+- [raspberrypi-libcamera-releases.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/raspberrypi-libcamera-releases.test.js)
 - [roundup-child-topic-extractor.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/roundup-child-topic-extractor.test.js)
 - [security-bulletin-cve.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/security-bulletin-cve.test.js)
 - [source-item-parsers.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-item-parsers.test.js)
@@ -91,6 +93,7 @@
 - [publish-status-resolver.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/publish-status-resolver.test.js)
 - [reviewable-artifact-resolver.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/reviewable-artifact-resolver.test.js)
 - [selection-report-artifact.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/selection-report-artifact.test.js)
+- [site-02-deploy-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/site-02-deploy-workflow.test.js)
 - [stage1-source-collect-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/stage1-source-collect-workflow.test.js)
 - [stage2-source-discovery-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/stage2-source-discovery-workflow.test.js)
 - [stage3-final-newsroom-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/stage3-final-newsroom-workflow.test.js)
@@ -98,4 +101,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-11*
