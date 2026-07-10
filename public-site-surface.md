@@ -12,7 +12,7 @@ GitHub Pages가 서빙하는 공개 사이트의 표면 층이다. newsroom 파�
 
 ## 디자인 언어 (Camera SW Newsroom)
 
-Apple Newsroom 계열의 조용한 편집 룩(정본 방향은 repo root `DESIGN.md`). Pretendard(jsdelivr CDN) 타이포, 흰/파치먼트(`#f5f5f7`) 캔버스, **단일 blue 액센트 `#0066cc`**(hover `#0052a3`), flat elevation(장식 그라디언트·하드 셰도우 없음). 공유 chrome은 세 페이지에 일관: 헤더 = HALley 로고(`HALley-logo.png`) + "Camera SW Newsroom" 워드마크(‘Newsroom’ muted) + nav(Home/Archive/GitHub), 푸터 = 3-컬럼(뉴스레터/주제/리소스) + 법적 표기(`Camera SW Newsletter` 유지). 카드는 이미지-포워드(16:9 썸네일 + uppercase 토픽 kicker + 톱 기사 headline + 주 meta). 이슈 페이지는 760px 단일 리딩 컬럼·마스코트 없는 히어로·"2026 W##" 타이틀·풀폭 스택 이미지·회색 take 박스. 리디자인은 PR #770–776로 main 반영(이슈 레이아웃은 렌더러만 변경 → 기존 발행 페이지는 다음 주간 생성 때 재렌더).
+Apple Newsroom 계열의 조용한 편집 룩(정본 방향은 repo root `DESIGN.md`). Pretendard(jsdelivr CDN) 타이포, 흰/파치먼트(`#f5f5f7`) 캔버스, **단일 blue 액센트 `#0066cc`**(hover `#0052a3`), flat elevation(장식 그라디언트·하드 셰도우 없음). 공유 chrome은 세 페이지에 일관: 헤더 = HALley 로고(`HALley-logo.png`) + "Camera SW Newsroom" 워드마크(‘Newsroom’ muted) + nav(Home/Archive/GitHub), 푸터 = 3-컬럼(뉴스레터/주제/리소스) + 법적 표기(`Camera SW Newsletter` 유지). 카드는 이미지-포워드(16:9 썸네일 + uppercase 토픽 kicker + 톱 기사 headline + 주 meta). 이슈 페이지는 760px 단일 리딩 컬럼·마스코트 없는 히어로·"2026 W##" 타이틀·풀폭 스택 이미지·회색 take 박스. 리디자인은 PR #770–776로 main 반영. 이슈 레이아웃은 렌더러 변경 뒤 PR #778(2026-07-09)이 weekly 10개(`2026-W19`~`2026-W28`) 페이지를 새 레이아웃으로 벌크 재렌더 발행 — 구 레이아웃으로 남은 것은 커밋 소스(`issue.json`)가 없어 재렌더 불가한 레거시 daily 27개뿐(#777에서 아카이브 유지로 종결).
 
 ## 공유 CSS
 
@@ -49,4 +49,4 @@ Apple Newsroom 계열의 조용한 편집 룩(정본 방향은 repo root `DESIGN
 
 ---
 **출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-07-09*
+*마지막 갱신: 2026-07-10*

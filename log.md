@@ -324,3 +324,12 @@
   - 신규 "디자인 언어(Camera SW Newsroom)" 섹션 추가: Pretendard·blue·flat·Newsroom 헤더(HALley-logo+워드마크)+3-컬럼 푸터·이슈 760px 마스코트 없는 히어로. 이슈 레이아웃은 **렌더러만 변경**(기존 발행 페이지는 다음 주간 생성 때 재렌더)임을 명시.
 - repo-level follow-up: 없음.
 - 다음 ingest 제안: 없음. (참고: newsletter-renderer.js의 `homepageHeaderHtml`/`siteFooterHtml` 공유 chrome은 [[generator-render]] 소관이나 산문 미기재 — 필요 시 후속 ingest.)
+
+## [2026-07-10] lint | PR #778 weekly 재렌더 반영(repo-health-review 감지 드리프트 1건) + 발행
+
+- 기계 검사: verify.js·lint.js 통과(46페이지, 0 findings).
+- 의미 검사: 직전 lint(2026-07-09) 이후 main 병합 = **PR #778(`64aa4bd`, weekly 10개 재렌더)** 하나뿐 — 생성 artifact 전용, 코드 델타 0. 드리프트는 [[public-site-surface]] 1건(repo-health-review 2026-07-10이 감지, 사용자 승인 후 수정).
+- 수정한 drift:
+  - [[public-site-surface]]: "이슈 레이아웃은 렌더러만 변경 → 기존 발행 페이지는 다음 주간 생성 때 재렌더"가 stale — PR #778(2026-07-09)이 weekly 10개(`2026-W19`~`2026-W28`) 페이지를 새 레이아웃으로 벌크 재렌더 발행했고, 구 레이아웃 잔존은 커밋 소스(`issue.json`)가 없어 재렌더 불가한 레거시 daily 27개뿐(#777 close로 아카이브 유지 확정)으로 갱신. updated 07-09→07-10.
+- repo-level follow-up: 없음(artifact 변경이라 코드·문서 원본 무관).
+- 다음 ingest 제안: 없음.
