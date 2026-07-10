@@ -333,3 +333,12 @@
   - [[public-site-surface]]: "이슈 레이아웃은 렌더러만 변경 → 기존 발행 페이지는 다음 주간 생성 때 재렌더"가 stale — PR #778(2026-07-09)이 weekly 10개(`2026-W19`~`2026-W28`) 페이지를 새 레이아웃으로 벌크 재렌더 발행했고, 구 레이아웃 잔존은 커밋 소스(`issue.json`)가 없어 재렌더 불가한 레거시 daily 27개뿐(#777 close로 아카이브 유지 확정)으로 갱신. updated 07-09→07-10.
 - repo-level follow-up: 없음(artifact 변경이라 코드·문서 원본 무관).
 - 다음 ingest 제안: 없음.
+
+## [2026-07-10] lint | PR #779–784 newsroom handoff 재정렬 반영(repo-health-review 감지 드리프트 3건) + 발행
+
+- 기계 검사: verify.js·lint.js 통과(46페이지, 0 findings).
+- 의미 검사: 직전 lint(2026-07-10 오전, PR #778) 이후 main 병합 = **handoff 재정렬 PR #779–784(`64aa4bd`→`ef3915a`)** — 풀블리드 순백 셸(#779)·한글 nav(#780)·홈/아카이브 정렬(#781/#782)·이슈 평문 흐름 렌더러(#783)·weekly 10 재렌더+DESIGN.md sync(#784). 델타 파생 3페이지 병렬 대조 = [[generator-render]] clean · [[generator-validate]] clean · [[public-site-surface]] drift 3건(repo-health-review 2026-07-10 저녁 감지, 사용자 승인 후 수정).
+- 수정한 drift:
+  - [[public-site-surface]]: ①nav 라벨 Home/Archive/GitHub(3곳) → 홈/아카이브/GitHub(PR #780; `site-header.js:5-6`·`validate-site.js` `siteHeaderExpectedLabels` 실측) ②CSS 계약 예시의 페이지 배경 blue radial `rgba(0,102,204,0.09)` → 순백 `#ffffff` 풀블리드(`styles.css` `.homepage,.newsletter-issue-page`; 0.09 값은 styles.css에 grep 0건) ③issue hero glow `rgba(0,102,204,0.12)` → 장식 glow 없는 평문(`homepage-archive.test.js`가 `.issue-hero::before` 부재를 assert; 0.12 잔존은 죽은 레거시 `.site-hero::before`뿐). 겸하여 디자인 언어 문단에 #779–784 마무리(풀블리드 셸·이슈 평문 흐름: 아웃라인 번호+카테고리 눈썹·하단 내비)·푸터 리소스 노트·weekly 재렌더 최종본=PR #784를 반영. updated 07-10(동일 날짜 유지).
+- repo-level follow-up: 없음(코드·테스트가 각 PR에 함께 병합됨, wiki 반영 지연이 유일 원인).
+- 다음 ingest 제안: 없음.
