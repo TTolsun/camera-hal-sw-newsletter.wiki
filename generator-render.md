@@ -1,6 +1,6 @@
 # src/generator/render
 
-newsletter 정적 산출물(HTML/Markdown)을 만들어 내는 render layer다. `newsletter-renderer.js`가 issue를 `buildHtml`/`buildMarkdown`으로 렌더링하고, `weekly-newsletter-page.js`가 발행 가능한 editor draft 하나를 weekly issue 페이지로 조립한다([[weekly-newsletter-model]] 참고). weekly 페이지는 같은 주제 중복을 `findWeeklyDuplicate`로 제거하고, 요약 문구를 실제 기사 headline에서 생성한다.
+newsletter 정적 산출물(HTML/Markdown)을 만들어 내는 render layer다. `newsletter-renderer.js`가 issue를 `buildHtml`/`buildMarkdown`으로 렌더링하고, `weekly-newsletter-page.js`가 발행 가능한 editor draft 하나를 weekly issue 페이지로 조립한다([[weekly-newsletter-model]] 참고). weekly 페이지는 같은 주제 중복을 `findWeeklyDuplicate`로 제거하고, 요약 문구를 실제 기사 headline에서 생성한다. `weeklyTopicTags`(newsletter-renderer.js)는 그 주 기사(section)들의 relevance bucket을 아카이브/홈 카드의 topic 태그로 집계하며(`BUCKET_TOPIC_TAGS` 맵: Camera HAL/Android/Driver/Image Processing/AI/SoC Platform, lead 기사 topic=`tags[0]`=카드 kicker), `weekly-newsletter-output.js`가 이슈 레벨 `editor.tags`(단조로운 기본값) 대신 이를 카드 분류로 쓴다.
 
 article image resolver는 `article-image-resolver.js`에 있고 fallback 계약을 코드로 강제한다. `FALLBACKS`(`assets/images/fallback/*.svg`)와 `fallbackKindForSection`(section label로 ai/cpp/android/default 선택)을 두고, selected image가 없거나 HTTPS가 아니거나 검증 실패면 로컬 fallback으로 내려간다. 외부 URL이 HTTP 검증을 통과해도 `selectedImageHasValidCandidate`로 출처(provenance) candidate가 metadata audit을 통과해야만 그대로 쓰고, 아니면 fallback으로 대체한다 — 임의 URL 대체 금지 계약과 일치한다([[publish-safety-contract]]).
 
@@ -25,4 +25,4 @@ article image resolver는 `article-image-resolver.js`에 있고 fallback 계약�
 
 ---
 **출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/)  
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-13*

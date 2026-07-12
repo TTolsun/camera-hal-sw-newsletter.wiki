@@ -358,3 +358,16 @@
 - 페이지 간 모순 해소: editorial-plan capsule view 서술을 3페이지([[pipeline]]·[[generator-publish]]·[[coverage-authority]]) 중 검증된 [[coverage-authority]] 서술로 정렬; fallback 체인 서술을 [[llm-provider-operation]]과 정렬.
 - repo-level follow-up(wiki는 원본 미수정): ①CLAUDE.md 83행이 제거된 `NEWSROOM_LLM_COVERAGE_AUTHORITY`(default OFF)를 여전히 서술(코드 grep 0건, e3c8306에서 제거됨) ②AGENTS.md 10행 이미지 fallback 경로가 `assets/images/fallback/`로 축약 표기(실경로 `articles/assets/images/fallback/`; 이를 인용한 [[publish-safety-contract]]·[[agents-root]]는 원본과 동일 표기라 wiki 단독 드리프트 아님) ③docs/NEWSROOM_WORKFLOW.md 237행 기본 fallback 단일 표기 stale(종합 에이전트가 thinking budget 등 추가 stale 가능성도 보고 — 미검증, docs 정리 시 재확인).
 - 다음 ingest 제안: 없음.
+
+## [2026-07-13] lint | 위클리 델타(PR #787–791, HEAD 64db247) 반영 — 드리프트 1 + 커버리지 1 수정 + 발행
+
+- 기계 검사: verify.js·lint.js 통과(46페이지, 0 findings; BOM·frontmatter·derived_from·끊긴링크·orphan 무결).
+- 의미 검사: 델타 스코프(마지막 전수 lint 2026-07-11 이후 PR #787–791 + 초록 HALley 복원). src 코드 델타는 newsletter-renderer.js·weekly-newsletter-output.js뿐 → 이를 인용하는 3페이지 대조. 2 clean / 1 drift / 1 커버리지 보강.
+  - [[weekly-newsletter-model]]: clean — tags/topic 유도 출처를 애초에 주장하지 않아 false claim 없음(신규 `weeklyTopicTags`는 [[generator-render]]에 반영).
+- 수정한 drift(수정 전 값 직접 diff/read 재검증):
+  - [[public-site-surface]]: 디자인 언어 문단의 "handoff 재정렬 PR #779–784 …으로 마무리" stale → PR #787–791(2026-07-12)이 이어짐을 반영(초록 HALley 마스코트 복원=#785 파랑 리컬러 되돌림·파일명·blue 액센트 `#0066cc`는 불변, featured fallback 중앙 브랜드 그래픽 `.featured-img.is-brand`, 아카이브 1페이지 page size 12, 페이지 전환 슬라이드-업). updated 07-10→07-13.
+- 커버리지 보강(incomplete-coverage, false claim 아님):
+  - [[generator-render]]: 신규 export `weeklyTopicTags`(newsletter-renderer.js) — 주 기사 relevance bucket→아카이브/홈 카드 topic 태그·kicker(`BUCKET_TOPIC_TAGS`, lead=`tags[0]`), weekly-newsletter-output.js가 `editor.tags` 대신 소비. updated 06-28→07-13.
+- repo-level follow-up 정리: 직전(2026-07-11) 항목 ①"CLAUDE.md 83행 stale 플래그"는 **repo 드리프트 아님으로 종결** — CLAUDE.md는 gitignored(.gitignore:23 `/CLAUDE.md`) 로컬 전용이고 추적 정본 src/AGENTS.md:45가 이미 "flag 없이 항상 켜짐(unconditional)"으로 정확(git grep으로 플래그 추적파일 0건 재확인). 저장소 조치 불필요.
+- repo-health 파생 이슈: #792(벤더 ISP 어휘 드리프트 — aosp-camera-scope.js↔selection-candidate-scoring.js) 생성. wiki 무관(코드 이슈).
+- 다음 ingest 제안: [[weekly-newsletter-model]]에 archive/home 카드 topic·kicker 유도(`weeklyTopicTags`) 소비 서술 추가 여부(현재 [[generator-render]]에만 있음) — 선택.
