@@ -371,3 +371,17 @@
 - repo-level follow-up 정리: 직전(2026-07-11) 항목 ①"CLAUDE.md 83행 stale 플래그"는 **repo 드리프트 아님으로 종결** — CLAUDE.md는 gitignored(.gitignore:23 `/CLAUDE.md`) 로컬 전용이고 추적 정본 src/AGENTS.md:45가 이미 "flag 없이 항상 켜짐(unconditional)"으로 정확(git grep으로 플래그 추적파일 0건 재확인). 저장소 조치 불필요.
 - repo-health 파생 이슈: #792(벤더 ISP 어휘 드리프트 — aosp-camera-scope.js↔selection-candidate-scoring.js) 생성. wiki 무관(코드 이슈).
 - 다음 ingest 제안: [[weekly-newsletter-model]]에 archive/home 카드 topic·kicker 유도(`weeklyTopicTags`) 소비 서술 추가 여부(현재 [[generator-render]]에만 있음) — 선택.
+
+## [2026-07-14] lint | #794/#795/#796/#797 selection dedup + scope 반영 — 4페이지 커버리지 갱신 + 뉴스레터 발행
+
+- 기계 검사: verify.js·lint.js 통과(46페이지, 0 findings; BOM·frontmatter·derived_from·끊긴링크·orphan 무결).
+- 의미 검사: 스코프=방금 머지된 #796(patchwork 시리즈 dedup + 비카메라 scope 분리)·#797(seriesId normalizeCandidate whitelist)·근접방어 #794. 관련 4페이지를 머지된 현재 코드로 직접 대조·갱신(두 축 모두 코드에만 있던 한계=문서 공백을 메움). 나머지 42페이지는 이 델타에 무영향.
+- 갱신한 페이지(수정 전 현재 코드로 재검증):
+  - [[shared-common]]: `article-groups.js` 산문 부재 해소 — generic `seriesKey`/`seriesPatchNumber`가 lore(message-id base+patch#)와 patchwork(수집기가 실은 REST `seriesId`+제목 `x/N`) 시리즈를 모두 커버, `candidatesAreDuplicate`/`shouldPreferDuplicateCandidate`/`fallbackGroupKey`가 소비해 시리즈를 최저 patch# 대표 1개로 collapse. #795 이전 `loreSeriesKey`는 lore 전용이라 patchwork 조각이 도배됐다. updated 07-11→07-14.
+  - [[shared-domain]]: `DRIVER_PATTERNS` precision 위험 문서화 — `STRONG_CAMERA_DRIVER_PATTERNS`(벤더 카메라/ISP 드라이버명·image sensor·CSI-2·libcamera=무조건 근거) vs `SHARED_MEDIA_API_PATTERNS`(V4L2·vidioc_·media controller·DMA-BUF=문맥게이트) 분리, `driverEvidenceTerms`가 "비카메라 미디어 신호 AND 카메라 토큰 부재"면 SHARED 제외 → `media: meson: vdec`는 `generic_tech_watchlist`, rkisp/camss/uvcvideo/image sensor는 유지. STRONG은 #792 재사용 export. updated 07-06→07-14.
+  - [[generator-select]]: 시리즈 collapse 그룹 키가 [[shared-common]] generic `seriesKey`에서 오며 lore+patchwork를 모두 커버함을 명시. updated 07-08→07-14.
+  - [[shared-collect]]: `patchwork-libcamera-patches.js`가 REST patch의 series id를 `seriesId`로 실어 dedup에 넘김(patchwork는 URL·message-id로 시리즈를 못 묶어 REST series id가 유일 신호), +#797: `normalizeCandidate` field whitelist를 통과해야 candidates.json에 남음. updated 07-06→07-14.
+- 프로덕션 실증: 2026-07-13 재생성(run 29267987040)에서 candidates.json에 seriesId 실림(RFC v7 software_isp 4조각 동일 seriesId) → 선정 5→3(조각 4개→대표 1개 collapse, 빈 슬롯에 RPi libcamera release 별개 기사) → publish_ready(quality 94, fact-check PASS). #794·#795(#796)·#797 머지, PR #793 발행(main 2fcb729, Site 02 Pages 배포 success).
+- 프로세스 교훈(wiki 무관): #796 dedup 단위테스트는 raw 후보에 seriesId가 있어 통과했으나 collect-time `normalizeCandidate` whitelist가 필드를 떨궈 프로덕션 미작동 → #797로 발견·수정. "단위 통과 ≠ 프로덕션 동작", collector→normalize→소비 end-to-end 테스트 필요.
+- repo-level follow-up(wiki는 원본 미수정): 직전 항목 유지(변동 없음).
+- 다음 ingest 제안: 없음(델타 스코프 완결).
