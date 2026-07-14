@@ -2,7 +2,7 @@
 
 candidate 수집 layer. 실제 후보 수집 런타임은 [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)에 있고, `src/collector/` 폴더에는 [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js) 한 파일만 있다(코드 기준; CLAUDE.md는 collect를 `src/shared/cli/`로 분류한다).
 
-수집 흐름: [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) source registry를 읽어(`parseStructuredSources`, 없으면 `docs/NEWS_SOURCES.md` legacy) 각 source를 fetch한다. RSS/HTML을 파싱하고 `normalizeCandidate`로 정규화하면서 keyword score(`CAMERA_KEYWORDS`/`TECH_KEYWORDS`)·evidence metadata·`finalSelectionEligibility`(main/short/watchlist/exclude)·`decision`을 붙인다. 그다음 `dedupe`(url/title) → lookback window 필터 → score≥30 또는 high priority 필터 → `capPerSource`(source당 최대 8개) → 상위 40개(`MAX_FINAL_CANDIDATES`) slice 후 image candidate를 보강한다.
+수집 흐름: [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) source registry를 읽어(`parseStructuredSources`, 없으면 `docs/NEWS_SOURCES.md` legacy) 각 source를 fetch한다. RSS/HTML을 파싱하고 `normalizeCandidate`로 정규화하면서 keyword score(`CAMERA_KEYWORDS`/`TECH_KEYWORDS`)·evidence metadata·`finalSelectionEligibility`(main/short/watchlist/exclude)·`decision`을 붙인다. 그다음 `dedupe`(url/title) → lookback window 필터 → score≥30 또는 high priority 필터 → `collapseSeriesRepresentatives`((source, seriesId)별 대표 1건으로 collapse해, 한 patch 시리즈가 자기 조각 수십 개로 per-source 캡을 소진하고 통째로 밀려나는 것을 막음. seriesId 없는 후보는 그대로 통과, #799) → `capPerSource`(source당 최대 8개) → 상위 40개(`MAX_FINAL_CANDIDATES`) slice 후 image candidate를 보강한다.
 
 산출물: `writeManualCandidateArtifacts`가 `articles/content/collected-news/YYYY-MM-DD/`에 candidate JSON(manual-candidates.json + 호환용 candidates.json)을 쓰고, `articles/content/newsroom/YYYY-MM-DD/news-candidates.md`(편집장 요약 표)와 linked-evidence diagnostics를 함께 기록한다. 후보가 0개면 throw해 빈 artifact를 남기지 않는다.
 
@@ -16,4 +16,4 @@ candidate 수집 layer. 실제 후보 수집 런타임은 [src/shared/cli/collec
 
 ---
 **출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/)  
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-14*

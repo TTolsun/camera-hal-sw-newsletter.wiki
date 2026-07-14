@@ -385,3 +385,16 @@
 - 프로세스 교훈(wiki 무관): #796 dedup 단위테스트는 raw 후보에 seriesId가 있어 통과했으나 collect-time `normalizeCandidate` whitelist가 필드를 떨궈 프로덕션 미작동 → #797로 발견·수정. "단위 통과 ≠ 프로덕션 동작", collector→normalize→소비 end-to-end 테스트 필요.
 - repo-level follow-up(wiki는 원본 미수정): 직전 항목 유지(변동 없음).
 - 다음 ingest 제안: 없음(델타 스코프 완결).
+
+## [2026-07-14] lint | #798/#799/#800/#801 W29 갭감사 델타 반영 — 3페이지 드리프트 수정 + 발행
+
+- 기계 검사: verify.js·lint.js 통과(46페이지, 0 findings; BOM·frontmatter·derived_from·끊긴링크·orphan 무결).
+- 의미 검사: 스코프=마지막 lint(HEAD 2fcb729) 이후 머지된 W29 갭감사 4건(#798 libcamera 업스트림 GitLab tags 소스·#799 collapseSeriesRepresentatives·#800/#801 camera_hal_takeaway de-hedge). 인용 페이지 대조 → 3 drift / 1 clean.
+- 수정한 drift(수정 전 현재 코드로 직접 재검증):
+  - [[collector]]: 수집 흐름 서술에 `collapseSeriesRepresentatives`(per-source 캡 이전 (source,seriesId)별 대표 1건 collapse, #799) 단계 누락 → 추가. collect-news-candidates.js:1433 `capPerSource(collapseSeriesRepresentatives(rankedCandidates), …)` 호출 순서로 직접 확인. updated 06-28→07-14.
+  - [[shared-collect]]: libcamera 릴리스 소스 대조 서술("upstream 메일링 0건, RPi 다운스트림")이 불완전 → #798로 업스트림 GitLab tags atom 소스(`libcamera-upstream-releases`, followed-resolver 아닌 일반 parseRss)가 추가돼 W29 upstream v0.7.2 누락을 메운 사실 반영. followed-source-item-resolvers.js에 해당 id resolver 없음 재확인(일반 parseRss 경로 서술 정확).
+  - [[config-driven-policy]]: news-sources.json source 수 "약 65개" → 실측 68개(#798 포함, `s.sources.length`로 확인). updated 06-21→07-14.
+- clean(수정 없음): [[generator-reporter]] — #800/#801 camera_hal_takeaway de-hedge는 프롬프트 문자열 변경이고, 페이지가 그 세밀도로 서술하지 않아 false claim 없음(newsletter-prompts.js 서술은 desk-review 4축에 한정).
+- repo-health 파생(wiki 무관): #792(벤더 ISP 스코어러 어휘 단일출처)를 브랜치 `fix/792-scorer-vendor-isp-tokens`로 구현(`hasConcreteApiComponent`가 `STRONG_CAMERA_DRIVER_PATTERNS` 재사용). [[shared-domain]]·[[generator-select]]는 07-14 이전 lint에서 이미 STRONG export를 서술해 추가 수정 불필요.
+- repo-level follow-up(wiki는 원본 미수정): 직전 항목 유지(변동 없음).
+- 다음 ingest 제안: 없음(델타 스코프 완결).
