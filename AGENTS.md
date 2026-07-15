@@ -25,11 +25,38 @@
 - 파일명: 소문자 kebab-case.
 - 최상단 YAML frontmatter: `type`, `title`, `tags`, `updated`(YYYY-MM-DD),
   `derived_from`(이 페이지가 읽은 repo 경로 목록).
+- 선택 frontmatter: `exhaustive_over`(아래 "전수 목록 계약" 참고).
 - wiki 페이지 간 링크는 Obsidian 위키링크(슬러그를 이중 대괄호로 감쌈, 확장자 없음),
   repo 원본 파일 링크는 명시적 상대경로 markdown 링크. `entities/`·`concepts/`·`sources/`
   에서 repo 루트로는 `../../`, `overview.md`/`index.md`에서는 `../`.
 - 사실 위주·짧게. 추측·과장 금지. 코드와 어긋날 수 있는 주장엔 출처 명시.
 - 인코딩 UTF-8 without BOM. Node/Write 도구로만 작성(PowerShell `Set-Content`/`Out-File`/`>` 금지).
+
+## 전수 목록 계약
+
+`entities/**`의 `## 구성 파일` 절은 그 layer의 파일을 **빠짐없이** 나열한다. 이건 관례가 아니라
+검사되는 계약이다. 목록이 코드보다 뒤처지면 wiki가 코드에 대해 거짓말을 하게 되고, 그건 이
+wiki의 존재 이유를 무너뜨린다.
+
+계약은 frontmatter `exhaustive_over`로 **페이지가 스스로 선언**한다.
+
+```yaml
+exhaustive_over: [src/shared/test/**/*.js]
+```
+
+- 뜻: "이 패턴에 맞는 repo 파일은 **전부** 이 페이지 어딘가에 링크돼 있다."
+- `lint.js`의 검사 6이 이 선언만 검증한다. 선언하지 않은 페이지는 검사하지 않는다.
+- 대표 인용만 하는 페이지([[pipeline]]·[[public-site-surface]]처럼 다른 layer 파일을 한두 개만
+  드는 경우)는 선언하지 않는다. 그래서 오탐이 구조적으로 생기지 않는다.
+
+**`derived_from`으로 대신하지 않는 이유**: `derived_from`은 "이 페이지가 읽은 경로"라는 뜻이다.
+거기에 "그 경로를 전부 나열했다"는 뜻까지 겹쳐 실으면 한 필드가 두 가지를 뜻하게 된다.
+디렉터리를 읽기만 하고 일부만 인용하는 페이지가 생기면 그때 무너진다. 그래서 별도 필드로 둔다.
+
+**왜 이 계약이 필요했나**: `derived_from`에 디렉터리(`src/shared/test/`)를 적으면 검사 5는 그
+아래 파일을 전부 covered로 처리한다. 파일 커버리지는 통과하지만, 목록 본문이 코드와 어긋나는
+것은 아무도 안 봤다. 실제로 `scoring-vendor-isp-evidence.test.js`(PR #803)와
+`patchwork-seriesid-normalization.test.js`(PR #797)가 목록에서 빠진 채 lint 여러 회를 통과했다.
 
 ## 글쓰기 규약 (비협상)
 

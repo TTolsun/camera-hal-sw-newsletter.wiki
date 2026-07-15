@@ -7,9 +7,10 @@
 
 단계 순서는 이렇습니다. 후보 수집 → 코드가 기사감 선정 → LLM reporter/editor/fact-checker → 산출물 작성 → 검토용 PR.
 
-**읽기 전에 알아야 할 것이 하나 있습니다. 이 원본 문서의 일부 값은 실제 코드와 어긋나 있습니다.**
-어긋난 곳에서는 **코드가 정본**입니다. 어떤 값이 어떻게 다른지는 이 페이지 맨 아래
-"원본 문서가 코드와 어긋난 곳" 절에 표로 정리했습니다.
+이 문서는 오랫동안 값 일부가 코드와 어긋나 있었습니다. **2026-07-16에 원본을 코드에 맞춰 정정했습니다.**
+지금은 알려진 어긋남이 없습니다. 다만 이 문서는 정책 블록을 빼면 자동 생성물이 아니라서
+코드가 바뀌면 다시 어긋날 수 있습니다. **값이 다르면 언제나 코드가 정본입니다.**
+자세한 내용은 맨 아래 "코드가 정본이다" 절을 보세요.
 
 용어가 낯설면 [[glossary]]를 보세요. 단계별 자세한 흐름은 [[pipeline]], provider 운영 세부는
 [[llm-provider-operation]]을 함께 봅니다.
@@ -115,38 +116,43 @@ article count, bucket, selection window, hard-fail 같은 **정책 수치의 정
 `src/shared/config/newsletter-policy.json`**입니다. 이 문서 안의 정책 블록은 그 JSON에서 만들어 낸
 생성물입니다. ([[config-driven-policy]], [[newsletter-policy-json]])
 
-## 원본 문서가 코드와 어긋난 곳 (코드가 정본)
+## 코드가 정본이다
 
-`docs/NEWSROOM_WORKFLOW.md` 본문은 #574(weekly 전환, 2026-06-20) 이후 코드와 어긋난 부분이 남아 있습니다.
-**문서 본문이 아래 값들과 다르게 적혀 있으면 코드가 정본입니다.**
+값이 문서와 코드에서 다르면 **코드가 정본**입니다. 정본은
+`src/shared/common/runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`입니다.
 
-정본은 `src/shared/common/runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`입니다.
+이 규칙은 계속 유효합니다. 이 문서는 정책 블록(`<!-- NEWSLETTER_POLICY:BEGIN -->` ~ `END`)만
+`newsletter-policy.json`에서 자동 생성되고, **나머지 값은 손으로 적은 사본**이기 때문입니다.
+코드가 바뀌면 사본은 다시 어긋날 수 있습니다.
 
-| 항목 | 코드의 진짜 값 (정본) |
-| --- | --- |
-| thinking budget reporter | `512` |
-| thinking budget editor | `1024` |
-| thinking budget repair | `1024` |
-| thinking budget factcheck | `2048` |
-| thinking budget judge | `1024` |
-| thinking budget scoring | `0` |
-| editor temperature | `0.4` |
-| `NEWSROOM_WARN_COST_USD` | `0.2` |
-| `NEWSROOM_MAX_COST_USD` | `0.35` |
-| 발행 주기 | daily가 아니라 **weekly**(00 orchestrator) |
+### 2026-07-16에 정정된 어긋남 (이력)
 
-어긋난 곳이 두 군데 더 있습니다.
+이 문서는 #574(weekly 전환, 2026-06-20) 이후 오래 어긋나 있었고, 더 나쁘게는 **문서가 자기 자신과도
+모순**이었습니다. 같은 값을 두 곳에서 다르게 적었고, "값은 코드 기본값과 동일합니다"라고 보증하는
+주석 아래에 틀린 값이 있었습니다.
 
-- **기본 fallback** — 원본 [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) 237행은
-  기본 fallback을 `gemini-2.5-flash-lite` 하나로 적습니다. 이건 stale입니다.
-  코드의 실제 fallback chain은 `gemini-2.5-flash` → `gemini-2.5-flash-lite`입니다(runtime-config.js:18).
-- **repair 모델** — 문서의 "Safe Scheduled Defaults" 예시 블록은 `NEWSROOM_REPAIR_MODEL=gemini-2.5-flash`로
-  적습니다. 하지만 **같은 문서**의 model routing 표와 `Cost Report` 절은 repair default를
-  `gemini-3.5-flash`로 명시합니다. 코드 정본(runtime-config.js) 기준 repair default는 `gemini-3.5-flash`입니다.
-  `gemini-2.5-flash`는 nested section schema를 serving 단계에서 HTTP 400으로 거부하므로 repair에 아예 쓸 수 없습니다.
+원본을 코드에 맞춰 정정했습니다(값 6종 + 스케줄 구조). 정정된 내용은 다음과 같습니다.
 
-이 항목은 `docs/NEWSROOM_WORKFLOW.md` 본문 갱신이 필요한 repo-level follow-up입니다.
-**wiki는 원본을 수정하지 않습니다.**
+| 항목 | 정정 전 문서 | 코드의 값 (정정 후) |
+| --- | --- | --- |
+| thinking budget reporter | `0` | `512` |
+| thinking budget repair | 산문 `0` / 블록 `1024` | `1024` |
+| thinking budget factcheck | 산문 `1024` / 블록 `2048` | `2048` |
+| thinking budget judge | 산문 `1024` / 블록 `512` | `1024` |
+| editor temperature | `0.55` | `0.4` |
+| `NEWSROOM_WARN_COST_USD` | `0.15` | `0.2` |
+| `NEWSROOM_MAX_COST_USD` | `0.25` | `0.35` |
+| 기본 fallback | `gemini-2.5-flash-lite` 하나 | `gemini-2.5-flash` → `gemini-2.5-flash-lite` |
+| `NEWSROOM_REPAIR_MODEL` 예시 | `gemini-2.5-flash` | `gemini-3.5-flash` |
+| schedule entrypoint | Stage 1(01) | **00 orchestrator**(cron은 00에만 존재) |
+
+특히 `NEWSROOM_REPAIR_MODEL` 예시는 위험했습니다. 그대로 붙여 쓰면 repair가 깨집니다.
+`gemini-2.5-flash`는 nested section schema를 serving 단계에서 HTTP 400으로 거부하기 때문입니다.
+같은 문서의 model routing 표와 `Cost Report` 절은 이미 `gemini-3.5-flash`라고 적고 있었습니다.
+
+> **예외는 그대로 둡니다.** 문서의 override 예시(`GEMINI_THINKING_BUDGET_JUDGE=0`,
+> 표의 `NEWSROOM_EDITOR_MODEL=gemini-2.5-flash` 행)는 기본값 주장이 아니라
+> "이렇게 바꾸면 이렇게 된다"는 동작 예시라 정확합니다.
 
 ---
 **출처(repo 원본):** [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)  

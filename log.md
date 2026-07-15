@@ -514,3 +514,66 @@
     budget은 "judge 수준 재사용"이고 judge 모델은 `gemini-2.5-flash-lite`다 →
     **모델은 다르고 파라미터만 같다**는 뜻. 원문 그대로 두되 절을 나눠 혼동을 줄였다.
 - 다음 ingest 제안: 직전 항목(2026-07-16 1차) 유지. 변동 없음.
+
+## [2026-07-16] lint | 전수 목록 2곳의 테스트 파일 누락 보완 ([[generator-test]], [[shared-test]])
+
+- 발견 경위: 페이지의 파일 목록과 실제 디렉터리를 기계 대조했더니 2페이지에서 3건이 빠져 있었다.
+  나열 비율로 전수 목록과 예시 인용이 갈린다(28/29·16/18 = 전수 목록, 3/13·3/67 = 예시 인용).
+- 수정 2건. 둘 다 코드에는 있는데 목록에만 없던 기존 누락이다.
+  - [[generator-test]]의 `contract/` — `scoring-vendor-isp-evidence.test.js` 추가(#792, PR #803).
+  - [[shared-test]]의 `unit/collect/` — `patchwork-seriesid-normalization.test.js` 추가(#795 후속, PR #797).
+- 미반영 1건: `unit/collect/lore-collection-window.test.js`(#806, PR #808)는 아직 `main`에 없다.
+  머지된 뒤 [[shared-test]]에 추가한다.
+- 왜 기존 lint가 못 잡았나. `derived_from`이 디렉터리 단위(`src/shared/test/`)라 파일 커버리지
+  검사는 통과한다. 목록 본문이 코드와 어긋나는 것은 애초에 검사 대상이 아니었다.
+  "델타가 없으니 문서도 그대로"라는 추론으로도 안 잡힌다 — 두 건 다 델타가 만든 게 아니라
+  이전 PR이 남기고 간 누락이다.
+- 드리프트: 위 2건 외 없음. 끊긴 repo 링크 0건(47페이지 전수 확인).
+- 다음 ingest 제안: 직전 항목 유지. 변동 없음.
+
+## [2026-07-16] ingest | repo-level follow-up 해소: docs/NEWSROOM_WORKFLOW.md 자기모순 정정 + wiki 정합화
+
+- 계기: 사용자가 **원본 문서 수정을 직접 지시**("자기 자신과 모순되는 3건 수정해줘").
+  vault 가드레일("repo 추적 원본 수정 금지")은 **wiki 유지 작업이 원본을 건드리지 않는다**는 뜻이므로,
+  사용자가 지시한 repo 수정은 별개 작업으로 수행했다. wiki는 그 결과를 따라 정합화만 했다.
+- 수정 전 전량 재검증: 에이전트 보고를 믿지 않고 `DEFAULT_RUNTIME_CONFIG`를 `require`로 직접 읽어
+  대조표를 뽑았고, cron은 워크플로 YAML을 직접 확인했다.
+- **생성 블록 보호**: `sync:policy-docs`가 이 문서의 `<!-- NEWSLETTER_POLICY:BEGIN -->`~`END`
+  (451–477행)를 생성한다. 수정 대상은 전부 그 밖이라 손편집이 안전했고,
+  `check:policy-docs`가 사후에도 `in sync`로 통과했다.
+- 고친 것(전부 코드 정본에 맞춤. 문서가 **자기 자신과 모순**이던 것이 본체):
+  - thinking budget — 산문(217행)과 "Safe Scheduled Defaults" 블록이 서로 다르고 **둘 다 코드와 달랐다**.
+    reporter `0`→`512`, repair 산문 `0`→`1024`, factcheck 산문 `1024`→`2048`, judge 블록 `512`→`1024`.
+  - editor temperature `0.55`→`0.40`. 비용 `NEWSROOM_WARN_COST_USD` `0.15`→`0.2`,
+    `NEWSROOM_MAX_COST_USD` `0.25`→`0.35`(양쪽 블록 모두).
+  - 기본 fallback `gemini-2.5-flash-lite` 하나 → `gemini-2.5-flash` → `gemini-2.5-flash-lite`.
+  - `NEWSROOM_REPAIR_MODEL` 예시 `gemini-2.5-flash`→`gemini-3.5-flash`. **가장 위험했던 항목** —
+    그대로 붙여 쓰면 repair가 깨진다(2.5-flash는 nested section schema를 HTTP 400으로 거부).
+    같은 문서의 routing 표·Cost Report 절은 이미 3.5-flash였다.
+  - schedule 구조 — "schedule entrypoint는 Stage 1"이라는 **거꾸로 된 설명**을 정정.
+    실측: cron(`0 0 * * 1`)은 `newsletters-00-orchestrator.yml`에만 있고 01은 `workflow_dispatch`/
+    `workflow_call`만 있다. 00이 collect→discover→generate를 자동 호출하므로 generation도 예약 자동 실행.
+    헤딩 "일일 RAW 후보 PR"(daily 잔재)→"주간 RAW 후보 수집"으로. cutover 시절 계획 문장
+    ("새 Stage 1 schedule을 활성화한다")은 현재와 모순이라 삭제(`docs/AGENTS.md`가 과거 migration 계획을
+    docs에 남기지 말고 현재형으로 쓰라고 규정).
+- **범위 규율**: `editorial-plan` stage 모델이 문서 목록에서 빠진 것을 발견해 추가했다가,
+  요청받은 모순 3건이 아니라 별개 누락 보강이라 **되돌렸다**(후속 제안으로만 남김).
+- **고치지 않은 것(거짓 양성)**: 자체 검증 스크립트가 `GEMINI_THINKING_BUDGET_JUDGE`(`0`/`1024`)와
+  `NEWSROOM_EDITOR_MODEL`(`2.5`/`3.5`)이 문서 안에서 갈린다고 잡았으나, 확인 결과 둘 다
+  **override 동작 예시**(217행 "비용 넘으면 0으로", 252행 표의 override 행)라 정확하다. 원문 유지.
+- 검증: `check:encoding` / `check:policy-docs`(in sync) / `validate:localization` 전부 통과.
+  `policy-docs.test.js` 6 pass, `stage1-source-collect-workflow.test.js`+`orchestrator-workflow.test.js` 5 pass.
+  최종 diff 19+/21-.
+- wiki 정합화: [[newsroom-workflow]] — 원본이 고쳐졌으므로 "원본 문서가 코드와 어긋난 곳" 절이
+  이제 **거짓 주장**이 됐다. "코드가 정본이다" 절로 교체하고, 정정 내역은 이력 표로 보존했다.
+  도입부 경고도 "어긋나 있습니다"→"2026-07-16에 정정했고 지금은 알려진 어긋남이 없다.
+  다만 정책 블록 외에는 자동 생성물이 아니라 다시 어긋날 수 있으니 값이 다르면 코드가 정본"으로 교체.
+  vault 전수 grep으로 다른 페이지에 잔여 stale 주장 0건 확인.
+- **해소된 repo-level follow-up**: 2026-06-20 lint부터 이어져 온 "`docs/NEWSROOM_WORKFLOW.md` 본문이
+  코드와 어긋남" 항목과, 2026-07-16 lint가 추가한 자기모순 3건 → **전부 해소.**
+- 남은 확인 필요(코드 이슈, wiki 드리프트 아님): `qualityGatePolicy.threshold: 60` 사장 여부.
+  문서 473행(생성 블록)은 "수치 기반 품질 임계값 없음", 7행은 "threshold 이상이어야 publish-ready"로
+  충돌하고, [[quality-gate-llm-handoff]]대로 `determineQualityStatus`는 게이트에 threshold를 쓰지 않는다.
+  `validate-quality.js`가 이 값을 실제로 쓰는지 확인 후 판단 필요.
+- 다음 ingest 제안: 문서 stage 모델 목록에 `editorial-plan`(`gemini-2.5-flash`,
+  `NEWSROOM_EDITORIALPLAN_MODEL`) 추가 여부 — 이번엔 범위 밖이라 되돌렸음.
