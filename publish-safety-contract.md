@@ -1,22 +1,32 @@
 # 발행 안전 계약
 
-이 저장소에는 "기준을 조금만 낮춰서 통과시키기"라는 길이 없습니다.
+막히면 누구나 같은 생각을 합니다.
 
-참아서 안 하는 게 아닙니다.
-그 길이 애초에 성립하지 않습니다.
+"기준을 조금만 낮추면 되지 않나."
 
-발행 관문이 점수가 아니거든요.
+이 저장소에서 그 길은 두 번 막혀 있습니다.
+한 번은 관문의 생김새로, 한 번은 코드로.
 
-## 낮출 눈금이 없습니다
+## 첫 번째 벽: 관문 대부분이 점수가 아닙니다
 
 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)는 발행 관문이 다음의 참/거짓 판정이라고 못박습니다.
 
 > (안전 검사 통과) AND (모든 기사가 publishable)
 
-점수가 아니라 AND입니다.
+점수가 아니라 AND입니다. 출처가 없으면 없는 것이고, 조금 있는 건 없습니다.
+여기엔 낮출 눈금이 아예 없습니다.
 
-그래서 "점수를 조금 낮추면 통과한다"는 접근 자체가 성립하지 않습니다.
-낮출 눈금이 없으니까요.
+## 두 번째 벽: 눈금이 있는 곳은 낮추면 걸립니다
+
+눈금이 하나 남아 있긴 합니다. `qualityGatePolicy.threshold`(`60`)입니다.
+발행 준비(`final_publish_ready`)는 이 점수도 넘어야 합니다([[quality-gate-llm-handoff]]).
+
+그럼 이 값을 낮추면 될까요. 안 됩니다.
+
+`validate-quality.js`에 **하향 방지 가드**가 있습니다.
+리포트가 자기 `threshold`를 정책값보다 낮게 들고 오면 검증이 실패합니다.
+
+즉 "기준을 낮추지 마라"는 당부가 아니라 **코드로 강제된 계약**입니다.
 
 발행 안전성이 최우선이고, 검증을 약화하지 않습니다([AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md), "저장소 전체 원칙").
 safety hard blocker, source integrity, fact-checker의 유용성 판정 관문은 약화하지 않습니다.
@@ -92,7 +102,10 @@ merge된 `main`에 공개 산출물이 실제로 있는지를 봅니다.
 다섯 조항은 서로 다른 얘기 같지만 한 곳으로 모입니다.
 
 발행해도 된다는 것은 **누가 선언하는 것이 아니라, 확인되는 사실**이라는 것.
-그래서 낮출 눈금도, 잘 시켜서 넘어가는 길도 남겨두지 않았습니다.
+
+그래서 우회로마다 벽이 하나씩 서 있습니다.
+점수를 낮추는 길에는 하향 방지 가드가, 프롬프트로 때우는 길에는 결정론적 validator가,
+값으로 우기는 길에는 merge된 `main`을 직접 보는 규칙이 있습니다.
 
 관련 페이지: [[agents-root]], [[agents-src]], [[agents-workflows]], [[pipeline]], [[review-pr-publish-flow]], [[deterministic-selection-vs-llm]], [[quality-gate-llm-handoff]], [[config-driven-policy]].
 

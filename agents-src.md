@@ -44,6 +44,10 @@ newsroom 구현, tooling, 그리고 layer별 test가 그 대상입니다.
   ([[quality-gate-llm-handoff]])
 - publish gate는 점수로 자르지 않습니다. numeric threshold가 아니라
   (안전 검사 통과) AND (모든 기사 publishable)의 boolean, 즉 참/거짓 판정입니다.
+  - **읽을 때 주의.** 이 조항은 **품질 관문의 PASS 판정**을 말합니다.
+    그보다 위층인 발행 준비(`final_publish_ready`)는 `score >= qualityGatePolicy.threshold`도
+    AND 조건으로 요구합니다(`publish-status.js`, 2026-07-16 코드 확인).
+    즉 `threshold`(`60`)는 사장된 값이 아닙니다. 층별 구분은 [[quality-gate-llm-handoff]] 참고.
 
 ## coverage 권한 경계 (#724)
 

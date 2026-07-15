@@ -522,13 +522,23 @@
 - 수정 2건. 둘 다 코드에는 있는데 목록에만 없던 기존 누락이다.
   - [[generator-test]]의 `contract/` — `scoring-vendor-isp-evidence.test.js` 추가(#792, PR #803).
   - [[shared-test]]의 `unit/collect/` — `patchwork-seriesid-normalization.test.js` 추가(#795 후속, PR #797).
-- 미반영 1건: `unit/collect/lore-collection-window.test.js`(#806, PR #808)는 아직 `main`에 없다.
-  머지된 뒤 [[shared-test]]에 추가한다.
-- 왜 기존 lint가 못 잡았나. `derived_from`이 디렉터리 단위(`src/shared/test/`)라 파일 커버리지
-  검사는 통과한다. 목록 본문이 코드와 어긋나는 것은 애초에 검사 대상이 아니었다.
-  "델타가 없으니 문서도 그대로"라는 추론으로도 안 잡힌다 — 두 건 다 델타가 만든 게 아니라
-  이전 PR이 남기고 간 누락이다.
-- 드리프트: 위 2건 외 없음. 끊긴 repo 링크 0건(47페이지 전수 확인).
+- 수정 3건째: `unit/collect/lore-collection-window.test.js`(#806, PR #808 머지 후 `main`에 들어와
+  [[shared-test]]에 추가).
+- 왜 기존 lint가 못 잡았나. `derived_from`이 디렉터리 단위(`src/shared/test/`)라 검사 5는 그 아래
+  파일을 전부 covered로 처리한다. 파일 커버리지는 통과하지만 목록 본문이 코드와 어긋나는 것은
+  애초에 검사 대상이 아니었다. "델타가 없으니 문서도 그대로"라는 추론으로도 안 잡힌다 —
+  세 건 다 델타가 만든 게 아니라 이전 PR이 남기고 간 누락이다.
+- 재발 방지(같은 패스에서 처리):
+  - `AGENTS.md`에 **전수 목록 계약** 절 신설. `## 구성 파일`이 전수라는 것은 그동안 관례로만
+    있었고 어디에도 안 적혀 있었다. 계약을 먼저 쓰고 검사를 붙였다.
+  - frontmatter `exhaustive_over` 신설 + entities 20페이지에 선언 추가. 실측 결과 20페이지 전부
+    `<dir>/**/*.js` 기준 100% 전수였다(예외 0).
+  - `lint.js`에 **검사 6**(`claimed-exhaustive-but-not-listed`) 추가. 선언한 페이지만 검사하므로
+    대표 인용만 하는 [[pipeline]]·[[public-site-surface]]에서 오탐이 구조적으로 안 생긴다.
+  - `derived_from`으로 대신하지 않은 이유: 그 필드의 뜻은 "읽은 경로"다. "전부 나열했다"까지
+    겹쳐 실으면 한 필드가 두 가지를 뜻하게 된다. 자세한 건 `AGENTS.md`.
+  - 검사 6 동작 실증: 목록에서 1줄 빼면 그 파일을 지목해 exit 1, 복원하면 exit 0.
+- 드리프트: 위 3건 외 없음. 끊긴 repo 링크 0건(47페이지 전수 확인). 검사 6 도입 후에도 findings 0.
 - 다음 ingest 제안: 직전 항목 유지. 변동 없음.
 
 ## [2026-07-16] ingest | repo-level follow-up 해소: docs/NEWSROOM_WORKFLOW.md 자기모순 정정 + wiki 정합화
@@ -577,3 +587,42 @@
   `validate-quality.js`가 이 값을 실제로 쓰는지 확인 후 판단 필요.
 - 다음 ingest 제안: 문서 stage 모델 목록에 `editorial-plan`(`gemini-2.5-flash`,
   `NEWSROOM_EDITORIALPLAN_MODEL`) 추가 여부 — 이번엔 범위 밖이라 되돌렸음.
+
+## [2026-07-16] lint | qualityGatePolicy.threshold 조사 — "사장 의심" 기각, wiki 3페이지 드리프트 수정
+
+- 계기: 직전 항목이 남긴 "확인 필요: `qualityGatePolicy.threshold: 60` 사장 의심". 코드로 추적해 결론.
+- **결론: 사장 아님. threshold는 살아 있는 게이트다.** 의심 자체가 틀렸다.
+  `determineQualityStatus`가 threshold를 안 쓴다는 사실(참)을 "threshold는 안 쓰인다"로
+  **과일반화**한 것이 드리프트의 원인이었다.
+- 코드 실측 사용처 4곳:
+  - `publish-status.js`의 `quality_score_meets_threshold`(`score >= threshold`) — `computeArtifactFinalPublishReady`의
+    `conditions`에 들어가고 `Object.values(conditions).every(Boolean)`로 AND된다 →
+    **`final_publish_ready`의 필요조건**.
+  - `validate-quality.js` — `score < threshold || status !== 'PASS'`면 strictPolicy에서 `fail`.
+  - `validate-quality.js` **하향 방지 가드** — 리포트의 `threshold`가 정책값보다 낮으면 `fail`.
+    "기준 낮추지 마라"가 당부가 아니라 코드 강제임을 보여주는 지점.
+  - `gemini-newsroom-newsletter.js` — `status === 'PASS' && score >= threshold`로 재시도 루프 종료.
+  - (`annotate-publication-quality.js`도 score<threshold를 issue로 표면화)
+- **`determineQualityStatus`는 threshold 미사용이 맞다**(코드 585–590행: sourceGap 0 ∧ must_fix 없음 ∧
+  blocking deduction 0 ∧ unpublishable 0). 즉 층이 다르다:
+  **품질 관문 PASS = 점수 무관 / 발행 준비 = PASS + `score >= 60`.**
+- **`docs/NEWSROOM_WORKFLOW.md`는 모순이 아니었다**(직전 항목의 의심 기각):
+  생성 블록 473행 "수치 기반 품질 임계값은 없습니다"는 **품질 관문 PASS**를 말하고,
+  7행 "score가 threshold 이상이어야 publish-ready"는 **발행 준비**를 말한다. 둘 다 코드와 일치.
+  용어("publish gate" vs "publish-ready")가 겹쳐 모순처럼 읽혔을 뿐. **원본 수정 불필요.**
+- 수정한 drift(wiki 3페이지. 이번 재작성이 퍼뜨린 것 포함 — 자기 것도 고침):
+  - [[quality-gate-llm-handoff]]: "아무도 그 값을 보고 발행을 정하지 않습니다"는 **거짓**이었다 →
+    "그래서 threshold는 죽었나(아니요)" 절 신설, 사용처 4곳 표로 명시하고 층 구분을 못박음.
+    "판정에 쓰이지 않을 뿐"이라던 표기 주의도 두 갈래로 정정(사라진 건 *깊이 감점 규칙*이지 점수 체계가 아님;
+    `src/AGENTS.md`의 boolean 서술은 PASS 층 얘기).
+  - [[publish-safety-contract]]: 훅이 "낮출 눈금이 없습니다"였는데 **눈금은 있다**(60) →
+    "두 번 막혀 있다"(관문 대부분이 점수가 아님 + 눈금 있는 곳은 하향 방지 가드가 잡음)로 재구성.
+    사실을 고치니 오히려 더 정확하고 강한 서사가 됐다. 마무리도 "우회로마다 벽"으로 교체.
+  - [[agents-src]]: 원본 요약 문장("publish gate는 점수로 자르지 않는다")은 정확하나 그것만 읽으면
+    오해 → 층 구분 주석 추가(발행 준비는 `score >= threshold`를 AND로 요구, threshold는 사장 아님).
+- 교훈(재발 방지): **"X가 이 값을 안 쓴다" ≠ "이 값은 안 쓰인다."** 한 함수의 사실을 시스템 전체로
+  일반화하지 말 것. 특히 게이트는 층이 여러 개다(품질 관문 / 발행 준비 / post-generation 검증).
+  이 드리프트는 원본 wiki에 있던 것을 2026-07-16 재작성이 서사로 증폭시켰다 — 문체 작업이
+  틀린 사실을 더 설득력 있게 만들 수 있다는 위험의 실례.
+- 기계 검사: verify.js·lint.js 통과(47페이지 0 findings).
+- 남은 확인 필요: 없음(이 항목으로 소진).
