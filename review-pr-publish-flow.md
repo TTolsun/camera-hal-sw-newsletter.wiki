@@ -1,12 +1,18 @@
 # 리뷰 PR 기반 발행 흐름
 
+이 파이프라인은 거의 전부 자동입니다.
+
+수집도, 소스 발굴도, 기사 작성도, 검증도, PR을 만드는 것까지도.
+매주 월요일 아침에 알아서 돕니다.
+
+딱 한 걸음만 자동이 아닙니다.
+
 **자동화는 검토용 PR까지만 만듭니다. 발행 버튼은 사람이 누릅니다.**
 
-파이프라인은 사람이 리뷰할 수 있는 PR을 만들 뿐이고, 실제 발행(GitHub Pages 반영)은
-사람이 승인한 PR을 `main`에 merge할 때만 일어납니다.
+실제 발행(GitHub Pages 반영)은 사람이 승인한 PR을 `main`에 merge할 때만 일어납니다.
 **어떤 단계도 `main`에 자동 발행하지 않습니다.**
 
-## 주 1회 자동 실행
+## 월요일 09:00, 세 단계가 순서대로 돕니다
 
 [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)이
 cron `0 0 * * 1`(한국 시간 월요일 09:00)으로 돌면서 하위 workflow를 순서대로 부릅니다.
@@ -15,12 +21,15 @@ cron `0 0 * * 1`(한국 시간 월요일 09:00)으로 돌면서 하위 workflow�
 collect -> discover -> generate
 ```
 
-- **discover는 있으면 좋은 보강 단계**입니다. 실패해도 generate를 막지 않습니다
-  (`always() && needs.collect.result == 'success'`).
-- **generate**가 발행 PR을 만드는
-  [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)를 부릅니다.
+가운데 discover는 성격이 좀 다릅니다.
 
-## PR을 만드는 방식
+**있으면 좋은 보강 단계**입니다. 실패해도 generate를 막지 않습니다
+(`always() && needs.collect.result == 'success'`).
+
+그리고 마지막 **generate**가 발행 PR을 만드는
+[.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)를 부릅니다.
+
+## PR은 만들되, `main`은 건드리지 않습니다
 
 editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)으로 만들 뿐,
 **`main`에 직접 push하지 않습니다.**
@@ -33,7 +42,9 @@ editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)�
 - 커밋할 파일은 `print-retention-commit-allowlist.js`가 정한 허용 목록만 담습니다.
 - PR 본문은 `build-newsroom-pr-body.js`가 만들고 `validate-pr-body.js`가 검증합니다.
 
-## PR이 생겼다고 발행해도 되는 게 아니다
+## 그런데 PR이 생겼다고 발행해도 되는 게 아닙니다
+
+여기가 이 흐름에서 가장 헷갈리는 지점입니다.
 
 **PR 생성 성공 ≠ 발행 준비 완료**(PR-creation success ≠ publish-ready).
 
@@ -50,16 +61,26 @@ editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)�
 **2단계 — 여기에 `validate:post-generation` 성공까지 결합되어야**
 (`computeFinalPublishReady`) 비로소 `final_publish_ready`가 됩니다.
 
-## 결과는 label로 구분된다
+한 번 통과했다고 끝이 아니라, 산출물을 넘어선 검증까지 붙여 한 번 더 조입니다.
 
-코드는 CLAUDE.md 서술보다 더 잘게 나눈 결과를 label로 표현합니다.
+## 결과는 label로 드러납니다
+
+> **표기 주의.** 코드는 CLAUDE.md 서술보다 더 잘게 나눈 결과를 label로 표현합니다.
 
 - 통과하면 `publish-ready`.
 - 아니면 `review-only`, `review-only-publication`, `diagnostics-only`,
   `failed-repair-reviewable` 등으로 분류합니다.
 
 사람은 이 label을 보고 검토한 뒤 merge 여부를 판단합니다.
-즉 **PR이 만들어졌다고 자동 발행되는 것이 아니라, merge가 유일한 발행 방아쇠입니다.**
+
+## 남는 것
+
+자동화가 여기서 하는 일은 결국 하나입니다.
+
+**사람이 판단할 수 있는 상태까지 만들어 놓는 것.**
+
+그래서 PR이 만들어졌다고 자동 발행되는 것이 아니라,
+**merge가 유일한 발행 방아쇠입니다.**
 
 ## 바뀌어 온 과정
 

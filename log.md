@@ -467,3 +467,50 @@
      실제 페이지 나누기(`ARCHIVE_PAGE_SIZE = 12`, slice)는 `articles/archive.html` 인라인 script에
      있고 JS는 상태 정규화·URL canonicalization·카드 렌더까지. 또 `.issue-hero::before` 부재 assert는
      실제로는 `.newsletter-issue-page .issue-hero::before`로 스코프가 좁음.
+
+## [2026-07-16] lint | 읽는 페이지(overview + concepts 10) 롱블랙 결 서사형 재작성
+
+- 계기: 같은 날 전수 재작성 직후 사용자 제안("llm-wiki를 롱블랙 스타일로"). 검토 결과
+  **전면 적용은 거절하고 페이지 종류로 갈랐다.** 근거 둘:
+  ① vault의 "추측·과장 금지"가 롱블랙의 핵심 무기인 장면 연출과 충돌한다(없는 사실이라 못 씀).
+  ② `entities/**`·`sources/**`는 "그 함수 뭐였지?" 하고 훑는 **조회용**이라 서사를 깔면
+  찾는 시간만 늘어난다. 샘플 1편을 먼저 써서 비교한 뒤 사용자가 "읽는 페이지만"을 선택.
+- 기계 검사: 재작성 후 verify.js·lint.js 통과(47페이지 0 findings, BOM 0/47,
+  updated 45/45 = 2026-07-16).
+- 적용(11페이지): [[overview]] + concepts 전체
+  ([[publish-safety-contract]]·[[deterministic-selection-vs-llm]]·[[coverage-authority]]·
+  [[quality-gate-llm-handoff]]·[[weekly-newsletter-model]]·[[config-driven-policy]]·
+  [[llm-provider-operation]]·[[review-pr-publish-flow]]·[[reason-codes-and-failure-modes]]).
+- 미적용(33페이지): `entities/**`·`sources/**`는 조회형 문체 유지(같은 날 1차 재작성 상태).
+  [[glossary]]는 concepts에 있지만 **조회용**이라 도입부만 결을 맞추고 용어 목록은 유지.
+- 각 페이지가 잡은 훅(전부 원문에 이미 있던 사실. 순서만 재배치):
+  - [[quality-gate-llm-handoff]](기준 샘플): "한때 이 저장소는 기사에 점수를 매겼습니다 →
+    지금 그 점수는 없습니다." 축=코드는 "좋은 글"을 몰랐다.
+  - [[publish-safety-contract]]: "기준을 조금 낮춰 통과시키는 길이 없다 — 낮출 눈금이 없으니까."
+    축=두 번의 유혹(점수를 낮추면? LLM에게 잘 시키면?)과 두 번의 거절.
+  - [[deterministic-selection-vs-llm]]: "LLM이 기사를 쓴다. 그런데 무엇을 쓸지는 못 정한다."
+    축=틀렸을 때 되돌릴 수 있는 것과 없는 것.
+  - [[coverage-authority]]: "권한을 줬고, 그 권한이 할 수 있는 일을 전부 코드로 잠갔다."
+    축=자물쇠 셋 + 조용하지만 중요한 재동기화(게이트는 A를 통과시켰는데 독자는 B를 읽는 문제).
+  - [[llm-provider-operation]]: "분류 작업에 글쓰기용 비싼 모델을 쓰고 있었다. 아무도 그렇게 정한
+    적이 없다"(#700 `/editor/` 부분 문자열 오매칭). 축=모델 선택이 우연으로 정해지지 않게.
+  - [[reason-codes-and-failure-modes]]: "코드가 먼저 하는 일은 이름 붙이기. 그런데 그 이름은
+    아무것도 정하지 않는다." 축=분류는 판정이 아니라 기록(수미상관으로 회수).
+  - [[weekly-newsletter-model]]: "링크 하나를 안 만들기로 한 결정이 나머지를 다 정했다."
+  - [[config-driven-policy]]: "README의 정책 문장은 사람이 쓴 게 아니라 만들어진 문장이다."
+  - [[review-pr-publish-flow]]: "거의 전부 자동인데, 딱 한 걸음만 자동이 아니다."
+- 보존 계약(1차 재작성과 동일): `derived_from`·위키링크·repo 상대링크·수치·enum·식별자 무변경.
+  사실 추가·삭제 없음. **서사는 있는 사실의 순서를 바꾼 것이지 사실을 더한 것이 아님.**
+  에이전트 자가보고: 초안에 원문 없는 표현이 섞인 것을 스스로 3곳 되돌림(기간 미상 "한동안",
+  타 페이지 사실 차용, 원문에 없는 해석) — 이 되돌림이 이번 작업의 핵심 규율이었다.
+- 규약 반영: `llm-wiki/AGENTS.md` 글쓰기 규약에 **"페이지 종류에 따라 문체가 다르다"** 절 추가
+  (읽는 페이지=서사형 / 조회용 페이지=조회형, glossary는 concepts지만 조회용 예외).
+  서사는 순서 재배치이지 사실 추가가 아니라는 금지선도 명시.
+- 드리프트: 없음(문체 작업. 1차 재작성에서 드리프트 5건 + 커버리지 2건은 이미 처리).
+- 남은 판단(원문 유지, 후속 검토용):
+  - [[publish-safety-contract]]의 조항 번호(`## 1.`~`## 5.`)를 문장형 소제목으로 교체했다.
+    다른 문서가 "발행 안전 계약 3번 조항" 식으로 번호를 참조한다면 재검토 필요(현재 미확인).
+  - [[llm-provider-operation]]: `editorialPlan` 모델은 `gemini-2.5-flash`인데 temperature·thinking
+    budget은 "judge 수준 재사용"이고 judge 모델은 `gemini-2.5-flash-lite`다 →
+    **모델은 다르고 파라미터만 같다**는 뜻. 원문 그대로 두되 절을 나눠 혼동을 줄였다.
+- 다음 ingest 제안: 직전 항목(2026-07-16 1차) 유지. 변동 없음.

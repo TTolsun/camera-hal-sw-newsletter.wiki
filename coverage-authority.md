@@ -1,93 +1,141 @@
 # LLM coverage 권한 (#724)
 
-**LLM에게 "이 뉴스는 크게 다루자, 저건 짧게 언급만 하자"를 제안할 권한을 준 기능**입니다.
-다만 제안일 뿐이고, 코드가 규칙에 맞는지 검사해 반영합니다.
+LLM에게 편집 권한을 줬습니다.
 
-LLM(editorial-plan 단계)이 후보마다 `coverage_decision`을 냅니다. 값은 넷입니다.
+"이 뉴스는 크게 다루자. 저건 짧게 언급만 하자."
+
+그리고 그 권한이 할 수 있는 일을 전부 코드로 잠갔습니다.
+
+모순처럼 들리죠. 이 페이지는 그 모순이 어떻게 성립하는지에 대한 이야기입니다.
+
+## 권한이라고 부르지만 제안입니다
+
+editorial-plan 단계의 LLM이 후보마다 `coverage_decision`을 냅니다.
+
+값은 넷입니다.
 `main_article` / `short_mention` / `reference_only` / `exclude`.
-이 제안은 **결정론 재조정 단계**를 거쳐야만 실제 main 기사 구성에 반영됩니다.
 
-발행 안전 계약을 건드리는 기능이지만, 재조정기가 아래 불변식을 강제하므로
-hard blocker(차단 사유)와 발행 하한은 그대로 보존됩니다.
+이 제안은 곧장 반영되지 않습니다.
+**결정론 재조정 단계**를 통과해야만 실제 main 기사 구성에 들어갑니다.
+
+이건 발행 안전 계약을 건드리는 기능입니다.
+그동안 "무엇을 main으로 낼지는 전부 코드가 정한다"였으니까요.
+
+그래서 재조정기가 세 가지를 강제합니다. 그 덕에 차단 사유와 발행 하한은 그대로 보존됩니다.
 
 ## 경계를 어떻게 다시 그었나
 
-이 기능은 [[deterministic-selection-vs-llm]]의 원칙을 좁게 재정의합니다.
-예전에는 "무엇을 main으로 낼지는 전부 코드가 정한다"였습니다. 지금은 이렇게 나뉩니다.
+[[deterministic-selection-vs-llm]]의 원칙이 여기서 좁게 다시 그어집니다.
 
-- **자격은 여전히 코드가 정합니다.** 출처 연결·근거·최신성·상한·하한·금지 분류가 기준입니다.
-  hard blocker는 [[generator-quality]]와 [[generator-validate]]가 그대로 담당하고,
+- **자격은 여전히 코드가 정합니다.**
+  출처 연결, 근거, 최신성, 상한, 하한, 금지 분류.
+  차단 사유는 [[generator-quality]]와 [[generator-validate]]가 그대로 담당하고,
   **재조정은 이것들을 우회하지 못합니다**([[publish-safety-contract]]).
-- **코드가 이미 허용한 범위 *안에서* 등급 재배치만 LLM이 제안합니다.**
-  그 제안을 결정론 재조정기가 검사해 불변식을 강제합니다.
+- **코드가 이미 허용한 범위 안에서만** LLM이 등급 재배치를 제안합니다.
 
-## 재조정기가 강제하는 세 가지
+편집자에게 지면 배치를 맡기되, 실을 수 없는 기사는 애초에 책상에 올리지 않는 것과 같습니다.
+
+## 자물쇠 셋
 
 [coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)의
 `reconcileCoverage({ shortlistReport, editorialPlanReport })`가 이 일을 합니다. 순수 함수입니다.
 
-### 1. 승급 자격 확인
+### 하나, 자격 없는 승급은 튕겨냅니다
 
-`tier=main` 제안은 **코드가 이미 main 자격을 준 후보에만** 허용합니다. 조건은 셋 다 만족입니다.
+`tier=main` 제안은 **코드가 이미 main 자격을 준 후보에만** 허용합니다.
+
+조건은 셋 다 만족이어야 합니다.
 
 - `main_article_source_allowed === true`
 - `main_article_score_eligible !== false`
 - 금지 분류(forbidden bucket)가 아님
 
-위반하면 main에서 제외합니다. 즉 **LLM은 코드가 자격을 주지 않은 후보를 main으로 못 올립니다.**
+위반하면 main에서 제외합니다.
+**LLM은 코드가 자격을 주지 않은 후보를 main으로 못 올립니다.**
 
-### 2. 상한 자르기
+### 둘, 너무 많으면 자릅니다
 
 `mainArticleCount.max`, `supportingMainMaxAllowed`, 금지 분류 규칙을 적용합니다.
 
 상한을 넘으면 살아남을 후보를 impact 순으로, 같으면 `deterministic_score` 순으로 고릅니다.
-단 **내보내는 순서는 결정론 `editorial_priority` 입력 순서를 그대로 지킵니다.**
-리드 기사가 뒤집히지 않게 하기 위해서입니다.
 
-### 3. 발행 하한 채우기
+여기에 세심한 장치가 하나 있습니다.
+**내보내는 순서는 결정론 `editorial_priority` 입력 순서를 그대로 지킵니다.**
+리드 기사가 뒤집히지 않게 하려고요.
+
+### 셋, 너무 적으면 채웁니다
 
 main 기사 수가 `mainArticleCount.min`보다 적으면 코드가 뽑은 최고점 후보로 채웁니다.
-**LLM이 기사를 다 빼버려 뉴스레터를 발행 불가로 만드는 것을 막습니다.**
 
-## 이 기능이 다루는 범위
+이게 왜 필요할까요.
 
-LLM이 내는 등급은 넷이지만, **이 기능은 `main_article`만 main으로 반영합니다.**
-`short_mention`/`reference_only`/`exclude`는 모두 "main 아님"으로 합칩니다.
-셋을 서로 구분한 정보는 diff 산출물에만 기록됩니다.
+LLM이 이것도 애매하고 저것도 약하다며 전부 `exclude`로 밀어버리면,
+그 주에는 뉴스레터가 나가지 못합니다.
 
-참고자료(reference) 섹션은 [[generator-render]]의 기존 결정론 로직을 그대로 씁니다.
-즉 `reference_only`와 `exclude`의 실제 구분은 아직 이 기능의 범위가 아닙니다(별도 후속 과제).
+**LLM에게 발행을 중단시킬 권한은 주지 않았습니다.**
 
-## 파이프라인 어디에 붙어 있나
+## 놓치기 쉬운 한 가지
 
-[[generator-publish]]의 `gemini-newsroom-newsletter.js`가 **editorial-plan과 editor 사이에서
-항상** 재조정을 실행합니다.
+재조정은 편성만 바꾸는 게 아닙니다. 뒷단 전체를 다시 맞춰야 합니다.
 
-재조정의 입력은 늘 **손대지 않은 결정론 기준값**(`primary_selected_articles`)입니다.
-그래서 재시도해도 결과가 누적되지 않습니다(retry-idempotent).
+[[generator-publish]]의 `gemini-newsroom-newsletter.js`가 **editorial-plan과 editor 사이에서 항상**
+재조정을 실행하고, 매번 다음을 합니다.
 
-매 실행에서 다음을 합니다.
-
-1. `reconcileCoverage`를 호출하고, 결과 diff를 `coverage-reconciliation.json`에 항상 기록합니다.
+1. `reconcileCoverage`를 호출하고 diff를 `coverage-reconciliation.json`에 항상 기록합니다.
    (결정론 편성 / LLM 제안 / 재조정 diff)
-2. `shortlistReport.selected_articles`를 재조정 결과로 교체하고, 승급된 후보를
-   `reserve_candidates`에서 제거합니다.
-3. `composition_summary`를 다시 계산합니다. `publish_ready`는 결정론 값에서 **낮추기만 합니다.**
-   재조정 결과가 관문을 못 넘으면 false가 되며, 반대로 올리지는 않습니다.
+2. `shortlistReport.selected_articles`를 재조정 결과로 교체하고,
+   승급된 후보를 `reserve_candidates`에서 제거합니다.
+3. `composition_summary`를 다시 계산합니다.
+   `publish_ready`는 **낮추기만 합니다.** 재조정 결과가 관문을 못 넘으면 false가 되고,
+   반대로 올라가는 일은 없습니다.
 4. **reporter 선택을 재조정된 main 집합에 다시 맞춥니다**(`syncReporterSelectionToMain`).
-   이게 없으면 editor·fact-check·repair·completion·judge가(모두 reporter 선택 capsule을 씁니다)
-   재조정 전 집합을 기준으로 글을 쓰고 검증해서, **발행되는 내용이 관문이 승인한 편성과
-   어긋납니다.**
 5. `article-capsules.json`을 재조정 결과로 다시 만듭니다.
 
-editorial-plan에 넘기는 입력은 항상 shortlist 전체(selected + reserve) 화면입니다. 그래야 승급
-후보에도 등급을 매길 수 있습니다([orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)).
+4번이 조용하지만 중요합니다.
+
+editor·fact-check·repair·completion·judge는 전부 reporter 선택 capsule을 씁니다.
+이 재동기화가 없으면 그들이 **재조정 전 집합**을 기준으로 글을 쓰고 검증합니다.
+
+결과는 이렇습니다.
+**발행되는 내용이, 관문이 승인한 편성과 어긋납니다.**
+
+게이트는 A를 통과시켰는데 독자는 B를 읽는 셈이죠.
+
+그리고 재조정의 입력은 언제나 손대지 않은 결정론 기준값(`primary_selected_articles`)입니다.
+그래서 재시도해도 결과가 누적되지 않습니다(retry-idempotent).
+
+editorial-plan에 넘기는 입력은 항상 shortlist 전체(selected + reserve) 화면입니다.
+그래야 승급 후보에도 등급을 매길 수 있으니까요
+([orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)).
+
+## 아직 여기까지만입니다
+
+LLM이 내는 등급은 넷이지만, **이 기능은 `main_article`만 main으로 반영합니다.**
+
+`short_mention`/`reference_only`/`exclude`는 모두 "main 아님"으로 합쳐집니다.
+셋을 구분한 정보는 diff 산출물에만 남습니다.
+
+참고자료(reference) 섹션은 [[generator-render]]의 기존 결정론 로직이 그대로 씁니다.
+`reference_only`와 `exclude`의 진짜 구분은 아직 이 기능의 범위가 아닙니다. 별도 후속 과제입니다.
 
 ## 바뀌어 온 과정
 
-- 처음에는 runtime 플래그 뒤에서 동작했습니다(PR #766).
-- 이후 플래그 `NEWSROOM_LLM_COVERAGE_AUTHORITY`를 제거하고 **항상 켜지도록** 바꿨습니다(PR #769).
-  그래서 지금 코드에는 켜고 끄는 분기가 없습니다. 경계 계약의 정본은 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)입니다.
+처음에는 조심스러웠습니다. runtime 플래그 뒤에 숨겨두고 랜딩했습니다(PR #766).
+
+그다음 플래그 `NEWSROOM_LLM_COVERAGE_AUTHORITY`를 제거하고 **항상 켜지도록** 바꿨습니다(PR #769).
+
+그래서 지금 코드에는 켜고 끄는 분기가 없습니다.
+
+> 경계 계약의 정본은 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)입니다.
+
+## 남는 이야기
+
+권한을 준다는 건 통제를 놓는 것과 다릅니다.
+
+이 기능이 한 일은 **LLM이 틀릴 수 있는 범위를 먼저 정한 것**입니다.
+그 안에서는 자유롭게 제안하고, 그 밖으로는 한 발도 못 나갑니다.
+
+무엇을 맡길지보다, 맡긴 것이 틀렸을 때 무엇이 막아주는지를 먼저 설계한 셈입니다.
 
 관련: [[deterministic-selection-vs-llm]], [[generator-select]], [[generator-publish]], [[publish-safety-contract]], [[config-driven-policy]].
 
