@@ -1,0 +1,104 @@
+# 용어 사전
+
+이 wiki의 다른 페이지들은 아래 용어를 설명 없이 씁니다. 처음 보는 말이 나오면 여기서 찾으세요.
+전체 그림부터 보려면 [[overview]], 단계 순서는 [[pipeline]]을 먼저 읽는 편이 낫습니다.
+
+## 이 시스템을 이해하는 열쇠 한 문장
+
+**뉴스를 모아서 → 코드가 기사감을 고르고 → LLM이 글을 쓰고 → 코드가 안전한지 검사한 뒤 →
+사람이 PR을 merge해야 발행됩니다.** 아래 용어 대부분은 이 다섯 단계 중 하나에 붙어 있습니다.
+
+## 자주 나오는 기본 용어
+
+- **newsroom(뉴스룸)** — 기사를 만들어 내는 자동화 전체를 사람 편집국에 빗대 부르는 이름입니다.
+  아래 "LLM이 맡는 역할"의 이름들(reporter·editor 등)도 같은 비유에서 왔습니다.
+- **candidate(후보)** — 수집한 뉴스 항목 하나입니다. 아직 기사가 아니라 기사가 될 수도 있는 재료입니다.
+- **source(출처)** — 뉴스를 긁어오는 곳입니다. 어디를 볼지는 `src/shared/data/news-sources.json`
+  (source registry)에 68개가 적혀 있습니다.
+- **artifact(산출물)** — 각 단계가 남기는 파일입니다. **사람이 검토하라고** 남기는 것이 핵심입니다.
+  기사 본문뿐 아니라 "왜 이렇게 골랐는지" 같은 리포트도 포함합니다.
+- **결정론적(deterministic)** — 같은 입력이면 늘 같은 결과가 나온다는 뜻입니다.
+  이 저장소에서는 사실상 **"LLM이 끼지 않고 코드가 정한다"**는 뜻으로 씁니다.
+  중요한 판단(무엇을 발행해도 되는가)은 전부 이쪽입니다. ([[deterministic-selection-vs-llm]])
+- **fail-closed** — 확실하지 않으면 통과시키지 않고 막는다는 뜻입니다. 안전을 기본값으로 둡니다.
+- **gate(게이트·관문)** — 통과해야 다음으로 넘어가는 검사입니다. 못 넘으면 발행이 멈춥니다.
+- **blocker(차단 사유)** — 발행을 막는 이유입니다. **hard blocker**는 그중 협상 불가능한 것입니다
+  (예: 출처가 없는 기사).
+- **drift(어긋남)** — 문서에 적힌 내용이 실제 코드와 달라진 상태입니다. 이 wiki가 늘 경계하는 문제입니다.
+
+## 고르는 단계 (selection)
+
+- **selection(선정)** — 후보 중에서 무엇을 기사로 낼지 코드가 고르는 단계입니다.
+- **shortlist** — 후보를 점수순으로 추린 1차 목록입니다(최대 12개).
+- **bucket** — 후보의 주제 분류입니다. 카메라 본류인 `direct_aosp_camera`,
+  `camera_driver_image_pipeline`, `android_platform_camera_adjacent`가 있고,
+  `generic_tech_watchlist`는 **forbidden bucket**이라 main 기사가 될 수 없습니다.
+- **coverage 등급** — 후보를 얼마나 크게 다룰지입니다. 네 단계입니다.
+  `main_article`(제대로 다루는 기사) / `short_mention`(짧게 언급) /
+  `reference_only`(참고자료로만) / `exclude`(뺌).
+- **selection window(선정 기간)** — 후보가 얼마나 최근이어야 하는지입니다.
+  primary 7일, fallback 21일, reference 35일입니다.
+- **cap(상한) / floor(하한)** — main 기사 수의 위아래 한계입니다(최소 1개, 최대 5개).
+  하한이 있는 이유는 LLM이 기사를 다 빼버려 빈 뉴스레터가 나오는 것을 막기 위해서입니다.
+- **capsule** — 후보를 LLM에게 넘기려고 압축한 요약본입니다(`article-capsules.json`).
+  본문 전체 대신 이것만 넘겨서 비용을 줄이고, 동시에 "이건 주장하면 안 된다"는
+  제약(`do_not_claim`)도 같이 실어 보냅니다.
+- **reconcile(재조정)** — LLM이 낸 coverage 등급 제안을 코드 규칙에 맞춰 다시 맞추는 일입니다.
+  LLM의 제안은 제안일 뿐이고, 코드가 규칙을 강제합니다. ([[coverage-authority]])
+
+## 글과 근거
+
+- **claim(주장)** — 기사에 담긴 사실 주장 하나입니다.
+- **evidence(근거)** — 주장을 뒷받침하는 자료입니다.
+  **dated evidence**는 날짜가 확인되는 근거로, 이게 없으면 main으로 올릴 수 없습니다.
+  **linked evidence**는 본문에 링크된 다른 자료(커밋·CVE·버그 등)까지 따라가 확인한 근거입니다.
+- **source binding(출처 연결)** — 기사의 각 부분이 어느 후보(출처)에서 나왔는지 묶어두는 것입니다.
+  이게 끊어지면 "출처 없는 기사"가 되므로 발행이 막힙니다.
+- **overclaim(과장된 주장)** — 근거가 뒷받침하는 것보다 세게 말하는 것입니다.
+- **stale claim** — 근거가 사라졌는데도 남아 있는 낡은 주장입니다.
+
+## LLM이 맡는 역할
+
+각 역할은 별도의 LLM 호출이고, 역할마다 쓰는 모델이 다릅니다([[llm-provider-operation]]).
+
+- **reporter** — capsule을 받아 기사 재료를 채웁니다.
+- **editorial-plan** — 후보마다 어떻게 다룰지 계획과 coverage 등급을 **제안**합니다.
+- **editor** — 한국어 초안을 씁니다.
+- **fact-checker** — 사실 확인을 하고, **기사가 쓸 만한지(`publishable`) 판정**합니다.
+  글의 품질 판정은 코드가 아니라 이쪽 몫입니다. ([[quality-gate-llm-handoff]])
+- **judge** — 발행 직전 최종 결과물을 다시 검사합니다.
+- **repair** — 지적받은 부분을 고칩니다. 단 기사의 정체성(출처·제목 연결)은 못 바꿉니다. ([[generator-repair]])
+- **source discovery** — 새 출처를 찾아 제안합니다.
+
+## 발행 상태
+
+- **quality gate** — 발행해도 되는지 판정하는 관문입니다. 점수로 자르지 않고,
+  안전 조건을 모두 만족하는지 보는 **참/거짓 판정**입니다.
+- **publish_ready / final_publish_ready** — 발행 가능 판정입니다. 뒤엣것이 최종입니다.
+- **PUBLISH_READY / REVIEW_ONLY_PUBLIC_CREATED / DIAGNOSTICS_ONLY /
+  DIAGNOSTICS_ONLY_BUT_KEEP_EXISTING_PUBLIC** — 공개 상태 분류값입니다.
+- **diagnostics-only** — **발행이 막힌 상태**입니다. 왜 막혔는지 알려주는 진단 자료만 남습니다.
+- **review-only** — 자동 발행 기준에는 못 미치지만 사람이 검토할 만한 상태입니다.
+- **PR 기반 발행** — 파이프라인은 PR만 만들고, **사람이 merge해야 실제로 발행**됩니다.
+  PR이 만들어졌다는 것과 발행해도 된다는 것은 별개입니다. ([[review-pr-publish-flow]])
+- **orchestrator** — 여러 단계를 순서대로 실행하는 진입점 코드입니다. ([[generator-publish]])
+- **weekly key** — 발행 단위인 ISO 주 표기입니다(예: `2026-W29`). ([[weekly-newsletter-model]])
+
+## 카메라 도메인 용어
+
+이 뉴스레터가 다루는 분야의 말입니다. 자세한 내용은 각 기술의 공식 문서를 보세요.
+
+- **AOSP** — Android Open Source Project. 안드로이드의 공개 소스입니다.
+- **HAL** — Hardware Abstraction Layer. 안드로이드 framework와 실제 하드웨어 드라이버 사이를
+  잇는 층입니다. 이 뉴스레터의 주 독자가 이 층을 다루는 엔지니어입니다.
+- **V4L2** — Video4Linux2. 리눅스의 카메라·영상 장치 표준 API입니다.
+- **libcamera** — 리눅스에서 카메라를 다루는 오픈소스 라이브러리입니다.
+- **ISP** — Image Signal Processor. 센서가 받은 raw 데이터를 사진으로 만드는 처리 장치입니다.
+- **image sensor** — 빛을 전기 신호로 바꾸는 부품입니다.
+- **CSI-2** — 카메라 센서와 프로세서를 잇는 전송 규격입니다.
+
+관련: [[overview]], [[pipeline]], [[deterministic-selection-vs-llm]], [[publish-safety-contract]], [[config-driven-policy]].
+
+---
+**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
+*마지막 갱신: 2026-07-16*

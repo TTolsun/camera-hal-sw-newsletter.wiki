@@ -35,6 +35,7 @@
 - [결정론적 선정 vs LLM](deterministic-selection-vs-llm)
 - [리뷰 PR 기반 발행 흐름](review-pr-publish-flow)
 - [발행 안전 계약](publish-safety-contract)
+- [용어 사전](glossary)
 - [위클리 뉴스레터 모델](weekly-newsletter-model)
 - [품질 게이트의 LLM 이전](quality-gate-llm-handoff)
 - [config 기반 정책](config-driven-policy)

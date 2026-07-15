@@ -1,15 +1,162 @@
 # src/generator/publish
 
-발행 CLI orchestrator layer. 뉴스룸 파이프라인의 실행 진입점과, 그 결과를 사람이 리뷰하는 PR로 넘기는 산출물을 만든다.
+## 이 layer는 무엇인가
 
-- 진입점은 `gemini-newsroom-newsletter.js`(`npm run generate`)이며, reporter/editor/quality/repair 단계를 묶어 실행하는 가장 큰 파일이다(약 980줄). 순수 helper 클러스터는 같은 디렉터리의 `orchestrator-*.js`(reporter-match·reporter-normalize·judge-helpers·repair-plan·report-builders·selection-preflight·section-locking·editor-retry-contract·completion·generation-status·targeted-repair·artifact-writers·status-builders·recovery-writers·review-package-writer·llm-instrumentation·validate-runner·editor-validation·repair-failure-artifacts·terminal-contracts·image-warnings·terminal-failure·finalize·publish-decision·editor-stage·editorial-plan-stage·repair-completion·shared-helpers)로 분리되어 있고, `orchestrator-run-state.js`는 reporter/editor/fact-check/quality 시도 전반에서 공유하는 가변 실행 상태(`generationRunState`) 싱글톤을 담는다(god-file에서 분리해 결합 로직을 추가로 추출할 수 있게 하는 enabler, #655). 그 발판으로 `orchestrator-quality-gate-runner.js`가 품질 게이트 실행(`runQualityGateAndPersist`: 게이트 빌드 → generationRunState 반영 → last-known-valid editor 기록 → 시도별 아티팩트 영속화 → stageTracker 갱신, attempt/repair/completion 세 경로가 호출)을, `orchestrator-public-article-judge.js`가 editor public-article judge / semantic repair 비동기 흐름(`validatePublicArticleJudgeOrRepair`: judge(LLM)로 검사 → 차단 시 semantic repair(LLM) → 재judge → 상태 기록)을 main()에서 분리한다(#655). judge는 차단 issue 외에 4개 desk-review 축(`desk_target_explanation`·`desk_layer_distinction`·`desk_source_limitations`·`desk_subject_attribution`, 프롬프트는 [[generator-reporter]]의 newsletter-prompts.js)을 advisory로 함께 점검한다(#725, PR #737). `orchestrator-judge-helpers.js`에서 **비차단은 issue의 `field`가 `desk_*`이면 차단 목록에서 제외하는 코드 불변식**이라 severity 라벨에 의존하지 않는다 — `publicArticleJudgeBlockingIssues`가 desk_* 를 빼고 `deskAdvisoryIssues`가 그것들을 모은다. desk advisory만으로 repair에 들어간 desk-only 경우 repair가 실패해도 발행을 막지 않고 원본 editor를 반환하며(편집 품질은 advisory), 잔여 advisory는 `editor_desk_advisory`로 surface된다. 두 모듈 모두 run-state 결합 함수(callLlmJson·recordEditorSemanticStatus·validateEditor)를 deps로 주입받는다. 그리고 reporter/editor/fact-check/repair/completion 단계가 callLlmJson에 넘기던 LLM 시스템 프롬프트 배열은 `orchestrator-stage-prompts.js`의 단계별 빌더(reporterSystemPrompt·editorSystemPrompt·factCheckSystemPrompt·editorialPlanSystemPrompt 등 8개)로 모았다 — prompt/policy 헬퍼는 직접 import하고 실행마다 달라지는 값만 인자로 받는다(#655). 필수 editorial assessment & planning 단계(`orchestrator-editorial-plan-stage.js`의 `buildEditorialPlanReport`)가 shortlisted capsule마다 내부 editorial plan을 만들어 editor 작성을 안내한다 — toggle 없이 항상 실행되며, LLM 호출 실패나 빈 결과면 throw해서 editor·fact-check·quality 같은 비싼 뒤 단계 전에 파이프라인을 멈춘다(#728, best-effort 폐기·비용 우선). plan이 editor에 도달했다는 것은 항상 존재한다는 뜻이라 editor는 plan 전제 voice(`cameraHalEditorialVoiceWithPlanPrompt()`)를, plan을 받지 않는 completion은 full voice(`cameraHalEditorialVoicePrompt()`)를 쓴다. coverage_decision/impact_level 같은 coverage 권한 신호는 `editorFacingEditorialPlan`으로 빼고 framing 필드만 editor에 전달한다(editor는 이 신호를 직접 보지 않는다). **coverage 권한(#724, 무조건)에서** main()이 editorial-plan 뒤·editor 앞에서 이 `coverage_decision`을 [[generator-select]]의 `reconcileCoverage`에 넘겨 결정론 재조정을 **항상** 수행하고(pristine `primary_selected_articles` baseline에서, retry-idempotent), `selected_articles`·capsule을 교체하고 `composition_summary`/`publish_ready`를 단조 하향 재계산하며 reporter 선택을 재조정 main-set에 재동기화(`syncReporterSelectionToMain`)하고 `coverage-reconciliation.json`을 기록한다. `buildEditorialPlanReport`는 `capsuleInputFromReport(articleCapsuleReport, 'shortlisted')`([[generator-select]]의 article-capsules.js)로 항상 shortlisted(selected+reserve) view를 받아 승급 후보까지 등급을 매긴다(개념은 [[coverage-authority]]). 이 단계는 [[llm-provider-operation]]의 전용 `editorialPlan` 모델 그룹(gemini-2.5-flash)으로 라우팅된다(#700). 또 `orchestrator-generation-status.js`는 run의 생성 등급(PASS/UNDERFILLED_NEEDS_FIX/NEEDS_FIX/QUALITY_NEEDS_FIX)을 결정하는 순수 분류기(`classifyGenerationStatus`)이며, main()은 그 결과로 발행 가능 여부와 편집자 검토 필요 여부를 가른다(#655). [[deterministic-selection-vs-llm]], [[quality-gate-llm-handoff]] 흐름의 종착 orchestrator다.
-- PR body 작성은 `build-newsroom-pr-body.js`가 총괄하고, `pr-body-*.js`(status/editorial-decision/readiness/diagnostic/candidate-trace 등) 모듈로 섹션을 나눠 렌더링한다. [[review-pr-publish-flow]]로 이어진다.
-- publish/generation status는 `publish-status.js`(`resolvePublishStatus`)와 `write-publish-status-output.js`/`write-generation-status-output.js`가 만든다. quality threshold 같은 정책 값은 `qualityGatePolicy`에서 읽어 온다([[config-driven-policy]], [[newsletter-policy-json]]).
-- artifact manifest는 `write-artifact-manifest.js`가 기록한다(critical file 목록 + retention 위치).
-- 발행 상태 분류의 단일 진실원은 `publication-state-schema.js`(순수 로직, fs 없음)다. `PUBLIC_STATES`(PUBLISH_READY / REVIEW_ONLY_PUBLIC_CREATED / DIAGNOSTICS_ONLY / DIAGNOSTICS_ONLY_BUT_KEEP_EXISTING_PUBLIC)·run mode·reconciliation action·artifact 정책을 정의하고, `classifyPublicState`/`resolvePublicStateFields`로 상태와 그 출력(홈페이지 노출·index 동작·artifact 정책)을 가린다. `public-state-reconciliation.js`는 이 schema를 import해 디스크 구조·retention 해석·index 제거·archive sidecar/ledger 동기화 같은 I/O reconciliation을 수행한다([[state-stores]], [[publish-safety-contract]]).
-- generation-failure-classification은 `generation-failure-classification.js`의 순수 변환 두 개(`failureStageFromError`, `failureClassFromError`)로, 던져진 에러를 `failure_stage`/`failure_class`(provider_failure / adapter_failure / domain_validation_failure)로 매핑한다. [[reason-codes-and-failure-modes]] 참고.
+뉴스레터를 실제로 만들어 내는 **실행 진입점**이 있는 곳입니다. `npm run generate`를 치면 여기서
+시작합니다. 그리고 만들어진 결과를 사람이 검토할 수 있게 **PR 산출물**로 정리하는 일도 합니다.
 
-참고: CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest, validator"로 서술하지만, 실제 디렉터리에는 source-effectiveness/source-quality-diagnosis/evidence-pack/hal-signal-quality 등 진단 리포트 CLI와 newsletter 이미지 audit/repair, historical-newsletter audit 같은 추가 운영 CLI도 함께 들어 있다([package.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/package.json) 참고).
+여기가 [[deterministic-selection-vs-llm]]과 [[quality-gate-llm-handoff]] 흐름이 마지막에 모이는
+orchestrator(여러 단계를 순서대로 실행하는 진입점 코드)입니다. 용어가 낯설면 [[glossary]]를 보세요.
+
+## 진입점과 orchestrator 모듈들
+
+진입점 파일은 `gemini-newsroom-newsletter.js`입니다(`npm run generate`).
+reporter → editor → quality → repair 단계를 묶어 실행하며, 이 layer에서 가장 큰 파일입니다
+(1,015줄, 2026-07-16 실측).
+
+곁가지 로직은 같은 디렉터리의 `orchestrator-*.js` 파일들로 빼놨습니다. 순수 helper 클러스터는
+다음과 같습니다.
+
+reporter-match · reporter-normalize · judge-helpers · repair-plan · report-builders ·
+selection-preflight · section-locking · editor-retry-contract · completion · generation-status ·
+targeted-repair · artifact-writers · status-builders · recovery-writers · review-package-writer ·
+llm-instrumentation · validate-runner · editor-validation · repair-failure-artifacts ·
+terminal-contracts · image-warnings · terminal-failure · finalize · publish-decision · editor-stage ·
+editorial-plan-stage · repair-completion · shared-helpers
+
+### 실행 상태 싱글톤
+
+`orchestrator-run-state.js`에는 `generationRunState`가 들어 있습니다. reporter·editor·fact-check·quality
+시도 전반에서 함께 쓰는 **가변 실행 상태** 싱글톤입니다.
+
+이것을 god-file에서 떼어낸 일이 발판이 됐습니다. 상태에 얽혀 있던 로직을 추가로 뽑아낼 수 있게
+해주는 enabler였습니다(#655).
+
+그 발판 위에서 두 모듈이 main()에서 분리됐습니다(#655).
+
+- `orchestrator-quality-gate-runner.js` — 품질 게이트 실행을 맡습니다(`runQualityGateAndPersist`).
+  순서는 게이트 빌드 → generationRunState 반영 → last-known-valid editor 기록 → 시도별 산출물
+  영속화 → stageTracker 갱신입니다. attempt·repair·completion 세 경로가 이 함수를 부릅니다.
+- `orchestrator-public-article-judge.js` — editor public-article judge와 semantic repair의 비동기
+  흐름을 맡습니다(`validatePublicArticleJudgeOrRepair`). 순서는 judge(LLM)로 검사 → 차단되면
+  semantic repair(LLM) → 다시 judge → 상태 기록입니다.
+
+두 모듈 모두 run-state에 얽힌 함수(callLlmJson·recordEditorSemanticStatus·validateEditor)를
+deps로 주입받습니다.
+
+### 단계별 시스템 프롬프트
+
+reporter·editor·fact-check·repair·completion 단계가 callLlmJson에 넘기던 LLM 시스템 프롬프트 배열은
+`orchestrator-stage-prompts.js` 한곳에 모았습니다(#655). 단계별 빌더 8개가 들어 있습니다
+(reporterSystemPrompt·editorSystemPrompt·factCheckSystemPrompt·editorialPlanSystemPrompt 등).
+prompt/policy 헬퍼는 이 모듈이 직접 import하고, 실행마다 달라지는 값만 인자로 받습니다.
+
+## judge와 desk advisory
+
+judge는 발행을 막는 차단 issue만 보지 않습니다. 편집 데스크 관점의 4개 축도 **참고용(advisory)으로**
+함께 점검합니다(#725, PR #737). 참고용이라는 말은 걸려도 발행을 막지 않는다는 뜻입니다.
+
+축 이름은 `desk_target_explanation`·`desk_layer_distinction`·`desk_source_limitations`·
+`desk_subject_attribution`입니다. 프롬프트는 [[generator-reporter]]의 newsletter-prompts.js에 있습니다.
+
+**무엇이 차단이 아닌지는 코드 불변식으로 정합니다.** `orchestrator-judge-helpers.js`는 issue의 `field`가
+`desk_*`이면 차단 목록에서 뺍니다. severity 라벨에 기대지 않습니다.
+
+- `publicArticleJudgeBlockingIssues` — desk_* 를 뺀 차단 목록을 만듭니다.
+- `deskAdvisoryIssues` — 뺀 것들을 모읍니다.
+
+desk advisory만 걸려서 repair에 들어간 경우(desk-only)에는, repair가 실패해도 발행을 막지 않습니다.
+원본 editor를 그대로 반환합니다. 편집 품질은 참고용이기 때문입니다. 남은 advisory는
+`editor_desk_advisory`로 드러냅니다.
+
+## editorial plan 단계 (필수)
+
+`orchestrator-editorial-plan-stage.js`의 `buildEditorialPlanReport`가 shortlisted capsule마다 내부
+editorial plan을 만듭니다. 이 plan이 editor의 글쓰기를 안내합니다.
+
+**이 단계는 toggle 없이 항상 실행됩니다.** LLM 호출이 실패하거나 결과가 비면 throw해서 파이프라인을
+멈춥니다. editor·fact-check·quality 같은 비싼 뒤 단계에 들어가기 전에 멈추자는 뜻입니다.
+best-effort로 넘어가던 방식은 버렸고 비용을 우선했습니다(#728).
+
+plan이 editor에 도달했다는 것은 plan이 항상 있다는 뜻입니다. 그래서 voice 프롬프트가 갈립니다.
+
+- editor — plan이 있다고 전제하는 voice를 씁니다(`cameraHalEditorialVoiceWithPlanPrompt()`).
+- completion — plan을 받지 않으므로 full voice를 씁니다(`cameraHalEditorialVoicePrompt()`).
+
+coverage_decision·impact_level 같은 coverage 권한 신호는 `editorFacingEditorialPlan`으로 빼냅니다.
+editor에는 framing 필드만 전달합니다. editor는 이 신호를 직접 보지 않습니다.
+
+`buildEditorialPlanReport`는 `capsuleInputFromReport(articleCapsuleReport, 'shortlisted')`로 항상
+shortlisted(selected+reserve) view를 받습니다([[generator-select]]의 article-capsules.js).
+그래서 승급 후보까지 등급을 매깁니다. 개념 설명은 [[coverage-authority]]에 있습니다.
+
+이 단계는 전용 `editorialPlan` 모델 그룹(gemini-2.5-flash)으로 라우팅됩니다(#700).
+자세한 내용은 [[llm-provider-operation]]을 보세요.
+
+## coverage 재조정 배선
+
+coverage 권한(#724)은 **무조건** 적용됩니다. main()이 editorial-plan 뒤·editor 앞에서
+`coverage_decision`을 [[generator-select]]의 `reconcileCoverage`에 넘겨 결정론 재조정을
+**항상** 수행합니다. 그때 하는 일은 다음과 같습니다.
+
+- 손대지 않은 `primary_selected_articles`를 baseline으로 삼습니다(retry-idempotent, 재시도해도 결과가 같음).
+- `selected_articles`와 capsule을 교체합니다.
+- `composition_summary`·`publish_ready`를 단조 하향으로만 재계산합니다.
+- reporter 선택을 재조정된 main-set에 다시 맞춥니다(`syncReporterSelectionToMain`).
+- `coverage-reconciliation.json`을 기록합니다.
+
+## 생성 상태 분류
+
+`orchestrator-generation-status.js`의 `classifyGenerationStatus`는 run의 생성 등급을 정하는 순수
+분류기입니다(#655). 등급은 넷입니다.
+
+PASS / UNDERFILLED_NEEDS_FIX / NEEDS_FIX / QUALITY_NEEDS_FIX
+
+main()은 이 결과로 발행 가능 여부와 편집자 검토 필요 여부를 가릅니다.
+
+## PR body 만들기
+
+`build-newsroom-pr-body.js`가 총괄합니다. 섹션은 `pr-body-*.js` 모듈로 나눠 렌더링합니다
+(status/editorial-decision/readiness/diagnostic/candidate-trace 등).
+이어지는 흐름은 [[review-pr-publish-flow]]입니다.
+
+## 상태와 manifest 출력
+
+- publish/generation status는 `publish-status.js`(`resolvePublishStatus`)와
+  `write-publish-status-output.js`/`write-generation-status-output.js`가 만듭니다.
+  quality threshold 같은 정책 값은 `qualityGatePolicy`에서 읽어 옵니다
+  ([[config-driven-policy]], [[newsletter-policy-json]]).
+- artifact manifest는 `write-artifact-manifest.js`가 기록합니다(critical file 목록 + retention 위치).
+
+## 발행 상태 분류의 단일 진실원
+
+`publication-state-schema.js`가 정본입니다. 순수 로직이라 fs를 쓰지 않습니다.
+
+여기서 정의하는 것은 `PUBLIC_STATES`(PUBLISH_READY / REVIEW_ONLY_PUBLIC_CREATED / DIAGNOSTICS_ONLY /
+DIAGNOSTICS_ONLY_BUT_KEEP_EXISTING_PUBLIC)·run mode·reconciliation action·artifact 정책입니다.
+`classifyPublicState`/`resolvePublicStateFields`가 상태와 그 출력(홈페이지 노출·index 동작·artifact 정책)을
+가립니다.
+
+`public-state-reconciliation.js`는 이 schema를 import해 I/O 쪽 재조정을 수행합니다. 디스크 구조·
+retention 해석·index 제거·archive sidecar/ledger 동기화가 여기에 속합니다
+([[state-stores]], [[publish-safety-contract]]).
+
+## 실패 분류
+
+`generation-failure-classification.js`에는 순수 변환 두 개가 있습니다: `failureStageFromError`와
+`failureClassFromError`입니다. 던져진 에러를 `failure_stage`/`failure_class`로 매핑합니다.
+failure_class 값은 provider_failure / adapter_failure / domain_validation_failure입니다.
+[[reason-codes-and-failure-modes]]를 참고하세요.
+
+## 주의: CLAUDE.md 서술보다 실제가 넓다
+
+CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest, validator"로 서술합니다.
+하지만 실제 디렉터리에는 다음 CLI도 함께 들어 있습니다.
+
+- 진단 리포트 CLI — source-effectiveness, source-quality-diagnosis, evidence-pack, hal-signal-quality 등.
+- 추가 운영 CLI — newsletter 이미지 audit/repair, historical-newsletter audit.
+
+[package.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/package.json)을 참고하세요.
 
 ## 구성 파일
 
@@ -83,4 +230,4 @@
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-07-11*
+*마지막 갱신: 2026-07-16*

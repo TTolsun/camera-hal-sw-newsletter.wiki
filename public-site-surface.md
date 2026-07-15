@@ -1,38 +1,187 @@
 # 공개 사이트 표면 (정적 프레젠테이션 층)
 
-GitHub Pages가 서빙하는 공개 사이트의 표면 층이다. newsroom 파이프라인([[pipeline]])이 뉴스레터 콘텐츠를 만든다면, 이 층은 그 콘텐츠를 감싸는 정적 shell·공유 스타일·클라이언트 동작이다.
+독자가 눈으로 보는 웹사이트 부분입니다. GitHub Pages가 이것을 서빙합니다.
+
+뉴스레터의 **내용**은 newsroom 파이프라인이 만듭니다([[pipeline]]). 이 층은 그 내용을 감싸는 껍데기입니다.
+정적 shell(페이지 틀), 공유 스타일, 브라우저에서 도는 클라이언트 동작이 여기에 속합니다.
+
+**미리 알아둘 것이 하나 있습니다.** 이 층의 모양은 테스트가 리터럴로 잠가 놓은 계약입니다.
+겉모습을 고치려면 테스트도 같이 고쳐야 합니다. 자세한 내용은 아래
+"프레젠테이션은 테스트로 잠긴 계약이다"에 있습니다.
 
 ## 서빙되는 페이지 (3종)
 
-- **`index.html`(repo root)** — 손으로 관리하는 홈페이지. **featured 히어로**(`homepage-headline.json`의 current_headline; 데이터가 없으면 마크업에 있는 정적 브랜드 히어로가 H1을 유지) + **"최신 소식" 그리드**(모든 주간호를 토픽 chip 필터·정렬과 함께 이미지-포워드 카드로) + subscription 섹션(기본 hidden). 인라인 `<script>`로 `data/newsletters-weekly.json`(홈/아카이브 진실원)·`data/homepage-headline.json`·`config/subscription.json`을 fetch해 클라이언트에서 렌더한다. (구 latest-card/archive-preview/headline-card 구조는 Camera SW Newsroom 리디자인(2026-07, PR #770–776)에서 제거됨.)
-- **[articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html)** — 손으로 관리하는 아카이브 페이지. `body.homepage` shell을 공유하고 [newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)로 토픽 필터·정렬·페이지네이션을 렌더한다.
-- **`articles/newsletters/<id>/index.html`** — [[generator-render]]가 생성하는 개별 이슈 페이지. 과거 생성 산출물이라 직접 대량 수정하지 않는다([[review-pr-publish-flow]]).
+### `index.html` (repo root)
 
-세 종류 모두 공유 스타일시트 하나(`css/styles.css`)를 링크한다 → CSS를 고치면 홈·아카이브·모든 이슈 페이지에 **구조 변경 없이 일관 반영**된다.
+손으로 관리하는 홈페이지입니다. 세 덩어리로 되어 있습니다.
 
-## 디자인 언어 (Camera SW Newsroom)
+- **featured 히어로** — `homepage-headline.json`의 current_headline을 보여줍니다.
+  데이터가 없으면 마크업에 있는 정적 브랜드 히어로가 H1을 유지합니다.
+- **"최신 소식" 그리드** — 모든 주간호를 이미지-포워드 카드로 늘어놓습니다.
+  토픽 chip 필터와 정렬이 함께 붙습니다.
+- **subscription 섹션** — 기본은 hidden입니다.
 
-Apple Newsroom 계열의 조용한 편집 룩(정본 방향은 repo root `DESIGN.md`). Pretendard(jsdelivr CDN) 타이포, 흰/파치먼트(`#f5f5f7`) 캔버스, **단일 blue 액센트 `#0066cc`**(hover `#0052a3`), flat elevation(장식 그라디언트·하드 셰도우 없음). 공유 chrome은 세 페이지에 일관: 헤더 = HALley 로고(`HALley-logo.png`) + "Camera SW Newsroom" 워드마크(‘Newsroom’ muted) + nav(홈/아카이브/GitHub — PR #780에서 한글화), 푸터 = 3-컬럼(뉴스레터/주제/리소스, 리소스에 "RSS (지원예정)"류 노트) + 법적 표기(`Camera SW Newsletter` 유지). 카드는 이미지-포워드(16:9 썸네일 + uppercase 토픽 kicker + 톱 기사 headline + 주 meta). 이슈 페이지는 760px 단일 리딩 컬럼·마스코트 없는 히어로·"2026 W##" 타이틀·풀폭 스택 이미지·회색 take 박스. 리디자인은 PR #770–776로 main 반영 후, handoff 재정렬 PR #779–784(2026-07-10)가 풀블리드 순백 셸(페이지 배경 `#ffffff`, 프레임·장식 그라디언트 제거)·한글 nav·이슈 평문 흐름(카드 프레임 없이 hairline 구분, 아웃라인 번호 `01` + bucket 카테고리 눈썹, 하단 내비)으로 정렬했고, 이어 PR #787–791(2026-07-12)이 handoff 정밀도를 더 맞췄다 — 초록 HALley 마스코트 복원(#785의 파랑 리컬러를 handoff mockup 초록으로 되돌림, 파일명·CSS blue 액센트는 불변), featured 히어로 fallback을 풀블리드 대신 중앙 브랜드 그래픽(`.featured-img.is-brand`)으로, 아카이브를 한 페이지(page size 12)로, 페이지 전환을 슬라이드-업으로. weekly 10개(`2026-W19`~`2026-W28`) 페이지는 PR #778(2026-07-09)에 이어 PR #784가 최종 레이아웃으로 재렌더 발행 — 구 레이아웃으로 남은 것은 커밋 소스(`issue.json`)가 없어 재렌더 불가한 레거시 daily 27개뿐(#777에서 아카이브 유지로 종결).
+이 페이지는 인라인 `<script>`로 데이터를 fetch해서 클라이언트에서 렌더합니다. 읽는 파일은 셋입니다.
+
+- `data/newsletters-weekly.json` — 홈과 아카이브의 진실원입니다.
+- `data/homepage-headline.json`
+- `config/subscription.json`
+
+### [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html)
+
+손으로 관리하는 아카이브 페이지입니다. `body.homepage` shell을 홈과 공유합니다.
+[newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)가 토픽 필터·정렬·페이지네이션을 렌더합니다.
+
+### `articles/newsletters/<id>/index.html`
+
+[[generator-render]]가 생성하는 개별 이슈 페이지입니다. 과거에 만들어진 생성 산출물([[glossary]])이라
+직접 대량 수정하지 않습니다([[review-pr-publish-flow]]).
+
+### 세 종류의 공통점
+
+모두 공유 스타일시트 하나(`css/styles.css`)를 링크합니다.
+그래서 CSS를 고치면 홈·아카이브·모든 이슈 페이지에 **구조 변경 없이 일관 반영**됩니다.
+
+## 디자인 언어 — 지금 모습 (Camera SW Newsroom)
+
+방향의 정본은 repo root `DESIGN.md`입니다. 아래는 그 방향을 따른 현재 상태입니다.
+전체 인상은 Apple Newsroom 계열의 조용한 편집 룩입니다.
+
+### 색과 글꼴
+
+- 타이포 — Pretendard(jsdelivr CDN).
+- 캔버스 — 흰색과 파치먼트(`#f5f5f7`).
+- 액센트 — **단일 blue `#0066cc` 하나뿐**입니다. hover는 `#0052a3`.
+- elevation — flat입니다. 장식 그라디언트도 하드 셰도우도 없습니다.
+- 셸 — 풀블리드 순백입니다. 페이지 배경은 `#ffffff`이고 프레임과 장식 그라디언트가 없습니다.
+
+### 공유 chrome (세 페이지에 일관)
+
+- 헤더 — HALley 로고(`HALley-logo.png`) + "Camera SW Newsroom" 워드마크('Newsroom'은 muted)
+  + nav(홈/아카이브/GitHub).
+- 푸터 — 3-컬럼(뉴스레터/주제/리소스)입니다. 리소스에는 "RSS (지원예정)"류 노트가 붙습니다.
+  아래에 법적 표기가 있고, 여기는 `Camera SW Newsletter`를 유지합니다.
+- HALley 마스코트는 초록입니다.
+
+### 카드
+
+이미지-포워드입니다. 16:9 썸네일 + uppercase 토픽 kicker + 톱 기사 headline + 주 meta로 구성합니다.
+
+featured 히어로의 fallback은 풀블리드가 아니라 중앙 브랜드 그래픽(`.featured-img.is-brand`)입니다.
+아카이브는 한 페이지(page size 12)이고, 페이지 전환은 슬라이드-업입니다.
+
+### 이슈 페이지
+
+- 760px 단일 리딩 컬럼.
+- 마스코트 없는 히어로.
+- "2026 W##" 타이틀.
+- 풀폭 스택 이미지.
+- 회색 take 박스.
+- 본문은 평문 흐름입니다. 카드 프레임 없이 hairline으로 구분하고, 아웃라인 번호 `01`과
+  bucket 카테고리 눈썹이 붙고, 하단에 내비가 있습니다.
 
 ## 공유 CSS
 
-[articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)가 유일한 정본 스타일시트다. 디자인 토큰(`--space-*`·`--radius-*`·`--shadow-*`·색·`--focus-ring`), 반응형 breakpoint, `:focus-visible` 링, `prefers-reduced-motion`, `.sr-only`를 담는다. (과거 존재하던 `hero-override.css`는 어떤 서빙 HTML도 링크하지 않던 죽은 파일이라 #750에서 제거됐다 — 이제 서빙 CSS는 `styles.css` 하나뿐이다.)
+[articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)가 유일한 정본 스타일시트입니다.
+서빙되는 CSS는 이 파일 하나뿐입니다. 담고 있는 것은 다음과 같습니다.
+
+- 디자인 토큰 — `--space-*`·`--radius-*`·`--shadow-*`·색·`--focus-ring`.
+- 반응형 breakpoint.
+- `:focus-visible` 링.
+- `prefers-reduced-motion`.
+- `.sr-only`.
 
 ## 클라이언트 JS
 
-- [newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) — 아카이브 토픽/정렬/페이지 상태 정규화, URL canonicalization(`buildCanonicalArchiveUrl`), 안전 href 해소(`getSafeNewsletterHref`: 조작된 href를 안전한 주/일 경로로 폴백), 이미지-포워드 카드 HTML 렌더(`renderArchiveCard`: 16:9 썸네일 + kicker + 톱 기사 headline + 주 meta). 홈 "최신 소식" 그리드와 아카이브 그리드가 이 함수를 공유한다. Node module로도 export되어 테스트된다.
-- [site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) — 공유 헤더를 `[data-site-header]` 요소에 mount(`mountSiteHeaders`). nav 항목은 홈/아카이브/GitHub. (서빙 페이지는 헤더/푸터를 직접 마크업으로 하드코딩하며, 이슈 페이지 헤더/푸터는 [[generator-render]]의 `homepageHeaderHtml`/`siteFooterHtml`가 렌더한다.)
+- [newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) — 아카이브의 토픽/정렬/페이지
+  상태를 정규화합니다. URL canonicalization은 `buildCanonicalArchiveUrl`이 합니다.
+  안전 href 해소는 `getSafeNewsletterHref`가 하는데, 조작된 href를 안전한 주/일 경로로 폴백합니다.
+  이미지-포워드 카드 HTML은 `renderArchiveCard`가 렌더합니다(16:9 썸네일 + kicker + 톱 기사 headline
+  + 주 meta). 홈 "최신 소식" 그리드와 아카이브 그리드가 이 함수를 공유합니다.
+  Node module로도 export되어 테스트됩니다.
+- [site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) — 공유 헤더를 `[data-site-header]` 요소에
+  mount합니다(`mountSiteHeaders`). nav 항목은 홈/아카이브/GitHub입니다.
+  다만 서빙 페이지는 헤더/푸터를 직접 마크업으로 하드코딩합니다.
+  이슈 페이지의 헤더/푸터는 [[generator-render]]의 `homepageHeaderHtml`/`siteFooterHtml`가 렌더합니다.
 
 ## 조립 (assemble)
 
-`index.html`은 repo root에, CSS/JS/데이터는 `articles/` 아래에 나뉘어 있어 **디스크에서 바로 열면 fetch가 404**다. [assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js)가 repo-root `index.html`과 `articles/*`(css/·assets/·newsletters/·data/)를 `_site/` 웹 루트로 평탄화해 서빙 URL(`css/styles.css`, `assets/js/…`)을 보존한다(#262 phase 6, `repoLocalPath`가 디스크상 `articles/` 접두를 매핑). URL parity는 `assemble-site-url-parity.test.js`가 검증한다.
+파일이 두 군데로 나뉘어 있습니다. `index.html`은 repo root에 있고, CSS/JS/데이터는 `articles/` 아래에
+있습니다. 그래서 **디스크에서 바로 열면 fetch가 404**입니다.
+
+[assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js)가 이 문제를 풉니다.
+repo-root `index.html`과 `articles/*`(css/·assets/·newsletters/·data/)를 `_site/` 웹 루트 하나로
+평탄화합니다. 이때 서빙 URL(`css/styles.css`, `assets/js/…`)은 그대로 보존합니다.
+디스크상 `articles/` 접두는 `repoLocalPath`가 매핑합니다(#262 phase 6).
+
+URL parity는 `assemble-site-url-parity.test.js`가 검증합니다.
 
 ## 프레젠테이션은 테스트로 잠긴 계약이다 (비자명)
 
-이 표면 층은 결정론 테스트로 고정된 계약이다. 표면을 고칠 때 반드시 지켜야 한다.
+이 표면 층은 결정론 테스트로 고정된 계약입니다. 표면을 고칠 때 반드시 지켜야 합니다.
+계약은 두 갈래입니다. CSS는 테스트가 잠그고, HTML은 검증기가 잠급니다.
 
-- **CSS 구조 계약** — [homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)가 `styles.css`를 읽어 **특정 셀렉터·선언·기하값·단일 blue 액센트(`#0066cc`)를 리터럴로 assert**한다(`readStylesheet`/`exactSelectorBlock`/`assertCssDeclaration`). 예: 페이지 배경 순백 `#ffffff`(`.homepage`·`.newsletter-issue-page`, 그라디언트 없는 풀블리드), issue hero는 장식 glow 없는 평문(`.issue-hero::before` 부재를 테스트가 assert), `.archive-page-button.is-current` 배경 `#0066cc`; archive-grid 컬럼(1fr → 2col `@700px` → `.archive-page`·`.latest-grid` 3col `@1000px`); `.featured-hero` grid + `.featured-thumb` 16:9 + `.featured-title` clamp; 이슈 페이지 `.wrap` `min(100% - 44px, 760px)`·issue-hero 단일 컬럼(`grid-template-columns: 1fr`)·`.issue-story-number`·`.camera-hal-takeaway`. 셀렉터 포맷(`.newsletter-card,\n.archive-card`처럼 콤마+개행)까지 정확히 일치해야 한다. 같은 테스트가 `index.html`의 featured 히어로·"최신 소식" 섹션·nav 마크업도 리터럴 assert한다. → 디자인 의도를 바꾸려면 **테스트를 함께 수정**해야 한다(게이트 약화가 아니라 의도 반영). (리디자인에서 구 초록 tagline 히어로·latest/headline 카드 CSS 약 400줄과 그 테스트 단언을 제거하고, `homepage-archive.test.js`의 shell 테스트는 라이브 shell-width 계약만 남김.)
-- **HTML 계약** — [validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js)가 강제한다: `index.html`은 `data/newsletters-weekly.json`·`data/homepage-headline.json`·`config/subscription.json`을 repo-relative로 fetch하고 subscription 섹션은 기본 hidden·`data-subscription-action` 앵커·form/input/button 금지; `archive.html`은 `body.homepage`+`newsletter-archive.js`+10개 `data-*` hook; nav 라벨 홈/아카이브/GitHub; 이슈 페이지는 `issue-briefing`/`issue-section`/`source-list`/`reference-list` 클래스와 source-list의 https 링크 필수; anchor 여닫음 수 일치. [[generator-validate]]가 이 검증기의 상위 layer다.
+### CSS 구조 계약
+
+[homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)가 `styles.css`를
+직접 읽습니다. 그리고 특정 셀렉터·선언·기하값·단일 blue 액센트(`#0066cc`)를 **리터럴로 assert**합니다.
+쓰는 헬퍼는 `readStylesheet`·`exactSelectorBlock`·`assertCssDeclaration`입니다.
+
+리터럴로 잠긴 값의 예입니다.
+
+- 페이지 배경 순백 `#ffffff` — `.homepage`·`.newsletter-issue-page`. 그라디언트 없는 풀블리드입니다.
+- issue hero는 장식 glow 없는 평문 — 테스트가 `.issue-hero::before`가 **없다**는 것을 assert합니다.
+- `.archive-page-button.is-current` 배경 `#0066cc`.
+- archive-grid 컬럼 — 1fr → `@700px`에서 2col → `@1000px`에서 `.archive-page`·`.latest-grid` 3col.
+- `.featured-hero` grid + `.featured-thumb` 16:9 + `.featured-title` clamp.
+- 이슈 페이지 `.wrap` `min(100% - 44px, 760px)`.
+- issue-hero 단일 컬럼 — `grid-template-columns: 1fr`.
+- `.issue-story-number`·`.camera-hal-takeaway`.
+
+잠기는 것은 값만이 아닙니다. 셀렉터 포맷까지 정확히 일치해야 합니다.
+예를 들어 `.newsletter-card,\n.archive-card`처럼 콤마 뒤 개행까지 맞아야 합니다.
+
+같은 테스트가 `index.html`의 마크업도 리터럴로 assert합니다.
+featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
+
+**→ 디자인 의도를 바꾸려면 테스트를 함께 수정해야 합니다.**
+이것은 게이트를 약화하는 것이 아니라 바뀐 의도를 반영하는 것입니다. 둘을 구별하세요.
+
+### HTML 계약
+
+[validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js)가 강제합니다.
+[[generator-validate]]가 이 검증기의 상위 layer입니다.
+
+- `index.html` — `data/newsletters-weekly.json`·`data/homepage-headline.json`·`config/subscription.json`을
+  repo-relative로 fetch해야 합니다.
+- subscription 섹션 — 기본 hidden이고, `data-subscription-action` 앵커를 쓰며, form/input/button은 금지입니다.
+- `archive.html` — `body.homepage` + `newsletter-archive.js` + 10개 `data-*` hook이 있어야 합니다.
+- nav 라벨 — 홈/아카이브/GitHub.
+- 이슈 페이지 — `issue-briefing`/`issue-section`/`source-list`/`reference-list` 클래스가 있어야 하고,
+  source-list에는 https 링크가 필수입니다.
+- anchor 여닫음 수가 일치해야 합니다.
+
+## 바뀌어 온 과정
+
+- **리디자인 본체** — PR #770–776(2026-07)이 Camera SW Newsroom 룩을 main에 반영했습니다.
+  이때 구 latest-card/archive-preview/headline-card 구조가 제거됐습니다.
+  구 초록 tagline 히어로와 latest/headline 카드 CSS 약 400줄, 그리고 그것을 잠그던 테스트 단언도
+  함께 제거했습니다. `homepage-archive.test.js`의 shell 테스트는 라이브 shell-width 계약만 남겼습니다.
+- **죽은 CSS 제거** — `hero-override.css`는 어떤 서빙 HTML도 링크하지 않던 죽은 파일이라
+  #750에서 제거됐습니다.
+- **handoff 재정렬** — PR #779–784(2026-07-10)가 풀블리드 순백 셸(페이지 배경 `#ffffff`,
+  프레임·장식 그라디언트 제거)·한글 nav·이슈 평문 흐름(카드 프레임 없이 hairline 구분,
+  아웃라인 번호 `01` + bucket 카테고리 눈썹, 하단 내비)으로 정렬했습니다.
+  nav 한글화는 PR #780입니다.
+- **handoff 정밀도** — PR #787–791(2026-07-12)이 handoff 정밀도를 더 맞췄습니다.
+  초록 HALley 마스코트를 복원했고(#785의 파랑 리컬러를 handoff mockup 초록으로 되돌림.
+  파일명과 CSS blue 액센트는 불변), featured 히어로 fallback을 풀블리드 대신 중앙 브랜드
+  그래픽(`.featured-img.is-brand`)으로 바꿨고, 아카이브를 한 페이지(page size 12)로 만들었고,
+  페이지 전환을 슬라이드-업으로 바꿨습니다.
+- **이슈 페이지 재렌더** — weekly 10개(`2026-W19`~`2026-W28`) 페이지는 PR #778(2026-07-09)에 이어
+  PR #784가 최종 레이아웃으로 재렌더 발행했습니다.
+- **레거시 daily 27개** — 구 레이아웃으로 남아 있습니다. 커밋 소스(`issue.json`)가 없어 재렌더가
+  불가능하기 때문입니다. #777에서 아카이브 유지로 종결했습니다.
 
 관련 페이지: [[generator-render]], [[generator-validate]], [[generator-publish]], [[github-workflows]], [[weekly-newsletter-model]].
 
@@ -49,4 +198,4 @@ Apple Newsroom 계열의 조용한 편집 룩(정본 방향은 repo root `DESIGN
 
 ---
 **출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-07-13*
+*마지막 갱신: 2026-07-16*

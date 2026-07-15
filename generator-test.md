@@ -1,10 +1,33 @@
 # src/generator/test
 
-`src/generator/test`는 generator layer(선택·작성·편집·품질·복구·렌더·발행)의 계약·단위·워크플로·위생 테스트를 담는다.
+`src/generator/test`는 generator layer를 검사하는 테스트를 모아둔 곳입니다.
 
-- 하위 구성: `contract/`(article-section·editor-claim-binding·public-newsletter-validator·selection-bucket·quality-claim-binding 등 산출물 계약 테스트), `newsroom/`(orchestrator-*·editorial-plan-stage·publish-decision·public-state-reconciliation 등 뉴스룸 orchestrator 단계 테스트), `unit/`(cli·common·domain·generate·llm·llm-response·publish·render·validate 모듈별 단위 테스트), `workflow/`(targeted-retry·source-effectiveness·newsletter-image-audit 등 운영 워크플로 테스트), `hygiene/`(pr-template 위생 테스트).
-- 대상 코드: 발행 orchestrator [[generator-publish]], 결정론적 선택 [[generator-select]], 작성·편집 [[generator-reporter]]·[[generator-editor]], 품질·복구·렌더·검증 [[generator-quality]]·[[generator-repair]]·[[generator-render]]·[[generator-validate]].
-- 전체 파이프라인 맥락은 [[pipeline]] 참고.
+generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집), 쓸 만한지 보고(품질),
+지적받은 곳을 고치고(복구), 페이지로 만들어(렌더), 내보내는(발행) 일을 합니다.
+전체 파이프라인 맥락은 [[pipeline]]을 보세요.
+
+## 테스트가 다섯 종류로 나뉘는 이유
+
+폴더마다 확인하는 대상이 다릅니다.
+
+- **`contract/` — 산출물 계약 테스트.** 만들어진 산출물([[glossary]])이 약속한 모양을 지키는지 봅니다.
+  article-section·editor-claim-binding·public-newsletter-validator·selection-bucket·quality-claim-binding
+  등이 있습니다.
+- **`newsroom/` — 뉴스룸 orchestrator 단계 테스트.** orchestrator는 여러 단계를 순서대로 실행하는
+  코드인데, 그 단계 하나하나를 봅니다.
+  orchestrator-*·editorial-plan-stage·publish-decision·public-state-reconciliation 등이 있습니다.
+- **`unit/` — 모듈별 단위 테스트.** 모듈 하나씩 떼어서 봅니다.
+  cli·common·domain·generate·llm·llm-response·publish·render·validate로 나뉩니다.
+- **`workflow/` — 운영 워크플로 테스트.** 실제 운영에서 도는 흐름을 봅니다.
+  targeted-retry·source-effectiveness·newsletter-image-audit 등이 있습니다.
+- **`hygiene/` — 위생 테스트.** pr-template 위생을 봅니다.
+
+## 검사 대상 코드
+
+- 발행 orchestrator — [[generator-publish]]
+- 결정론적 선택(LLM이 끼지 않고 코드가 정하는 부분) — [[generator-select]]
+- 작성·편집 — [[generator-reporter]], [[generator-editor]]
+- 품질·복구·렌더·검증 — [[generator-quality]], [[generator-repair]], [[generator-render]], [[generator-validate]]
 
 ## 구성 파일
 
@@ -125,4 +148,4 @@
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-07-11*
+*마지막 갱신: 2026-07-16*

@@ -1,16 +1,64 @@
 # newsletter-policy.json
 
-[src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json)은 발행 정책의 단일 출처(source of truth)이며 `schemaVersion: 1`로 버전을 표기한다. [[config-driven-policy]]에서 다루는 "정책은 config 기반" 원칙의 실제 데이터 파일이다.
+## 이 파일은 무엇인가
 
-주요 키:
-- `articlePolicy` — main article 개수(`mainArticleCount`: min 1, max 5)와 bucket 분류. `primaryCameraStack.buckets`는 `direct_aosp_camera`, `camera_driver_image_pipeline`, `android_platform_camera_adjacent`이고, `forbiddenMainBuckets`는 `generic_tech_watchlist`다.
-- `weeklyArticlePolicy` — 위클리 발행 한도(`dailyNewArticleLimit: 5`, `weeklyArticleLimit: 10`, `weeklyOverflowPolicy: "rank_then_drop"`). [[weekly-newsletter-model]] 참고.
-- `selectionWindowPolicy` — selection window: `primarySelectionDays: 7`, `fallbackSelectionDays: 21`, `referenceContextDays: 35`.
-- `qualityGatePolicy` — quality threshold(`threshold: 60`)와 `hardFailConditions` 배열. hard-fail 조건에는 `source-less main article`, `source candidate binding failure`, `missing dated evidence`, `fact-check must_fix`, `duplicate source URL`, `undated watch/reference page promoted to main article` 등이 포함된다. [[quality-gate-llm-handoff]] 참고.
-- 그 외 `candidatePoolPreflight`, `catchUpPolicy`, `headlinePolicy`, `publishModePolicy`(DEEP/CONTEXT/QUIET 판정), `sourceEligibilityPolicy`(mailing-list 패치의 main article 자격), `selectionScoringPolicy`(`mainArticleScoreThreshold: 42` — deterministic main article 점수 임계값) 키가 있다.
+[src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json)은
+**뉴스레터 발행 정책의 단일 출처(source of truth)**입니다.
 
-주의: CLAUDE.md는 이 파일이 "article count, bucket, selection window, quality threshold, hard-fail condition의 source of truth"라고 서술하는데, 실제 코드를 보면 그 키들이 모두 존재하며 추가로 weekly/catch-up/headline/publish-mode 정책 키까지 함께 담고 있다.
+기사를 몇 개 낼지, 어떤 주제를 다룰지, 무엇을 발행 못 하게 막을지 같은 값이 여기 한곳에 모여 있습니다.
+**이런 값은 코드에 박혀 있지 않습니다.** 그래서 정책을 바꾸려면 코드가 아니라 이 JSON을 고칩니다.
+이것이 [[config-driven-policy]]에서 다루는 "정책은 config 기반" 원칙이고, 이 파일이 그 실제 데이터입니다.
+
+파일 버전은 `schemaVersion: 1`로 표기합니다. 용어가 낯설면 [[glossary]]를 보세요.
+
+## 주요 키
+
+### `articlePolicy` — 기사 수와 주제 분류
+
+- main article 개수(`mainArticleCount`)는 최소 1개(min), 최대 5개(max)입니다.
+- `primaryCameraStack.buckets`는 카메라 본류 주제입니다.
+  `direct_aosp_camera`, `camera_driver_image_pipeline`, `android_platform_camera_adjacent` 셋입니다.
+- `forbiddenMainBuckets`는 main 기사가 될 수 없는 주제입니다. `generic_tech_watchlist`가 여기 해당합니다.
+
+### `weeklyArticlePolicy` — 위클리 발행 한도
+
+- `dailyNewArticleLimit: 5`
+- `weeklyArticleLimit: 10`
+- `weeklyOverflowPolicy: "rank_then_drop"` (넘치면 순위를 매겨 뒤엣것을 버립니다)
+
+자세한 내용은 [[weekly-newsletter-model]]을 보세요.
+
+### `selectionWindowPolicy` — 후보가 얼마나 최근이어야 하는가
+
+- `primarySelectionDays: 7`
+- `fallbackSelectionDays: 21`
+- `referenceContextDays: 35`
+
+### `qualityGatePolicy` — 발행을 막는 조건
+
+- quality threshold는 `threshold: 60`입니다.
+- `hardFailConditions` 배열에 **협상 불가능한 차단 사유**가 들어 있습니다. 포함되는 조건은
+  `source-less main article`, `source candidate binding failure`, `missing dated evidence`,
+  `fact-check must_fix`, `duplicate source URL`,
+  `undated watch/reference page promoted to main article` 등입니다.
+
+[[quality-gate-llm-handoff]] 참고.
+
+### 그 밖의 키
+
+- `candidatePoolPreflight` — 후보 풀 사전점검.
+- `catchUpPolicy` — 지난 소식을 뒤늦게 채우는 규칙.
+- `headlinePolicy` — 홈페이지 헤드라인 규칙.
+- `publishModePolicy` — DEEP/CONTEXT/QUIET 판정.
+- `sourceEligibilityPolicy` — mailing-list 패치가 main article이 될 자격.
+- `selectionScoringPolicy` — `mainArticleScoreThreshold: 42`. main article 점수 임계값이며 코드가 결정론적으로 씁니다.
+
+## 짚어둘 점
+
+CLAUDE.md는 이 파일을 "article count, bucket, selection window, quality threshold, hard-fail condition의
+source of truth"라고 서술합니다. 실제 코드를 보면 **그 키들이 모두 존재하고**, 거기에 더해
+weekly/catch-up/headline/publish-mode 정책 키까지 함께 담고 있습니다.
 
 ---
 **출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json)  
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-16*

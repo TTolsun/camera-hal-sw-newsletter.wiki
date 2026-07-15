@@ -1,12 +1,57 @@
 # src/shared/common
 
-`src/shared/common`은 shared layer의 runtime config·artifact path·policy loader를 담는 하위 디렉터리다.
+`src/shared/common`은 여러 단계가 함께 쓰는 **공통 밑바탕**입니다. 실행할 때 필요한 설정을 읽고, 파일을
+어디에 쓸지 정하고, 정책 값을 불러옵니다.
 
-- 핵심 모듈: [runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)(provider/model·fallback·stage routing 등 runtime 설정 해석), [artifact-paths.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/artifact-paths.js)(공개·산출물 디스크 경로 매핑).
-- policy loader: [newsletter-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/newsletter-policy.js)(선택 window·bucket에 더해 quality gate threshold까지 — `getQualityGatePolicy`/`qualityGatePolicy` export — 정책 로드), [quality-gate-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/quality-gate-policy.js)(threshold가 아니라 content-quality 정규식 패턴·상수 목록(`SCOPE_SCORE_FIELDS`·`TOPIC_TIER_BUCKETS`·`LINKED_EVIDENCE_*`·`BRIEFING_*`)을 제공하며 [[generator-quality]]의 newsletter-quality.js가 소비).
-- 식별·정규화 헬퍼: `source-identity.js`·`article-identity.js`·`value-coercion.js`·`date-signals.js` 등 다른 모듈이 공유하는 순수 유틸.
-- 시리즈/그룹 dedup: [article-groups.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/article-groups.js)가 patch 시리즈 그룹 키를 만든다. generic `seriesKey`/`seriesPatchNumber`는 lore.kernel.org 시리즈(message-id의 date-slug/datetime.pid base + patch 번호)와 patchwork.libcamera.org 시리즈(수집기가 실어준 REST `seriesId` + 제목의 `x/N`)를 모두 커버한다(source별 파서를 generic 키 뒤에 둠). [[generator-select]]의 `candidatesAreDuplicate`·`shouldPreferDuplicateCandidate`·`fallbackGroupKey`가 이를 소비해 한 시리즈를 patch 번호 최저 대표 하나로 collapse한다. #795 이전엔 `loreSeriesKey`가 lore 전용이라 patchwork 시리즈 조각이 각각 main slot을 도배했다.
-- 상위 layer 개요는 [[shared]], 정책 단일 출처는 [[config-driven-policy]]·[[newsletter-policy-json]] 참고.
+한 줄로 하면 shared layer의 runtime config·artifact path·policy loader를 담는 하위 디렉터리입니다.
+상위 layer 전체 그림은 [[shared]]를 보세요.
+
+## 실행 설정과 파일 경로
+
+- [runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) — 이번 실행에서 쓸 설정을 해석합니다.
+  어떤 provider와 model을 쓸지, 실패하면 어떤 fallback model로 넘어갈지, 단계별로 model을 어떻게
+  배정할지(stage routing) 같은 값입니다.
+- [artifact-paths.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/artifact-paths.js) — 공개 파일과 산출물(사람이 검토하라고
+  남기는 파일)이 디스크의 어느 경로에 놓이는지 매핑합니다. 산출물의 뜻은 [[glossary]]에 있습니다.
+
+## 정책 loader — 파일 이름만 보면 헷갈린다
+
+정책 값을 읽어오는 파일이 둘입니다. **이름과 담긴 내용이 어긋나므로 짐작하지 말고 아래를 보세요.**
+
+- [newsletter-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/newsletter-policy.js) — 선택 window와 bucket을 로드합니다.
+  거기에 더해 **quality gate threshold(기준값)까지 이 파일이 로드합니다.**
+  바깥으로 내보내는(export) 것은 `qualityGatePolicy` 하나입니다. 내부 함수
+  `getQualityGatePolicy()`를 호출하는 getter이고, 그 함수 자체는 export되지 않습니다
+  (2026-07-16 코드로 확인).
+- [quality-gate-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/quality-gate-policy.js) — 이름과 달리 threshold를 담지
+  않습니다. content-quality 정규식 패턴과 상수 목록을 제공합니다
+  (`SCOPE_SCORE_FIELDS`·`TOPIC_TIER_BUCKETS`·`LINKED_EVIDENCE_*`·`BRIEFING_*`).
+  이 값을 쓰는 쪽은 [[generator-quality]]의 newsletter-quality.js입니다.
+
+정책 값의 단일 출처가 왜 중요한지는 [[config-driven-policy]]와 [[newsletter-policy-json]]에 있습니다.
+
+## 공통 헬퍼
+
+`source-identity.js`·`article-identity.js`·`value-coercion.js`·`date-signals.js` 등이 있습니다. 다른 모듈이
+공유하는 순수 유틸입니다. 식별과 정규화를 어디서나 같은 방식으로 하려고 여기 모아둡니다.
+
+## patch 시리즈를 대표 하나로 묶기
+
+[article-groups.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/article-groups.js)가 patch 시리즈의 그룹 키를 만듭니다.
+그룹 키는 "이 조각들은 원래 한 덩어리"라고 알려주는 표식입니다. 한 시리즈는 여러 조각으로 올라오고,
+제목에 `x/N` 같은 번호가 붙습니다.
+
+- generic 키인 `seriesKey`/`seriesPatchNumber`가 두 출처의 시리즈를 모두 커버합니다.
+  - lore.kernel.org 시리즈 — message-id의 date-slug/datetime.pid base에 patch 번호를 붙여 묶습니다.
+  - patchwork.libcamera.org 시리즈 — 수집기가 실어준 REST `seriesId`에 제목의 `x/N`을 붙여 묶습니다.
+- source별 파서는 generic 키 뒤에 둡니다.
+- 이 키를 소비하는 쪽은 [[generator-select]]의 `candidatesAreDuplicate`·`shouldPreferDuplicateCandidate`·
+  `fallbackGroupKey`입니다. 한 시리즈를 patch 번호가 가장 낮은 대표 하나로 collapse(하나로 묶기)합니다.
+
+## 바뀌어 온 과정
+
+- 예전에는 `loreSeriesKey`가 lore 전용이었습니다. 그래서 patchwork 시리즈 조각이 각각 main slot을
+  도배했습니다 (#795 이전).
 
 ## 구성 파일
 
@@ -35,4 +80,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/)  
-*마지막 갱신: 2026-07-14*
+*마지막 갱신: 2026-07-16*

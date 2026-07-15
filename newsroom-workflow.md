@@ -1,19 +1,153 @@
 # docs/NEWSROOM_WORKFLOW.md
 
-[docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)는 후보 수집 → deterministic 선정 → LLM reporter/editor/fact-checker → artifact writer → 검토용 PR로 이어지는 role 기반 newsroom 운영 계약을 정리한다. 자세한 단계별 흐름은 [[pipeline]], provider 운영 세부는 [[llm-provider-operation]]을 함께 본다.
+## 이 문서는 무엇인가
 
-- Role 분담: collector(`src/shared/data/news-sources.json` 읽어 candidate 수집) → deterministic selector(LLM 아닌 코드가 main article 후보 결정, [[deterministic-selection-vs-llm]]) → reporter/editor/fact-checker(default Gemini) → artifact writer → validator. 어떤 단계도 `main`에 자동 발행하지 않으며 사람 merge가 발행이다([[review-pr-publish-flow]]).
-- 품질 게이트: deterministic safety 검사만 결정론으로 두고 품질 판정은 fact-checker(LLM)에 맡긴다([[quality-gate-llm-handoff]]). hard fail(source 없음·source_gap·must_fix·duplicate URL·dated evidence 누락 등)은 점수가 높아도 publish-ready를 막고, soft deduction은 개선 권고로 보고만 한다. retry는 실패 section repair/replace로 제한(`NEWSROOM_MAX_QUALITY_RETRIES`/`NEWSROOM_MAX_SECTION_REPAIRS`).
-- model routing 우선순위: `LLM_MODEL`/`GEMINI_MODEL`이 모든 stage primary를 일괄 override → 없으면 stage별 `NEWSROOM_*_MODEL` → 비면 code default. stage별 default는 reporter/fact-check `gemini-2.5-flash`, editor/repair `gemini-3.5-flash`, judge/source-discovery `gemini-2.5-flash-lite`, editorial-plan `gemini-2.5-flash`(env override `NEWSROOM_EDITORIALPLAN_MODEL`), fallback chain `gemini-2.5-flash` → `gemini-2.5-flash-lite`(`DEFAULT_LLM_FALLBACK_MODELS`, runtime-config.js:18 — flash 우선, flash-lite는 최후 안전망). (참고: 원본 [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) 237행은 기본 fallback을 `gemini-2.5-flash-lite` 단일로 적고 있어 stale — 코드가 정본.) Gemini Pro 계열 모델명은 모든 public override 경로에서 validation으로 차단한다.
-- scheduled run은 `runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`를 따르며 `LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS` repo variable을 읽지 않는다. 이 input들이 runtime env로 전달되는 경우는 `workflow_dispatch` 수동 실행뿐이다.
-- thinking budget·temperature는 stage별 default를 가지며 `GEMINI_THINKING_BUDGET_*`/`GEMINI_TEMPERATURE_*` 환경변수로 코드 변경 없이 조정한다. Gemini 3.x(editor)는 budget을 thinkingLevel(LOW/MEDIUM/HIGH)로 번역하고, flash-lite는 512~24576으로 클램프, 2.5/2.0-flash는 thinkingBudget을 그대로 쓴다.
-- cost report는 provider-neutral하며 `.tmp/newsroom-cost-report.json`·`cost-report.md`에 stage/model/attempt별 토큰과 estimated cost, `pro_model` audit marker(정상 run에서 항상 `false`)를 남긴다. `NEWSROOM_WARN_COST_USD`/`NEWSROOM_MAX_COST_USD`는 warning 기준일 뿐 workflow를 실패시키거나 publish 판정을 바꾸지 않는다.
-- GitHub Actions는 00 orchestrator + 3-stage(01 source collect / 02 source discovery / 03 editor PR) 구조다. `newsletters-00-orchestrator.yml`이 주1회 월요일 09:00 KST(cron `0 0 * * 1`) schedule로 돌며 collect → discover → generate를 자동으로 이어 호출한다(#574로 daily→weekly 전환, #669로 파일명을 domain-first numbering으로 변경). 01에는 cron이 없고 `workflow_dispatch`/`workflow_call`만 있으므로 스케줄 entrypoint는 00이며, generation도 스케줄 경로에서 자동 실행된다(단계별 단독 실행은 `workflow_dispatch`로 가능). `GEMINI_API_KEY`는 Secrets에서만 읽고 log/artifact/PR body에 출력하지 않는다([[github-workflows]]).
+[docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)는 **뉴스레터가 만들어지는 전 과정을 적어 둔 운영 설명서**입니다.
+뉴스 후보를 모으는 일부터 검토용 PR을 내는 일까지, 각 단계를 누가 맡는지 정리합니다.
 
-참고: 문서 본문의 "Safe Scheduled Defaults" 예시 블록에는 `NEWSROOM_REPAIR_MODEL=gemini-2.5-flash`로 적혀 있으나, 같은 문서의 model routing 표와 절(`Cost Report`)은 repair default를 `gemini-3.5-flash`로 명시한다(2.5-flash는 nested section schema를 serving 단계에서 HTTP 400으로 거부하므로 repair에 쓸 수 없다). 코드 정본(runtime-config.js) 기준 repair default는 `gemini-3.5-flash`다. 정책 수치(article count, bucket, window, hard-fail)는 `src/shared/config/newsletter-policy.json`이 정본이며 문서 정책 블록은 생성물이다([[config-driven-policy]], [[newsletter-policy-json]]).
+단계 순서는 이렇습니다. 후보 수집 → 코드가 기사감 선정 → LLM reporter/editor/fact-checker → 산출물 작성 → 검토용 PR.
 
-주의(원본 doc stale): `docs/NEWSROOM_WORKFLOW.md` 본문은 #574(weekly 전환, 2026-06-20) 이후 코드와 어긋난 부분이 남아 있다. 코드 정본(`src/shared/common/runtime-config.js` `DEFAULT_RUNTIME_CONFIG`) 기준 실제 default는 thinking budget reporter `512`/editor `1024`/repair `1024`/factcheck `2048`/judge `1024`/scoring `0`, editor temperature `0.4`, `NEWSROOM_WARN_COST_USD=0.2`/`NEWSROOM_MAX_COST_USD=0.35`이며, schedule도 daily가 아니라 weekly(00 orchestrator)다. 문서 본문이 이 값들과 다르게 적혀 있으면 코드가 정본이다. 이 항목은 `docs/NEWSROOM_WORKFLOW.md` 본문 갱신이 필요한 repo-level follow-up이다(wiki는 원본을 수정하지 않는다).
+**읽기 전에 알아야 할 것이 하나 있습니다. 이 원본 문서의 일부 값은 실제 코드와 어긋나 있습니다.**
+어긋난 곳에서는 **코드가 정본**입니다. 어떤 값이 어떻게 다른지는 이 페이지 맨 아래
+"원본 문서가 코드와 어긋난 곳" 절에 표로 정리했습니다.
+
+용어가 낯설면 [[glossary]]를 보세요. 단계별 자세한 흐름은 [[pipeline]], provider 운영 세부는
+[[llm-provider-operation]]을 함께 봅니다.
+
+## 누가 무엇을 맡는가
+
+문서는 각 단계를 사람 편집국의 역할(role)에 빗대어 나눕니다.
+
+- **collector** — `src/shared/data/news-sources.json`을 읽어 candidate를 모읍니다.
+- **deterministic selector** — main article 후보를 정합니다. **이 결정은 LLM이 아니라 코드가 합니다.**
+  ([[deterministic-selection-vs-llm]])
+- **reporter / editor / fact-checker** — 글을 쓰고 사실을 확인합니다. 기본은 Gemini입니다.
+- **artifact writer** — 결과 파일을 씁니다.
+- **validator** — 안전한지 검사합니다.
+
+**어떤 단계도 `main`에 자동 발행하지 않습니다.** 사람이 merge하는 것이 곧 발행입니다.
+([[review-pr-publish-flow]])
+
+## 품질 게이트
+
+판정을 둘로 나눠 맡깁니다.
+
+- **안전 검사만 코드가 결정론적으로 합니다**(같은 입력이면 늘 같은 결과).
+- **글이 쓸 만한지에 대한 품질 판정은 fact-checker(LLM)에게 맡깁니다.** ([[quality-gate-llm-handoff]])
+
+발행을 막는 방식도 두 가지입니다.
+
+- **hard fail(즉시 차단)** — 점수가 높아도 publish-ready를 막습니다. 해당하는 경우는
+  source 없음, source_gap, must_fix, duplicate URL, dated evidence 누락 등입니다.
+- **soft deduction(감점)** — 막지 않고 개선 권고로 보고만 합니다.
+
+게이트를 못 넘으면 재시도합니다. 단 뉴스레터 전체를 다시 만들지 않고, **실패한 section만 repair 또는
+replace**합니다. 횟수는 `NEWSROOM_MAX_QUALITY_RETRIES`와 `NEWSROOM_MAX_SECTION_REPAIRS`로 제한합니다.
+
+## 어떤 모델을 쓰는가
+
+stage마다 쓰는 모델이 다릅니다. 어느 것을 쓸지는 아래 순서로 정합니다.
+
+1. `LLM_MODEL` 또는 `GEMINI_MODEL`이 있으면 **모든 stage의 primary를 일괄 override**합니다.
+2. 없으면 stage별 `NEWSROOM_*_MODEL`을 봅니다.
+3. 그것도 비어 있으면 code default를 씁니다.
+
+stage별 code default는 다음과 같습니다.
+
+| stage | 기본 모델 |
+| --- | --- |
+| reporter / fact-check | `gemini-2.5-flash` |
+| editor / repair | `gemini-3.5-flash` |
+| judge / source-discovery | `gemini-2.5-flash-lite` |
+| editorial-plan | `gemini-2.5-flash` (env override는 `NEWSROOM_EDITORIALPLAN_MODEL`) |
+
+primary 모델이 실패하면 fallback chain으로 넘어갑니다. 코드의 fallback chain은
+`gemini-2.5-flash` → `gemini-2.5-flash-lite`입니다(`DEFAULT_LLM_FALLBACK_MODELS`, runtime-config.js:18).
+flash를 먼저 쓰고, flash-lite는 최후 안전망입니다.
+
+Gemini Pro 계열 모델명은 **모든 public override 경로에서 validation으로 차단**합니다.
+
+## 예약 실행은 코드 기본값만 따른다
+
+예약 자동 실행(scheduled run)은 `runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`를 따릅니다.
+`LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS` repo variable은 **읽지 않습니다**.
+이 입력들이 runtime env로 전달되는 경우는 `workflow_dispatch` 수동 실행뿐입니다.
+
+## thinking budget과 temperature
+
+두 값 모두 stage별 기본값이 있고, `GEMINI_THINKING_BUDGET_*`/`GEMINI_TEMPERATURE_*` 환경변수로
+**코드를 고치지 않고** 조정합니다.
+
+thinking 설정은 부르는 모델 계열에 따라 다르게 전달됩니다.
+
+- **Gemini 3.x(editor)** — budget을 thinkingLevel(LOW/MEDIUM/HIGH)로 번역합니다.
+- **flash-lite** — budget을 512~24576으로 클램프합니다(범위를 벗어나면 그 안으로 자릅니다).
+- **2.5/2.0-flash** — thinkingBudget을 그대로 씁니다.
+
+## 비용 리포트
+
+cost report는 특정 provider에 매이지 않습니다(provider-neutral).
+`.tmp/newsroom-cost-report.json`과 `cost-report.md`에 남기는 내용은 다음과 같습니다.
+
+- stage/model/attempt별 토큰과 estimated cost.
+- `pro_model` audit marker. 정상 run에서는 **항상 `false`**입니다.
+
+`NEWSROOM_WARN_COST_USD`와 `NEWSROOM_MAX_COST_USD`는 **warning 기준일 뿐**입니다.
+넘어도 workflow를 실패시키지 않고, publish 판정도 바꾸지 않습니다.
+
+## GitHub Actions 구성
+
+00 orchestrator 하나에 3-stage(01 source collect / 02 source discovery / 03 editor PR)가 붙은 구조입니다.
+
+- `newsletters-00-orchestrator.yml`이 **주 1회 월요일 09:00 KST**에 돕니다(cron `0 0 * * 1`).
+  collect → discover → generate를 자동으로 이어 호출합니다.
+- **01에는 cron이 없습니다.** `workflow_dispatch`/`workflow_call`만 있습니다.
+  그래서 스케줄 진입점은 00이며, generation도 스케줄 경로에서 자동 실행됩니다.
+- 단계별 단독 실행은 `workflow_dispatch`로 가능합니다.
+
+`GEMINI_API_KEY`는 Secrets에서만 읽고 log/artifact/PR body 어디에도 출력하지 않습니다. ([[github-workflows]])
+
+이 구조는 daily에서 weekly로 바뀌면서(#574), 파일명이 domain-first numbering으로 바뀌면서(#669) 지금 모습이 됐습니다.
+
+## 정책 수치는 이 문서가 정본이 아니다
+
+article count, bucket, selection window, hard-fail 같은 **정책 수치의 정본은
+`src/shared/config/newsletter-policy.json`**입니다. 이 문서 안의 정책 블록은 그 JSON에서 만들어 낸
+생성물입니다. ([[config-driven-policy]], [[newsletter-policy-json]])
+
+## 원본 문서가 코드와 어긋난 곳 (코드가 정본)
+
+`docs/NEWSROOM_WORKFLOW.md` 본문은 #574(weekly 전환, 2026-06-20) 이후 코드와 어긋난 부분이 남아 있습니다.
+**문서 본문이 아래 값들과 다르게 적혀 있으면 코드가 정본입니다.**
+
+정본은 `src/shared/common/runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`입니다.
+
+| 항목 | 코드의 진짜 값 (정본) |
+| --- | --- |
+| thinking budget reporter | `512` |
+| thinking budget editor | `1024` |
+| thinking budget repair | `1024` |
+| thinking budget factcheck | `2048` |
+| thinking budget judge | `1024` |
+| thinking budget scoring | `0` |
+| editor temperature | `0.4` |
+| `NEWSROOM_WARN_COST_USD` | `0.2` |
+| `NEWSROOM_MAX_COST_USD` | `0.35` |
+| 발행 주기 | daily가 아니라 **weekly**(00 orchestrator) |
+
+어긋난 곳이 두 군데 더 있습니다.
+
+- **기본 fallback** — 원본 [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) 237행은
+  기본 fallback을 `gemini-2.5-flash-lite` 하나로 적습니다. 이건 stale입니다.
+  코드의 실제 fallback chain은 `gemini-2.5-flash` → `gemini-2.5-flash-lite`입니다(runtime-config.js:18).
+- **repair 모델** — 문서의 "Safe Scheduled Defaults" 예시 블록은 `NEWSROOM_REPAIR_MODEL=gemini-2.5-flash`로
+  적습니다. 하지만 **같은 문서**의 model routing 표와 `Cost Report` 절은 repair default를
+  `gemini-3.5-flash`로 명시합니다. 코드 정본(runtime-config.js) 기준 repair default는 `gemini-3.5-flash`입니다.
+  `gemini-2.5-flash`는 nested section schema를 serving 단계에서 HTTP 400으로 거부하므로 repair에 아예 쓸 수 없습니다.
+
+이 항목은 `docs/NEWSROOM_WORKFLOW.md` 본문 갱신이 필요한 repo-level follow-up입니다.
+**wiki는 원본을 수정하지 않습니다.**
 
 ---
 **출처(repo 원본):** [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)  
-*마지막 갱신: 2026-07-11*
+*마지막 갱신: 2026-07-16*

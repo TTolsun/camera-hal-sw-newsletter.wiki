@@ -1,16 +1,74 @@
 # src/generator/reporter
 
-LLM reporter layer. [select](deterministic-selection-vs-llm)가 만든 article capsule을 받아 기사 본문을 빌드하고, LLM이 채울 수 없는 곳에는 deterministic fallback을 넣는 계층이다. 핵심 책임은 article building, source-binding 정책, article section 계약, background context, weekly newsletter 빌드다.
+## 무엇을 하는 곳인가
 
-핵심 파일.
+**기사의 재료를 채워 본문을 만드는 곳**입니다. LLM reporter가 일하는 layer입니다.
 
-- [src/generator/reporter/article-section-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-section-contract.js) — article section의 canonical key 계약. 필수 key는 `verified_facts`, `background_context`, `hal_driver_impact`, `action_items`, `team_share_points`이고 선택 key는 `known_limitations`, `watch_items`, `do_not_claim`이다(레거시 평면 prose 필드는 제거됨, [[generator-editor]] 참고).
-- [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) — source-binding 정책. claim type(`fact`/`inference`/`recommendation`/`risk_note`/`limitation`), HAL impact level enum, overclaim risk, direct-HAL 표현 가드레일 정규식, 그리고 `blocked`/`failed`/`skipped`/`unsupported` linked evidence를 factual support로 못 쓰게 막는 규칙을 정의한다.
-- [src/generator/reporter/article-field-builder.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-field-builder.js) / [src/generator/reporter/background-context.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/background-context.js) — capsule 메타데이터에서 deterministic static background context를 만들고 article field를 조립한다. raw artifact(HTML 조각, version table dump 등)를 본문에서 걸러낸다.
-- [src/generator/reporter/newsletter-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/newsletter-prompts.js) — LLM에 넘기는 prompt 가드레일 문자열(linked-evidence, source-extraction, section 계약). source-backed fact와 추론을 분리하도록 강제한다. public-article judge 프롬프트에는 4개 desk-review 축(`desk_target_explanation`·`desk_layer_distinction`·`desk_source_limitations`·`desk_subject_attribution`)이 들어 있어, 대상 기술 설명·레이어 구분(HAL/framework/kernel/V4L2/sensor/ISP/toolchain/trend)·source 한계 보존·주체 귀속을 점검한다. 이 축들은 **advisory(severity P3, 비차단)** 이고 근거가 부족하면 보수적으로 통과시킨다(#725). judge/repair 배선은 [[generator-publish]] 참고.
-- [src/generator/reporter/weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js) — ISO-week identity, week 경계, public route, weekly metadata shape을 유도하는 순수 모듈. [[weekly-newsletter-model]] 참고.
+앞 단계인 [select](deterministic-selection-vs-llm)가 고른 후보를 압축본(article capsule) 형태로 받습니다.
+그것을 바탕으로 기사 본문을 빌드합니다. LLM이 채우지 못한 자리는 코드가 결정론적으로(같은 입력이면
+늘 같은 결과가 나오게) 대신 채웁니다([[glossary]]).
 
-CLAUDE.md는 LLM client와 provider를 reporter 하위에 둔다고 적지만, 실제 코드에서는 `src/generator/reporter/providers/`가 없고 [src/shared/llm/llm-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-client.js)와 `src/shared/llm/providers/`에 있다([[shared]], [[llm-provider-operation]]). reporter는 이 client를 사용하는 쪽이다.
+맡은 책임은 다섯 가지입니다. 기사 빌드, 출처 연결(source binding) 정책, article section 계약,
+background context, weekly newsletter 빌드입니다.
+
+## 핵심 파일
+
+### article section의 key 계약
+
+[article-section-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-section-contract.js)가 article section의
+canonical key 계약을 정합니다. 즉 어떤 항목이 반드시 있어야 하는지 정하는 곳입니다.
+
+- 필수 key — `verified_facts`, `background_context`, `hal_driver_impact`, `action_items`, `team_share_points`
+- 선택 key — `known_limitations`, `watch_items`, `do_not_claim`
+
+예전에 쓰던 평면 prose 필드는 제거됐습니다([[generator-editor]] 참고).
+
+### 출처 연결 정책
+
+[source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js)가 출처 연결 규칙을 정의합니다.
+담고 있는 것은 다음과 같습니다.
+
+- claim type(주장의 종류) — `fact`, `inference`, `recommendation`, `risk_note`, `limitation`
+- HAL impact level enum
+- overclaim risk — 근거보다 세게 말할 위험도
+- direct-HAL 표현을 거르는 가드레일 정규식
+- `blocked`, `failed`, `skipped`, `unsupported` 상태인 linked evidence는 사실의 근거로 쓰지 못하게 막는 규칙
+
+### 배경 설명과 기사 field 조립
+
+[article-field-builder.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-field-builder.js)와
+[background-context.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/background-context.js)가 함께 일합니다.
+capsule의 메타데이터에서 고정된 background context를 코드로 만들고, 기사 field를 조립합니다.
+LLM 없이 하는 일이라 결과가 늘 같습니다.
+그리고 HTML 조각이나 version table dump 같은 원자료 찌꺼기를 본문에서 걸러냅니다.
+
+### LLM 프롬프트 가드레일
+
+[newsletter-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/newsletter-prompts.js)는 LLM에게 넘기는 프롬프트 안의
+제약 문구를 담습니다. linked-evidence, source-extraction, section 계약이 여기에 들어갑니다.
+출처가 뒷받침하는 사실과 추론을 반드시 나눠 쓰게 강제합니다.
+
+public-article judge 프롬프트에는 desk-review 축 4개가 들어 있습니다.
+
+- `desk_target_explanation` — 대상 기술을 설명했는가
+- `desk_layer_distinction` — 레이어를 구분했는가(HAL/framework/kernel/V4L2/sensor/ISP/toolchain/trend)
+- `desk_source_limitations` — 출처의 한계를 보존했는가
+- `desk_subject_attribution` — 주체를 제대로 귀속했는가
+
+이 네 축은 **참고용(advisory)이라 발행을 막지 않습니다**(severity P3). 판단할 근거가 부족하면 보수적으로
+통과시킵니다(#725). judge와 repair를 어디서 불러 쓰는지는 [[generator-publish]]를 보세요.
+
+### weekly 정체성
+
+[weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)는 ISO-week identity, week 경계,
+public route, weekly metadata shape을 유도하는 순수 모듈입니다. [[weekly-newsletter-model]] 참고.
+
+## 주의: CLAUDE.md 서술과 다른 점
+
+CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다.
+하지만 **실제 코드에는 `src/generator/reporter/providers/`가 없습니다.**
+그것들은 [llm-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-client.js)와 `src/shared/llm/providers/`에 있습니다
+([[shared]], [[llm-provider-operation]]). reporter는 이 client를 가져다 쓰는 쪽입니다.
 
 관련: [[pipeline]], [[generator-select]], [[generator-editor]], [[generator-quality]], [[config-driven-policy]].
 
@@ -44,4 +102,4 @@ CLAUDE.md는 LLM client와 provider를 reporter 하위에 둔다고 적지만, �
 
 ---
 **출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/)  
-*마지막 갱신: 2026-07-02*
+*마지막 갱신: 2026-07-16*

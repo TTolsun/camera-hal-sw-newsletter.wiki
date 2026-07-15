@@ -1,15 +1,73 @@
 # 리뷰 PR 기반 발행 흐름
 
-파이프라인은 사람이 리뷰할 수 있는 PR artifact만 만들고, 실제 발행(GitHub Pages 반영)은 사람이 승인한 PR을 `main`에 merge할 때만 일어난다. 어떤 단계도 `main`에 자동 발행하지 않는다.
+**자동화는 검토용 PR까지만 만듭니다. 발행 버튼은 사람이 누릅니다.**
 
-- weekly 자동 실행(cron `0 0 * * 1`, KST 월요일 09:00, [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml))은 collect → discover → generate 순서로 하위 workflow를 호출한다. (#574로 daily→weekly 전환, #669로 파일명을 domain-first numbering으로 변경.) discover는 선택적 보강 단계라 실패해도 generate를 막지 않으며(`always() && needs.collect.result == 'success'`), generate가 발행 PR을 만드는 [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)를 부른다.
-- editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 base로 만들 뿐, `main`에 직접 push하지 않는다. `Generate newsletter with approved candidate artifact` 단계는 `continue-on-error: true`라 LLM 실패도 job을 죽이지 않고 진단용 artifact로 남긴다.
-- `review_pr_ready == 'true'`일 때만 `peter-evans/create-pull-request`로 PR을 만든다. 커밋 파일은 `print-retention-commit-allowlist.js`가 정한 allowlist만 stage하며, PR body는 `build-newsroom-pr-body.js`로 생성하고 `validate-pr-body.js`로 검증한다.
-- PR 생성 성공은 발행 준비 완료가 아니다(PR-creation success ≠ publish-ready). 발행 준비 여부는 [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)의 `publish-status.js`가 결정론으로 재계산한다: selection publish-ready, 품질 게이트 PASS와 임계값, fact-check PASS·must-fix 0·source-gap 0, stale-claim 등 모든 artifact 조건이 AND로 통과하고(`computeArtifactFinalPublishReady`) 여기에 `validate:post-generation` 성공까지 결합되어야(`computeFinalPublishReady`) `final_publish_ready`가 된다.
-- 코드는 CLAUDE.md 서술보다 더 세분화된 결과를 라벨로 표현한다: 통과 시 `publish-ready`, 그렇지 않으면 `review-only`/`review-only-publication`/`diagnostics-only`/`failed-repair-reviewable` 등으로 분류되어 사람이 검토 후 merge 여부를 판단한다. 즉 PR이 만들어졌다고 자동 발행되는 것이 아니라, merge가 유일한 발행 트리거다.
+파이프라인은 사람이 리뷰할 수 있는 PR을 만들 뿐이고, 실제 발행(GitHub Pages 반영)은
+사람이 승인한 PR을 `main`에 merge할 때만 일어납니다.
+**어떤 단계도 `main`에 자동 발행하지 않습니다.**
+
+## 주 1회 자동 실행
+
+[.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)이
+cron `0 0 * * 1`(한국 시간 월요일 09:00)으로 돌면서 하위 workflow를 순서대로 부릅니다.
+
+```
+collect -> discover -> generate
+```
+
+- **discover는 있으면 좋은 보강 단계**입니다. 실패해도 generate를 막지 않습니다
+  (`always() && needs.collect.result == 'success'`).
+- **generate**가 발행 PR을 만드는
+  [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)를 부릅니다.
+
+## PR을 만드는 방식
+
+editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)으로 만들 뿐,
+**`main`에 직접 push하지 않습니다.**
+
+몇 가지 장치가 더 있습니다.
+
+- `Generate newsletter with approved candidate artifact` 단계는 `continue-on-error: true`입니다.
+  **LLM이 실패해도 job을 죽이지 않고** 진단용 자료를 남깁니다.
+- PR은 `review_pr_ready == 'true'`일 때만 `peter-evans/create-pull-request`로 만듭니다.
+- 커밋할 파일은 `print-retention-commit-allowlist.js`가 정한 허용 목록만 담습니다.
+- PR 본문은 `build-newsroom-pr-body.js`가 만들고 `validate-pr-body.js`가 검증합니다.
+
+## PR이 생겼다고 발행해도 되는 게 아니다
+
+**PR 생성 성공 ≠ 발행 준비 완료**(PR-creation success ≠ publish-ready).
+
+발행 준비 여부는 [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)의 `publish-status.js`가
+결정론으로 다시 계산합니다. 두 단계입니다.
+
+**1단계 — 산출물 조건이 전부 AND로 통과해야 합니다**(`computeArtifactFinalPublishReady`).
+
+- 선정 결과가 publish-ready
+- 품질 관문 `PASS`와 임계값
+- fact-check `PASS`, must-fix 0개, source-gap 0개
+- stale-claim 등 나머지 조건
+
+**2단계 — 여기에 `validate:post-generation` 성공까지 결합되어야**
+(`computeFinalPublishReady`) 비로소 `final_publish_ready`가 됩니다.
+
+## 결과는 label로 구분된다
+
+코드는 CLAUDE.md 서술보다 더 잘게 나눈 결과를 label로 표현합니다.
+
+- 통과하면 `publish-ready`.
+- 아니면 `review-only`, `review-only-publication`, `diagnostics-only`,
+  `failed-repair-reviewable` 등으로 분류합니다.
+
+사람은 이 label을 보고 검토한 뒤 merge 여부를 판단합니다.
+즉 **PR이 만들어졌다고 자동 발행되는 것이 아니라, merge가 유일한 발행 방아쇠입니다.**
+
+## 바뀌어 온 과정
+
+- 데일리에서 위클리로 전환했습니다(#574).
+- workflow 파일명을 도메인 우선 번호 체계로 바꿨습니다(#669).
 
 관련 문서: [[github-workflows]], [[generator-publish]], [[publish-safety-contract]], [[reason-codes-and-failure-modes]], [[deterministic-selection-vs-llm]].
 
 ---
 **출처(repo 원본):** [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-16*

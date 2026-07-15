@@ -1,15 +1,94 @@
 # reason code와 발행 실패 모드
 
-생성이 던진 에러는 [generation-failure-classification.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/generation-failure-classification.js)에서 진단용 두 문자열로 분류된다. `failureStageFromError`는 에러의 `stage` 속성 또는 메시지 앞머리 `[...]` 패턴에서 단계를 뽑고(없으면 `generation`), `failureClassFromError`는 `failure_class`를 `provider_failure`(provider 미구현·API 실패), `adapter_failure`(`LlmJsonParseError`·JSON 아님·빈 응답), `domain_validation_failure`(domain 검증 실패) 중 하나로 매핑한다(해당 없으면 빈 문자열). 이 분류는 콘텐츠 사용 가능성을 판정하지 않고, 왜 막혔는지를 기록하는 순수 변환이다.
+**발행이 막혔을 때 "왜 막혔는가"를 기록하고, "그래서 사람들에게 뭘 보여줄 것인가"를
+정리하는 방식**입니다.
 
-발행 가능 여부는 [public-state-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/public-state-reconciliation.js)의 `classifyLatestPublicState`가 결정한다(분류 규칙 자체는 순수 모듈 [publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js)의 `classifyPublicState`가 정의하고, reconcile은 디스크 구조·retention 해석을 더해 그것을 호출한다). 상태를 `PUBLISH_READY`, `REVIEW_ONLY_PUBLIC_CREATED`, `DIAGNOSTICS_ONLY_BUT_KEEP_EXISTING_PUBLIC`, `DIAGNOSTICS_ONLY` 중 하나로 분류한다. diagnostics-only(발행차단)는 `latestDiagnosticsOnly`가 잡는데, `diagnostics_only`가 true이거나 publish/review-ready 플래그가 모두 false이면서 생성 status가 `NEEDS_FIX`, `QUALITY_NEEDS_FIX`, `UNDERFILLED_NEEDS_FIX`, `FAILED_REPAIR_REVIEWABLE`, `FAILED_RAW_ARTIFACT_VALIDATION` 중 하나일 때다. 즉 품질 게이트 미통과·repair 실패·raw artifact 검증 실패가 대표적인 발행차단 원인이다.
+이 페이지가 다루는 두 가지 질문은 이렇습니다.
 
-복구 동작(`reconcilePublicState`)은 사람이 보는 것을 안전하게 되돌린다. diagnostics-only인데 유효한 `public-retention.json`이 있으면 이전 발행본을 그대로 노출(`RETAIN_EXISTING_EDITOR_APPROVED_PUBLIC`)하고, 그렇지 않으면 `articles/data/newsletters.json`의 해당 날짜 항목을 제거해 홈/아카이브에서 숨긴다(`HIDE_EXISTING_PUBLIC_ARTIFACT_...`). retention이 있으나 무효이면 무시하고 숨기며(`INVALID_RETENTION_IGNORED`), `review_publication_ready`인데 public 구조가 깨졌으면 index 항목을 제거한다. 동시에 `syncArchivePublicationState`가 archive sidecar와 ledger를 정합화하되, 기존 항목이 기대 상태와 다르면 덮어쓰지 않고 conflict 에러를 던진다(fail-closed). 최종 status는 repo-visible `generation-status.json`과 `.tmp/`에 원자적으로 기록된다.
+1. 실패가 **어떤 종류**였나?
+2. 그 결과 **공개 사이트 상태를 어떻게 정리**하나?
 
-참고로 CLAUDE.md/메모리에 자주 언급되는 `inferReasonCode`류의 reason code는 이 두 파일이 아니라 PR body·blocked-context 쪽([generator-publish] 영역의 `pr-body-*`, `quality/claim-issue-category.js` 등)에서 다뤄진다. 여기 두 파일은 "어떤 클래스의 실패인가"와 "그 결과 public 상태를 어떻게 정리하는가"만 담당한다. 발행차단을 만났을 때는 분류된 `failure_class`/status를 보고 진짜 못 쓰는 기사인지, 파이프라인이 쓸 수 있는 기사를 막은 것인지부터 구분해야 한다.
+## 1. 실패를 종류별로 이름 붙이기
+
+생성 중에 던져진 에러는
+[generation-failure-classification.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/generation-failure-classification.js)가
+진단용 문자열 두 개로 분류합니다.
+
+- **`failureStageFromError`** — 어느 단계에서 났는지 뽑습니다.
+  에러의 `stage` 속성이나 메시지 앞머리의 `[...]` 패턴에서 찾고, 없으면 `generation`으로 둡니다.
+- **`failureClassFromError`** — 어떤 부류인지 정합니다. 셋 중 하나입니다.
+  - `provider_failure` — provider 미구현이나 API 실패.
+  - `adapter_failure` — `LlmJsonParseError`, JSON이 아님, 빈 응답.
+  - `domain_validation_failure` — domain 검증 실패.
+
+  해당 없으면 빈 문자열입니다.
+
+**이 분류는 판정이 아닙니다.** 기사를 쓸 수 있는지 없는지는 여기서 정하지 않습니다.
+왜 막혔는지 기록하는 순수 변환일 뿐입니다.
+
+## 2. 공개 상태 분류하기
+
+발행 가능 여부는
+[public-state-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/public-state-reconciliation.js)의
+`classifyLatestPublicState`가 정합니다.
+
+역할이 둘로 나뉩니다.
+
+- 분류 규칙 자체는 순수 모듈
+  [publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js)의
+  `classifyPublicState`가 정의합니다.
+- reconcile 쪽은 디스크 구조와 retention 해석을 더해서 그것을 호출합니다.
+
+상태는 넷 중 하나입니다.
+
+- `PUBLISH_READY`
+- `REVIEW_ONLY_PUBLIC_CREATED`
+- `DIAGNOSTICS_ONLY_BUT_KEEP_EXISTING_PUBLIC`
+- `DIAGNOSTICS_ONLY`
+
+### 발행이 막히는 조건
+
+diagnostics-only(발행 차단)는 `latestDiagnosticsOnly`가 잡아냅니다. 다음 중 하나면 해당합니다.
+
+- `diagnostics_only`가 true다.
+- 또는 publish/review-ready 플래그가 **모두 false**이면서, 생성 status가 다음 중 하나다:
+  `NEEDS_FIX`, `QUALITY_NEEDS_FIX`, `UNDERFILLED_NEEDS_FIX`, `FAILED_REPAIR_REVIEWABLE`,
+  `FAILED_RAW_ARTIFACT_VALIDATION`.
+
+즉 **품질 관문 미통과, repair 실패, raw artifact 검증 실패**가 대표적인 발행 차단 원인입니다.
+
+## 3. 사람이 보는 화면을 안전하게 되돌리기
+
+복구 동작(`reconcilePublicState`)이 이 일을 합니다.
+
+| 상황 | 하는 일 |
+| --- | --- |
+| diagnostics-only인데 유효한 `public-retention.json`이 있다 | 이전 발행본을 그대로 노출(`RETAIN_EXISTING_EDITOR_APPROVED_PUBLIC`) |
+| diagnostics-only인데 그게 없다 | `articles/data/newsletters.json`에서 해당 날짜 항목을 제거해 홈·아카이브에서 숨김(`HIDE_EXISTING_PUBLIC_ARTIFACT_...`) |
+| retention이 있으나 무효다 | 무시하고 숨김(`INVALID_RETENTION_IGNORED`) |
+| `review_publication_ready`인데 public 구조가 깨졌다 | index 항목 제거 |
+
+동시에 `syncArchivePublicationState`가 archive sidecar와 ledger를 맞춥니다.
+단 **기존 항목이 기대 상태와 다르면 덮어쓰지 않고 conflict 에러를 던집니다**(확실하지 않으면 막는다).
+
+최종 status는 repo에서 보이는 `generation-status.json`과 `.tmp/`에 원자적으로 기록됩니다.
+
+## 이 페이지가 다루지 않는 것
+
+> CLAUDE.md와 메모에 자주 나오는 `inferReasonCode` 같은 reason code는 **여기 두 파일이 아닙니다.**
+> 그것들은 PR body와 blocked-context 쪽([[generator-publish]] 영역의 `pr-body-*`,
+> `quality/claim-issue-category.js` 등)에서 다룹니다.
+> 이 페이지의 두 파일은 "어떤 부류의 실패인가"와 "그래서 공개 상태를 어떻게 정리하는가"만 맡습니다.
+
+## 발행 차단을 만났을 때 먼저 할 일
+
+분류된 `failure_class`와 status를 보고 **둘 중 무엇인지부터 가르세요.**
+
+1. 진짜로 쓸 수 없는 기사여서 막힌 것인가?
+2. 쓸 수 있는 기사를 파이프라인이 막은 것인가?
 
 관련: [[generator-publish]], [[publish-safety-contract]], [[review-pr-publish-flow]], [[generator-quality]], [[state-stores]].
 
 ---
 **출처(repo 원본):** [src/generator/publish/generation-failure-classification.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/generation-failure-classification.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/publish/public-state-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/public-state-reconciliation.js)  
-*마지막 갱신: 2026-06-21*
+*마지막 갱신: 2026-07-16*

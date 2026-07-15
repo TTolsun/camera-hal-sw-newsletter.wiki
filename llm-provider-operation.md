@@ -1,17 +1,89 @@
 # LLM provider 운영
 
-default provider는 `gemini`다([src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)의 `DEFAULT_LLM_PROVIDER = 'gemini'`). scheduled run(예약 자동 실행)은 `DEFAULT_RUNTIME_CONFIG`에 박힌 provider/model/fallback model code default를 그대로 쓰고, `LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS` 같은 repo variable override는 읽지 않는다. 이 값들이 runtime env로 전달되는 경로는 수동 `workflow_dispatch`뿐이다([newsroom-workflow](newsroom-workflow) 참고).
+**어떤 LLM을 어느 단계에 쓰고, 실패하면 어떻게 하는가**에 대한 규칙입니다.
 
-stage별 default model은 code에 고정돼 있다(reporter `gemini-2.5-flash`, editor `gemini-3.5-flash`, factcheck `gemini-2.5-flash`, repair `gemini-3.5-flash`, editorialPlan `gemini-2.5-flash`, judge·sourceDiscovery `gemini-2.5-flash-lite`). 공용 fallback은 `['gemini-2.5-flash', 'gemini-2.5-flash-lite']`다. editorial-plan은 prose 생성이 아니라 분류·judgment stage라 자체 `editorialPlan` 그룹(`NEWSROOM_EDITORIALPLAN_MODEL` 노브)으로 라우팅된다 — 단계명 "editorial-plan"이 `/editor/` substring에 오매칭돼 editor의 비싼 `gemini-3.5-flash`를 물려받던 것을 #700에서 분리했고(model-policy·temperatureForStage·thinkingBudgetForStage 세 함수 모두 `/editor/`보다 먼저 가로챔), temperature 0.20·thinking budget 1024는 judge 수준을 재사용한다.
+기본 provider는 `gemini`입니다
+([src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)의
+`DEFAULT_LLM_PROVIDER = 'gemini'`).
 
-Gemini Pro급 model 이름은 runtime validation이 차단한다. `validateRuntimeConfig`가 설정된 모든 model을 `isGeminiProModel`([src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js), 정규식 `/^gemini-[\w.-]*pro\b/`)로 검사해 하나라도 걸리면 에러를 던지므로, scheduled든 manual override든 Pro 계열은 들어올 수 없다. 과거 Pro 승격용 env key들도 deprecated로 거부된다.
+## 예약 실행은 바깥 설정을 무시한다
 
-코드와 CLAUDE.md 서술이 다른 점: CLAUDE.md는 두 번째 provider를 "internal-provider"로 일반화하지만, 실제 enum 값은 `gemini`와 `openapi` 두 개뿐이다(`LLM_PROVIDER_VALUES`). 그리고 `openapi` adapter는 아직 구현체가 없어 호출 시 `provider_not_implemented`로 fail-fast한다([src/shared/adapters/llm/openapi-newsletter-response-adapter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/openapi-newsletter-response-adapter.js)).
+예약 자동 실행(scheduled run)은 `DEFAULT_RUNTIME_CONFIG`에 코드로 박아 둔
+provider/model/fallback 기본값을 그대로 씁니다.
 
-provider별 raw request/response shape 차이는 [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) provider client(adapter) 안에만 격리된다. 각 adapter는 raw 응답을 공용 도메인 모델로 정규화해 `llm-response-adapter-contract.js`의 `adapterOutput` 형태로 돌려주므로, 파이프라인 상위 layer는 provider별 응답 모양을 직접 다루지 않는다. 비용·model routing 세부는 [newsroom-workflow](newsroom-workflow)를, 설정 기반 정책은 [config-driven-policy](config-driven-policy)를 본다.
+`LLM_PROVIDER`, `LLM_MODEL`, `LLM_FALLBACK_MODELS` 같은 repo variable은 **읽지 않습니다.**
+이 값들이 실행 환경으로 전달되는 경로는 **수동 `workflow_dispatch` 하나뿐**입니다.
+([[newsroom-workflow]])
 
-호출 실패는 [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js)가 종류별로 구분해 무익한 재시도를 막는다. wall-clock 상한(`geminiCallTimeoutMs`, 기본 480000ms=8분)을 넘기면 `LlmCallTimeoutError`를 던져 `timeout`으로 잡고, 멈춘 같은 모델을 재시도하지 않고 다음 fallback으로 넘어간다. 너무 복잡한 response schema를 모델이 거부하는 Gemini constrained-decoding "too many states"는 `isSchemaComplexityError`가 `schema_incompatible`로 감지해, 더 약한 fallback에 같은 schema를 낭비하지 않고 'schema가 모델 한계를 넘었다'는 schema drift로 즉시 fail-fast 보고한다(#652). 영구 오류(schema drift)와 일시 오류(429/5xx·timeout)를 구분하는 것이 핵심이다.
+## 단계마다 쓰는 모델이 정해져 있다
+
+코드에 고정되어 있습니다.
+
+| 단계 | 기본 모델 |
+| --- | --- |
+| reporter | `gemini-2.5-flash` |
+| editor | `gemini-3.5-flash` |
+| factcheck | `gemini-2.5-flash` |
+| repair | `gemini-3.5-flash` |
+| editorialPlan | `gemini-2.5-flash` |
+| judge, sourceDiscovery | `gemini-2.5-flash-lite` |
+
+공용 fallback(대체 모델)은 `['gemini-2.5-flash', 'gemini-2.5-flash-lite']`입니다.
+
+### editorial-plan이 따로 떨어져 나온 이유
+
+editorial-plan은 글을 쓰는 단계가 아니라 **분류·판단 단계**입니다.
+그래서 자체 `editorialPlan` 그룹으로 라우팅됩니다(조절 손잡이는 `NEWSROOM_EDITORIALPLAN_MODEL`).
+
+원래는 문제가 있었습니다. 단계 이름 "editorial-plan"이 `/editor/`라는 부분 문자열에 잘못
+걸려서, **editor의 비싼 `gemini-3.5-flash`를 물려받고 있었습니다.**
+이걸 분리한 것이 #700입니다. `model-policy`·`temperatureForStage`·`thinkingBudgetForStage`
+세 함수 모두 `/editor/`보다 **먼저** 가로채도록 고쳤습니다.
+
+temperature 0.20과 thinking budget 1024는 judge 수준을 그대로 씁니다.
+
+## Pro 모델은 아예 들어올 수 없다
+
+Gemini Pro급 모델 이름은 실행 시점 검증이 차단합니다.
+
+`validateRuntimeConfig`가 설정된 모든 모델을 `isGeminiProModel`로 검사합니다
+([src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js), 정규식
+`/^gemini-[\w.-]*pro\b/`). 하나라도 걸리면 에러를 던집니다.
+
+그래서 예약 실행이든 수동 override든 **Pro 계열은 통과할 수 없습니다.**
+과거에 Pro를 켜던 env key들도 이제 거부됩니다.
+
+## 문서와 코드가 다른 곳
+
+> CLAUDE.md는 두 번째 provider를 "internal-provider"라고 일반화해 부릅니다.
+> **실제 enum 값은 `gemini`와 `openapi` 둘뿐입니다**(`LLM_PROVIDER_VALUES`).
+> 게다가 `openapi` adapter는 아직 구현체가 없어서, 호출하면 `provider_not_implemented`로
+> 즉시 실패합니다([src/shared/adapters/llm/openapi-newsletter-response-adapter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/openapi-newsletter-response-adapter.js)).
+
+## provider 차이는 한곳에 가둔다
+
+provider마다 요청·응답 모양이 다릅니다. 그 차이는
+[src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/)의 adapter 안에만 갇혀 있습니다.
+
+각 adapter는 raw 응답을 공용 도메인 모델로 정규화해서,
+`llm-response-adapter-contract.js`의 `adapterOutput` 모양으로 돌려줍니다.
+덕분에 **파이프라인 상위 코드는 provider별 응답 모양을 직접 다루지 않습니다.**
+
+비용과 model routing 세부는 [[newsroom-workflow]]를, 설정 기반 정책은 [[config-driven-policy]]를 보세요.
+
+## 실패를 종류별로 구분한다
+
+핵심은 **영구 오류와 일시 오류를 구분해 헛된 재시도를 막는 것**입니다.
+[src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js)가 담당합니다.
+
+- **시간 초과** — 총 소요 시간이 `geminiCallTimeoutMs`(기본 480000ms = 8분)를 넘으면
+  `LlmCallTimeoutError`를 던져 `timeout`으로 잡습니다. 멈춘 같은 모델을 다시 부르지 않고
+  **다음 fallback으로 넘어갑니다.**
+- **schema가 너무 복잡함** — 모델이 응답 schema를 감당 못 해 거부하는 Gemini의
+  "too many states" 오류입니다. `isSchemaComplexityError`가 `schema_incompatible`로 감지합니다.
+  이건 더 약한 fallback에 같은 schema를 넘겨 봐야 소용없습니다. 그래서 재시도하지 않고
+  **"schema가 모델 한계를 넘었다"는 schema 어긋남으로 즉시 보고합니다**(#652).
 
 ---
 **출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-06-24*
+*마지막 갱신: 2026-07-16*

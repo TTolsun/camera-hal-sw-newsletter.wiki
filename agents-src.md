@@ -1,18 +1,137 @@
 # src/AGENTS.md
 
-[src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)는 `src/` 아래 newsroom 구현·tooling·layer별 test의 작업 규칙을 담은 정본이다. 핵심 조항은 다음과 같다.
+[src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)는 `src/` 아래에서 작업할 때 따르는 규칙의 정본입니다.
+newsroom 구현, tooling, 그리고 layer별 test가 그 대상입니다.
 
-- **Layer 구성·책임 분리**: 구현은 네 layer로 나뉜다 — `src/shared/**`(cross-cutting 런타임·도메인 기반: `common/`, `collect/`, `domain/`, `evidence/`, `sources/`, `llm/`, `adapters/llm/`, `cli/`, `config/`·`data/`, `tooling/`), `src/collector/**`, `src/discovery/**`, `src/generator/**`(`select/`, `reporter/`, `editor/`·`quality/`·`repair/`, `diagnostics/`, `render/`, `validate/`, `publish/`). 자세한 층은 [[shared]] · [[collector]] · [[discovery]] 및 generator 페이지들 참조. test는 `src/<layer>/test/**`, fixture는 `src/shared/test/fixtures/**`에 둔다.
-- **모듈 의존 규칙**: 순환 의존 금지(`check:circular-dependencies`, baseline 0개). layer 의존은 한 방향 `shared ← collector ← discovery ← generator`이고 실행 흐름은 collect -> generate -> render/llm -> validate. provider raw response shape은 `src/shared/llm/`·`src/shared/adapters/llm/`(과 `*/test/**/llm-response/` fixture) 밖에서 참조 금지(`check:domain-model-boundary`).
-- **구현 규칙**: CommonJS, 2칸 들여쓰기, 세미콜론, Node 20. prompt-only logic으로 **safety** deterministic validation(source binding, must_fix, claim evidence_id, required fields, composition, stale claim, duplicate URL)을 대체 금지. 단 editorial 품질/깊이 판정은 fact-checker(LLM)의 `article_quality[]` verdict가 담당하고 deterministic topic/depth heuristic으로 gate하지 않는다([[quality-gate-llm-handoff]]). publish gate는 numeric threshold가 아니라 (안전 검사 통과) AND (모든 기사 publishable)의 boolean이다.
-- **Review Publication Guardrail**: PR body/report/validation은 policy 설명 전체를 grep하지 말고 concrete state section(`Diagnostics-only Status`, `발행 상태 요약`, `Public Newsletter Readiness`) 기준으로 `diagnostics_only`·`review_publication_ready`를 판정한다. `final_publish_ready=false`는 AI 자동 발행 기준 미충족일 뿐이다. `review_publication_ready=true`면 public artifact(`index.html`, `newsletter.md`, `newsletters.json` entry)가 있어야 하고, `diagnostics_only=true`이면 merge해도 homepage 미표시임을 PR body에 명시해야 한다([[publish-safety-contract]] · [[review-pr-publish-flow]]).
-- **Source Registry 규칙**: `src/shared/data/news-sources.json`이 이 layer 소유의 source registry. 계약-bearing 값(`id`, `category`, `priority`, `reliability` 등) 번역 금지, `section`은 source entry가 아니라 `sectionMap`에서 파생, watch/reference page는 dated evidence·article-level change 없이 main 승격 금지. 변경 후 `validate:config`·`test`·`validate` 실행.
-- **Fixture Trust Policy(정본)**: `check:fixtures` gate(`src/generator/test/contract/fixture-policy.test.js`)가 강제한다. `good/`는 사람이 검수한 curated·non-generated·PASS-only만, `bad/`의 `expected.status`는 `PASS` 금지. generated artifact 전체를 golden으로 복사 금지(최소 sample만 `bad/`/regression으로 축약). `source_gap_risk=true`, `reference_only=true`, `finalSelectionEligibility=watchlist|exclude`, `hasDatedEvidence=false` sample이나 Camera HAL과 구체적으로 연결되지 않은 generic AI/IT sample은 PASS golden 금지.
-- **fixture-ledger.json(schemaVersion 2)**: 커밋된 fixture provenance의 source of truth. `.gitkeep`·`README.md`·ledger 자체를 뺀 모든 커밋 fixture는 ledger entry가 정확히 하나여야 하며 `path`/`source`/`allowedUse`/`expectedStatus`/`protectedPolicy`/`relatedRules` 등 required 필드를 갖는다. provenance enum은 `curated`/`synthetic`/`minimized-generated-regression`. fixture layout(`quality/good`, `selection/bad`, `seed-evidence/workflow-shapes` 등)은 저장소 계약이며 cleanup 명목의 이동을 금한다.
-- **테스트**: Node built-in test runner 기반 regression test. production validator를 약화해 test를 통과시키지 말고, root에 loose `*.test.js`를 남기지 않는다. selection/source binding/quality gate/image fallback/runtime config/LLM client/renderer 수정 시 test를 추가·갱신한다. one-off script는 `src/` 아래에 남기지 않는다(`check:repo-hygiene`).
+규칙이 많지만 크게 두 갈래입니다. 코드 구조를 무너뜨리지 않는 규칙과, 잘못된 뉴스레터가
+발행되지 않게 막는 규칙입니다. 용어가 낯설면 [[glossary]]를 보세요.
 
-상위 안전 계약은 [[agents-root]], 전체 개요는 [[overview]], 파이프라인은 [[pipeline]] 참조. 코드와 서술의 차이는 발견되지 않았다(`fixture-policy.test.js`와 `news-sources.json` 경로 모두 실재 확인).
+## Layer 구성과 책임 분리
+
+구현은 네 layer로 나뉩니다.
+
+- `src/shared/**` — 여러 곳에서 함께 쓰는 cross-cutting 런타임과 도메인 기반입니다.
+  하위는 `common/`, `collect/`, `domain/`, `evidence/`, `sources/`, `llm/`, `adapters/llm/`,
+  `cli/`, `config/`·`data/`, `tooling/`입니다. ([[shared]])
+- `src/collector/**` ([[collector]])
+- `src/discovery/**` ([[discovery]])
+- `src/generator/**` — 하위는 `select/`, `reporter/`, `editor/`·`quality/`·`repair/`,
+  `diagnostics/`, `render/`, `validate/`, `publish/`입니다. 자세한 층은 generator 페이지들을 보세요.
+
+파일을 두는 자리도 정해져 있습니다.
+
+- test는 각 layer 옆 `src/<layer>/test/**`에 둡니다.
+- fixture는 `src/shared/test/fixtures/**`에 둡니다.
+
+## 모듈 의존 규칙
+
+- 모듈끼리 서로를 물고 도는 **순환 의존**을 만들지 않습니다. `check:circular-dependencies`가
+  검사하며, 현재 baseline은 0개입니다.
+- layer 의존은 한 방향입니다: `shared ← collector ← discovery ← generator`.
+- 실행 흐름도 한 방향입니다: collect -> generate -> render/llm -> validate.
+- provider raw response shape, 즉 LLM이 돌려준 원본 응답 구조는 `src/shared/llm/`과
+  `src/shared/adapters/llm/` 밖에서 참조하지 않습니다. `*/test/**/llm-response/` fixture도
+  참조가 허용되는 곳입니다. `check:domain-model-boundary`가 이 경계를 강제합니다.
+
+## 구현 규칙
+
+- CommonJS, 2칸 들여쓰기, 세미콜론, Node 20을 지킵니다.
+- **prompt-only logic으로 safety deterministic validation을 대체하지 않습니다.** 즉 프롬프트로
+  시켰다는 이유로 코드 검사를 빼면 안 됩니다. 대상은 source binding, must_fix,
+  claim evidence_id, required fields, composition, stale claim, duplicate URL입니다.
+- 단, editorial 품질과 깊이 판정은 다릅니다. 이것은 fact-checker(LLM)의 `article_quality[]`
+  verdict가 담당하고, deterministic topic/depth heuristic으로 gate하지 않습니다.
+  ([[quality-gate-llm-handoff]])
+- publish gate는 점수로 자르지 않습니다. numeric threshold가 아니라
+  (안전 검사 통과) AND (모든 기사 publishable)의 boolean, 즉 참/거짓 판정입니다.
+
+## coverage 권한 경계 (#724)
+
+`src/AGENTS.md`가 코드와 LLM의 경계를 못박는 조항입니다. 개념 설명은 [[coverage-authority]]에
+있습니다.
+
+- 발행 가능한 main *자격*은 **결정론적 코드가 결정합니다.**
+  기준은 source-binding, evidence, freshness, cap, floor, forbidden bucket입니다.
+- 그 허용된 범위 *안에서* coverage 등급(main/short/reference/exclude) 재배치만
+  LLM editorial-plan이 **제안**합니다.
+- 제안은 결정론 reconciler(`select/coverage-reconciliation.js`)가 강제합니다.
+  승급 자격 가드(main-eligibility), cap clamp, 발행 floor backfill,
+  `publish_ready` 단조 하향을 적용합니다.
+- 이 권한은 **flag 없이 항상 켜져 있습니다**(toggle 없음).
+- reconciler는 hard blocker를 우회하지 않습니다. 그리고 **LLM은 뉴스레터를 발행 불가로
+  만들 수 없습니다.**
+
+## Review Publication Guardrail
+
+PR이 발행 가능한 상태인지 판정하는 방법에 대한 규칙입니다.
+
+- PR body, report, validation 구현은 policy 설명 전체를 grep하지 않습니다. 대신
+  `Diagnostics-only Status`, `발행 상태 요약`, `Public Newsletter Readiness` 같은
+  concrete state section을 기준으로 `diagnostics_only`와 `review_publication_ready`를 판정합니다.
+- `final_publish_ready=false`는 AI 자동 발행 기준에 못 미쳤다는 뜻일 뿐입니다.
+- `review_publication_ready=true`이면 public artifact가 있어야 합니다.
+  `index.html`, `newsletter.md`, `newsletters.json` entry입니다.
+- `diagnostics_only=true`이면 merge해도 homepage에 표시되지 않습니다. 이 사실을 PR body에
+  명시해야 합니다.
+
+([[publish-safety-contract]], [[review-pr-publish-flow]])
+
+## Source Registry 규칙
+
+`src/shared/data/news-sources.json`이 이 layer가 소유하는 source registry입니다.
+
+- 코드가 값 그대로 읽어 쓰는 계약-bearing 값은 번역하지 않습니다. `id`, `category`,
+  `priority`, `reliability` 등입니다.
+- source entry에 `section`을 넣지 않습니다. `section`은 `sectionMap`에서 파생합니다.
+- watch/reference page는 dated evidence와 article-level change가 없으면 main으로 승격하지
+  않습니다.
+- 변경한 뒤에는 `validate:config`, `test`, `validate`를 실행합니다.
+
+## Fixture 신뢰 정책 (정본)
+
+여기가 fixture 신뢰 계약의 **정본**입니다. `check:fixtures` gate가 강제하며, 그 gate는
+`src/generator/test/contract/fixture-policy.test.js`입니다.
+
+- `good/`에는 사람이 검수한 curated·non-generated·PASS-only sample만 둡니다.
+- `bad/` fixture의 `expected.status`는 `PASS`가 될 수 없습니다.
+- generated artifact 전체를 golden으로 복사하지 않습니다. 회귀 가치가 있으면 최소 sample만
+  `bad/`나 regression fixture로 축약합니다.
+- 다음 sample은 PASS golden이 될 수 없습니다.
+  - `source_gap_risk=true`
+  - `reference_only=true`
+  - `finalSelectionEligibility=watchlist` 또는 `finalSelectionEligibility=exclude`
+  - `hasDatedEvidence=false`
+  - Camera HAL과 구체적으로 연결되지 않은 generic AI/IT sample
+
+### fixture-ledger.json (schemaVersion 2)
+
+`fixture-ledger.json`은 커밋된 fixture가 어디서 왔는지 적은 provenance 기록이고,
+schemaVersion 2가 그 source of truth입니다.
+
+- `.gitkeep`, `README.md`, ledger 자체를 뺀 **모든 커밋된 fixture는 ledger entry가 정확히
+  하나**여야 합니다.
+- entry의 required 필드는 `path`, `source`, `allowedUse`, `expectedStatus`,
+  `protectedPolicy`, `relatedRules` 등입니다.
+- provenance enum은 `curated`, `synthetic`, `minimized-generated-regression` 셋입니다.
+- fixture layout은 저장소 계약입니다. `quality/good`, `selection/bad`,
+  `seed-evidence/workflow-shapes` 등이 그것이며, cleanup을 명목으로 옮기지 않습니다.
+
+## 테스트
+
+- Node built-in test runner 기반 regression test를 씁니다.
+- **production validator를 약화해서 test를 통과시키지 않습니다.**
+- root에 loose `*.test.js`를 남기지 않습니다.
+- 다음을 수정하면 test를 추가하거나 갱신합니다. selection, source binding, quality gate,
+  image fallback, runtime config, LLM client, renderer입니다.
+- one-off script는 `src/` 아래에 남기지 않습니다. `check:repo-hygiene`가 검출합니다.
+
+## 관련 문서
+
+상위 안전 계약은 [[agents-root]], 전체 개요는 [[overview]], 파이프라인은 [[pipeline]]을 보세요.
+
+코드와 이 서술 사이의 차이는 발견되지 않았습니다. `fixture-policy.test.js`와
+`news-sources.json` 경로 모두 실재를 확인했습니다.
 
 ---
 **출처(repo 원본):** [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-06-19*
+*마지막 갱신: 2026-07-16*

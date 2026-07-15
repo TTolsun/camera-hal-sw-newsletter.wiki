@@ -1,15 +1,88 @@
 # GitHub Actions 워크플로
 
-`.github/workflows/`에는 newsroom PR 워크플로 4개와 검증·배포 워크플로 2개가 있다. [newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)은 KST 월요일 09:00(cron `0 0 * * 1`, 주1회) 스케줄 오케스트레이터로, `workflow_call`을 통해 01(collect) → 02(discover) → 03(generate/editor)를 순서대로 호출한다. (#574로 daily→weekly 전환됐고, #669로 파일명도 domain-first numbering(`newsletters-00-orchestrator.yml` 등)으로 변경됐다. 실제 cadence는 주1회다.) discover(02)는 선택적 enrich 단계라 실패해도 generate를 막지 않으며, generate는 `always() && needs.collect.result == 'success'`일 때 실행된다.
+뉴스레터를 만드는 일을 **자동으로 돌려 주는 스크립트들**입니다. GitHub가 정해진 시각에 실행하거나,
+사람이 버튼을 눌러 실행합니다.
 
-01~02는 daily auto 경로에서 `auto_mode: true`로 호출되면 PR을 만들지 않고 collect/discovery artifact를 `main`에 직접 커밋한다(`git push origin HEAD:main`). 수동 `workflow_dispatch`로 단독 실행하면 `peter-evans/create-pull-request`로 리뷰 PR을 만든다. 03(editor)는 항상 `newsroom-final/<date>` 브랜치로 PR을 생성하며, generated newsletter를 `main`에 직접 push하지 않는다([[review-pr-publish-flow]]).
+`.github/workflows/`에는 여섯 개가 있습니다. newsroom PR 워크플로 4개와, 검증·배포 워크플로 2개입니다.
 
-secret 처리: `GEMINI_API_KEY`는 02·03에서 `secrets.GEMINI_API_KEY`로만 읽고 workflow input으로 받지 않는다. `LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS`는 `workflow_dispatch` 수동 입력일 때만 `$GITHUB_ENV`로 전달되며(개행 입력은 fail-fast), 스케줄 run은 code default를 따른다. 03은 newsletter PR을 만들 때 `secrets.NEWSROOM_PR_TOKEN`(없으면 `github.token`으로 폴백)을 쓴다 — 기본 `GITHUB_TOKEN`으로 만든 PR은 `on: pull_request` 검증 workflow가 자동 실행되지 않기 때문이다. 이 토큰도 GitHub Secrets에서만 읽고 log·artifact·PR body에 노출하지 않으며 auto-merge나 `main` 직접 push에는 쓰지 않는다. 워크플로는 `npm run test`와 여러 `validate:*`를 gate로 유지한다.
+## 스케줄 오케스트레이터 (00)
 
-publication-state label은 03에서 PR 생성 후 결정론적 출력(`has_ai_publish_ready`, `diagnostics_only`, `review_publication_ready` 등)을 보고 붙인다. `publish-ready`는 AI 자동 발행 gate 통과 PR에만, `review-only-publication`은 public newsletter 파일이 있는 PR에만, `diagnostics-only`는 파일이 없는 PR에만 쓰고 둘은 상호배타다([.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md)). 코드 확인 결과 03 워크플로는 이 두 label을 같은 PR에 동시에 추가하지 않도록 분기(`if/else if`)로 작성돼 있어 AGENTS.md 규칙과 일치한다.
+[newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)이
+전체 순서를 잡습니다. KST 월요일 09:00에 도는 주 1회 스케줄입니다(cron `0 0 * * 1`).
 
-[site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml)은 `main` push와 PR에서 `npm run test`와 구조 검증(`check:encoding`, `validate:policy`, `check:policy-docs`, `validate:config`, `validate:site`, `validate:images`, `validate:localization`, `validate:seo`, `validate:archive`, `validate:public`, `validate:url-parity`)을 돌리며 `contents: read` 권한만 갖는다. archive/public/url-parity 3개는 #712로 추가된 발행상태 검증기로, committed site state만 보고 blocking으로 동작해 발행상태 드리프트를 PR에서 차단한다(`validate:quality`는 생성 newsroom artifact 의존이라 제외). [site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml)은 `main`의 `index.html`/`articles/**` 변경 시 `assemble-site.js`로 `_site`를 조립해 Pages Actions로 배포하므로, 실제 GitHub Pages 표시는 항상 merge된 `main` 기준이다.
+`workflow_call`로 아래를 순서대로 부릅니다.
+
+1. 01 — collect(수집)
+2. 02 — discover(출처 발굴)
+3. 03 — generate/editor(생성)
+
+02는 후보를 보강하는 선택적 단계입니다. 그래서 실패해도 generate를 막지 않습니다.
+generate는 `always() && needs.collect.result == 'success'`일 때 실행됩니다.
+즉 collect만 성공하면 진행합니다.
+
+## 01~02는 언제 PR을 만들고 언제 안 만드나
+
+부르는 방식에 따라 다릅니다.
+
+- daily auto 경로에서 `auto_mode: true`로 호출되면 — PR을 만들지 않습니다.
+  collect/discovery artifact(검토용 산출물)를 `main`에 직접 커밋합니다(`git push origin HEAD:main`).
+- 수동 `workflow_dispatch`로 단독 실행하면 — `peter-evans/create-pull-request`로 리뷰 PR을 만듭니다.
+
+03(editor)는 다릅니다. 항상 `newsroom-final/<date>` 브랜치로 PR을 만듭니다.
+생성된 newsletter를 `main`에 직접 push하지 않습니다. ([[review-pr-publish-flow]])
+
+## secret은 어떻게 다루나
+
+- `GEMINI_API_KEY`는 02·03에서 `secrets.GEMINI_API_KEY`로만 읽습니다. workflow input으로 받지 않습니다.
+- `LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS`는 `workflow_dispatch` 수동 입력일 때만
+  `$GITHUB_ENV`로 전달됩니다. 개행이 든 입력은 fail-fast로 즉시 막습니다.
+  스케줄 run은 이 값들을 무시하고 code default를 따릅니다.
+- 03은 newsletter PR을 만들 때 `secrets.NEWSROOM_PR_TOKEN`을 씁니다. 없으면 `github.token`으로 폴백합니다.
+  기본 `GITHUB_TOKEN`으로 만든 PR은 `on: pull_request` 검증 workflow가 자동 실행되지 않기 때문입니다.
+  이 토큰도 GitHub Secrets에서만 읽습니다. log·artifact·PR body에 노출하지 않고,
+  auto-merge나 `main` 직접 push에도 쓰지 않습니다.
+
+워크플로는 `npm run test`와 여러 `validate:*`를 gate(통과해야 넘어가는 검사)로 유지합니다.
+
+## publication-state label
+
+03이 PR을 만든 뒤, 결정론적 출력(`has_ai_publish_ready`, `diagnostics_only`,
+`review_publication_ready` 등)을 보고 label을 붙입니다. 규칙은 이렇습니다.
+
+- `publish-ready` — AI 자동 발행 gate를 통과한 PR에만 붙입니다.
+- `review-only-publication` — public newsletter 파일이 있는 PR에만 붙입니다.
+- `diagnostics-only` — 파일이 없는 PR에만 붙입니다.
+
+뒤의 두 label은 상호배타입니다. 한 PR에 같이 붙을 수 없습니다
+([.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md)).
+코드 확인 결과 03 워크플로는 이 두 label을 같은 PR에 동시에 추가하지 않도록 `if/else if` 분기로
+작성돼 있어 AGENTS.md 규칙과 일치합니다.
+
+## 검증 워크플로 (site-01)
+
+[site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml)은 `main` push와 PR에서 돕니다.
+`npm run test`와 구조 검증을 돌립니다. 구조 검증은 `check:encoding`, `validate:policy`,
+`check:policy-docs`, `validate:config`, `validate:site`, `validate:images`, `validate:localization`,
+`validate:seo`, `validate:archive`, `validate:public`, `validate:url-parity`입니다.
+권한은 `contents: read`만 갖습니다.
+
+이 중 `validate:archive`·`validate:public`·`validate:url-parity` 3개는 발행상태 검증기입니다.
+committed site state만 보고 blocking으로 동작해, 발행상태가 어긋나는 것을 PR에서 차단합니다.
+`validate:quality`는 생성된 newsroom artifact에 의존해서 여기 들어 있지 않습니다. (#712)
+
+## 배포 워크플로 (site-02)
+
+[site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml)은 `main`의 `index.html`이나
+`articles/**`가 바뀌면 돕니다. `assemble-site.js`로 `_site`를 조립해 Pages Actions로 배포합니다.
+
+그래서 실제 GitHub Pages에 보이는 것은 **항상 merge된 `main` 기준**입니다.
+
+## 바뀌어 온 과정
+
+- daily에서 weekly로 전환됐습니다. 실제 cadence는 주 1회입니다. (#574)
+- 파일명이 domain-first numbering으로 바뀌었습니다(`newsletters-00-orchestrator.yml` 등). (#669)
+- 발행상태 검증기 3개가 site-01에 추가됐습니다. (#712)
 
 ---
 **출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml)  
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-16*

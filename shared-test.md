@@ -1,10 +1,28 @@
 # src/shared/test
 
-`src/shared/test`는 shared layer의 단위·계약·워크플로·위생 테스트와 공용 fixture·helper를 담는다.
+`src/shared/test`는 shared layer를 검사하는 테스트와, 테스트끼리 함께 쓰는 재료를 모아둔 곳입니다.
 
-- 하위 구성: `unit/`(cli·collect·common·config·evidence·llm·llm-response·validate 등 모듈별 단위 테스트), `contract/`(selection·quality·editor·validator 계약 테스트), `workflow/`(stage1~3 source-collect/discovery/newsroom·orchestrator·pr-body·archive 워크플로 테스트), `hygiene/`(circular-dependency·layer-direction·text-encoding·policy-docs 같은 저장소 위생 게이트).
-- 공용 자원: `helpers/`(fixture-loader·*-builders 등 테스트 헬퍼)와 `fixtures/`(linked-evidence·quality·selection·source-html 등 golden fixture + fixture-ledger.json).
-- 대상 코드: [[shared]] layer 및 그 하위 디렉터리. 전체 파이프라인 맥락은 [[pipeline]] 참고.
+검사 대상은 [[shared]] layer와 그 하위 디렉터리입니다.
+전체 파이프라인 맥락은 [[pipeline]]을 보세요.
+
+## 테스트가 네 종류로 나뉘는 이유
+
+폴더마다 확인하는 대상이 다릅니다.
+
+- **`unit/` — 모듈별 단위 테스트.** 모듈 하나씩 떼어서 봅니다.
+  cli·collect·common·config·evidence·llm·llm-response·validate 등으로 나뉩니다.
+- **`contract/` — 계약 테스트.** 산출물([[glossary]])이 약속한 모양을 지키는지 봅니다.
+  selection·quality·editor·validator가 대상입니다.
+- **`workflow/` — 워크플로 테스트.** 운영에서 도는 흐름을 봅니다.
+  stage1~3(source-collect/discovery/newsroom)·orchestrator·pr-body·archive가 대상입니다.
+- **`hygiene/` — 저장소 위생 게이트.** 저장소 자체가 지켜야 할 규칙을 봅니다.
+  circular-dependency·layer-direction·text-encoding·policy-docs 같은 것들입니다.
+
+## 공용 자원
+
+- `helpers/` — 테스트 헬퍼입니다. fixture-loader와 `*-builders` 등이 있습니다.
+- `fixtures/` — golden fixture입니다. linked-evidence·quality·selection·source-html 등이 있고,
+  `fixture-ledger.json`이 함께 있습니다.
 
 ## 구성 파일
 
@@ -101,4 +119,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-07-11*
+*마지막 갱신: 2026-07-16*

@@ -1,14 +1,84 @@
 # src/generator/select
 
-candidate를 점수화·shortlist·최종 선정하는 결정론적 layer다. 코드가 어떤 candidate가 main 기사 **자격**이 되는지 정하고, 그 봉투 안 coverage 등급 재배치만 [[coverage-authority]]가 LLM에 위임한다([[deterministic-selection-vs-llm]]).
+## 무엇을 하는 곳인가
 
-- [newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js)가 진입점이다. `buildShortlistReport`가 collect 결과를 받아 candidate를 decorate(scope·점수·freshness window 부여)하고, 중복(같은 patch 시리즈/URL/유사 title)을 합치고, selection window(primary/fallback/reference/stale)로 나눈 뒤 `MIN_FINAL_ARTICLES`~`MAX_FINAL_ARTICLES`개의 main을 고른다. reserve와 catch-up pool도 같이 만든다. 시리즈 collapse(`candidatesAreDuplicate`/`shouldPreferDuplicateCandidate`)의 그룹 키는 [[shared-common]] `article-groups.js`의 generic `seriesKey`에서 오며, lore.kernel.org 시리즈와 patchwork.libcamera.org 시리즈(REST `seriesId` + 제목 `x/N`)를 모두 커버한다(#795 이전엔 lore 전용).
-- composition gate 로직(`reviewCompositionGatePasses`/`publishGatePasses`/`compositionMode`)과 composition mode 집합(`NORMAL`/`FALLBACK_COMPOSITION`/`THIN_WEEK_REVIEW`/`NEEDS_FIX`)은 [selection-composition-gates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-composition-gates.js)에 있다. 이를 호출해 `review_gate_passed`/`publish_gate_passed`/`publish_ready`/`composition_mode` 같은 snake_case 출력 키로 조립하는 곳은 [newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js)다.
-- publish mode 판정은 [publish-mode.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/publish-mode.js)의 `resolvePublishMode`로, composition 카운트만 보고 `DEEP`/`CONTEXT`/`QUIET`을 결정론적으로 고른다(LLM 미사용).
-- 임계값은 [selection-policy-constants.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-policy-constants.js)에 모이고, 대부분 [[newsletter-policy-json]] / [[config-driven-policy]]에서 끌어온다(`SHORTLIST_CAP=12`, `MAIN_ARTICLE_SCORE_THRESHOLD=42` 등).
-- LLM에 넘기는 압축본은 [article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js)가 만든다. CLAUDE.md는 이를 `article-capsules.json`이라 부르는데, 코드상 실제 빌더는 `buildArticleCapsuleReport`/`buildArticleCapsule`이며 각 capsule을 `CAPSULE_TOKEN_TARGET`(700-1200 토큰)으로 줄이고 source-quality·readiness blocker·do_not_claim 가드레일을 같이 담는다.
-- coverage 권한(#724, 무조건)에서 [coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)의 순수 함수 `reconcileCoverage`가 editorial-plan LLM의 `coverage_decision` 제안을 받아 승급 자격 가드(결정론 main-eligible만)·cap clamp(emit은 `editorial_priority` 순서 보존)·발행 floor backfill을 강제한다. 배선은 [[generator-publish]], 개념은 [[coverage-authority]] 참고.
-- 이 layer의 산출물은 [[generator-reporter]]·[[generator-editor]]로 흘러가고, source binding과 hard blocker의 최종 방어선은 [[generator-quality]]·[[generator-validate]]가 맡는다([[publish-safety-contract]]).
+모아 온 뉴스 후보 중에서 **무엇을 기사로 낼지 고르는 곳**입니다. 여기서는 LLM을 쓰지 않습니다.
+코드가 후보에 점수를 매기고, 추리고, 최종 기사를 정합니다.
+
+핵심은 **어떤 후보가 main 기사가 될 자격이 있는지를 코드가 정한다**는 점입니다.
+LLM은 이 자격의 테두리를 넘을 수 없습니다. 그 테두리 안에서 coverage 등급을 다시 배치하는 일만
+LLM에게 맡깁니다([[coverage-authority]], [[deterministic-selection-vs-llm]]).
+
+## 진입점: 후보를 추려 main을 고른다
+
+[newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js)가 이 layer의 진입점입니다.
+그 안의 `buildShortlistReport`가 수집 단계의 결과를 받아 다음 일을 합니다.
+
+- 후보마다 판단 재료를 붙입니다(decorate). 카메라 범위(scope), 점수, freshness window를 매깁니다.
+- 중복을 하나로 묶습니다. 같은 patch 시리즈, 같은 URL, 비슷한 title이 대상입니다.
+- selection window로 나눕니다. `primary`, `fallback`, `reference`, `stale` 네 갈래입니다.
+- main 기사를 `MIN_FINAL_ARTICLES`개 이상 `MAX_FINAL_ARTICLES`개 이하로 고릅니다.
+- reserve와 catch-up pool도 같이 만듭니다.
+
+같은 시리즈를 하나로 묶을지는 `candidatesAreDuplicate`와 `shouldPreferDuplicateCandidate`가 판단합니다.
+묶는 기준이 되는 그룹 키(`seriesKey`)는 이 layer가 아니라 [[shared-common]]의 `article-groups.js`에서 옵니다.
+이 키는 lore.kernel.org 시리즈와 patchwork.libcamera.org 시리즈를 모두 다룹니다.
+patchwork 쪽은 REST `seriesId`와 제목의 `x/N` 표기를 단서로 씁니다.
+
+## 게이트와 publish mode
+
+composition gate는 뽑아 놓은 기사 구성이 검토·발행 기준을 만족하는지 보는 검사입니다.
+그 로직(`reviewCompositionGatePasses`, `publishGatePasses`, `compositionMode`)과 composition mode 집합
+(`NORMAL`, `FALLBACK_COMPOSITION`, `THIN_WEEK_REVIEW`, `NEEDS_FIX`)은
+[selection-composition-gates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-composition-gates.js)에 있습니다.
+이 함수들을 호출해 `review_gate_passed`, `publish_gate_passed`, `publish_ready`, `composition_mode` 같은
+snake_case 출력 키로 조립하는 곳은 [newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js)입니다.
+
+publish mode는 이번 호를 얼마나 깊게 낼지를 나타냅니다.
+[publish-mode.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/publish-mode.js)의 `resolvePublishMode`가 정합니다.
+composition 카운트만 보고 `DEEP`, `CONTEXT`, `QUIET` 중 하나를 고릅니다. 여기에도 LLM은 쓰지 않습니다.
+
+기준값(임계값)은 [selection-policy-constants.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-policy-constants.js)에
+모여 있습니다. 대부분은 [[newsletter-policy-json]] 설정에서 끌어옵니다([[config-driven-policy]]).
+예를 들어 `SHORTLIST_CAP=12`, `MAIN_ARTICLE_SCORE_THRESHOLD=42`가 있습니다.
+
+## LLM에게 넘기는 압축본(capsule)
+
+LLM에게는 후보 원문 전체가 아니라 압축본만 넘깁니다.
+이 압축본은 [article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js)가 만듭니다.
+
+CLAUDE.md는 이 압축본을 `article-capsules.json`이라고 부릅니다.
+다만 코드상 실제 빌더 이름은 `buildArticleCapsuleReport`와 `buildArticleCapsule`입니다.
+
+각 capsule은 `CAPSULE_TOKEN_TARGET`(700-1200 토큰) 크기로 줄입니다.
+그리고 source-quality, readiness blocker(발행을 막는 사유), do_not_claim 가드레일을 함께 담습니다.
+즉 "이건 주장하면 안 된다"는 제약을 압축본에 같이 실어 보냅니다.
+
+## coverage 등급 재조정
+
+LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
+[coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)의 순수 함수
+`reconcileCoverage`가 그 제안을 받아 코드 규칙을 강제합니다. 이 권한은 조건 없이 항상 적용됩니다.
+
+`reconcileCoverage`가 강제하는 것은 세 가지입니다.
+
+- **승급 자격 가드** — 코드가 main 자격을 준 후보만 올라갈 수 있습니다.
+- **cap clamp(상한 자르기)** — 상한을 넘으면 잘라냅니다. 내보낼 때 `editorial_priority` 순서는 지킵니다.
+- **발행 floor backfill(하한 채우기)** — 기사 수가 하한에 못 미치면 모자란 만큼 채웁니다.
+
+이 함수를 어디서 어떻게 불러 쓰는지는 [[generator-publish]]에, 개념 설명은 [[coverage-authority]]에 있습니다.
+
+## 앞뒤 단계
+
+이 layer의 산출물은 [[generator-reporter]]와 [[generator-editor]]로 흘러갑니다.
+출처 연결(source binding)과 hard blocker(협상 불가능한 차단 사유)의 최종 방어선은
+[[generator-quality]]와 [[generator-validate]]가 맡습니다([[publish-safety-contract]]).
+
+## 바뀌어 온 과정
+
+- 시리즈 묶기의 그룹 키가 공용 `seriesKey`로 바뀌면서 patchwork.libcamera.org까지 다루게 됐습니다.
+  그 전에는 lore 전용이었습니다(#795).
+- coverage 등급 재조정을 코드가 강제하는 권한은 항상 켜져 있습니다(#724).
 
 ## 구성 파일
 
@@ -28,4 +98,4 @@ candidate를 점수화·shortlist·최종 선정하는 결정론적 layer다. �
 
 ---
 **출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
-*마지막 갱신: 2026-07-14*
+*마지막 갱신: 2026-07-16*

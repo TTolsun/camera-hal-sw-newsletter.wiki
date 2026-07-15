@@ -398,3 +398,72 @@
 - repo-health 파생(wiki 무관): #792(벤더 ISP 스코어러 어휘 단일출처)를 브랜치 `fix/792-scorer-vendor-isp-tokens`로 구현(`hasConcreteApiComponent`가 `STRONG_CAMERA_DRIVER_PATTERNS` 재사용). [[shared-domain]]·[[generator-select]]는 07-14 이전 lint에서 이미 STRONG export를 서술해 추가 수정 불필요.
 - repo-level follow-up(wiki는 원본 미수정): 직전 항목 유지(변동 없음).
 - 다음 ingest 제안: 없음(델타 스코프 완결).
+
+## [2026-07-16] lint | 전 페이지 쉬운 글 재작성 + 글쓰기 규약 신설 + 드리프트 5건 수정
+
+- 계기: 사용자 요청("프로젝트를 모르는 사람이 봐도 이해할 수 있게"). vault 전체가 정확하지만
+  용어를 설명 없이 쓰고, 한 문장에 사실 대여섯 개와 이슈 이력을 압축해 사실상 안 읽히는 상태였음.
+- 기계 검사: 전(46페이지 0 findings) → 후(47페이지 0 findings) 모두 verify.js·lint.js 통과.
+  BOM 0/47, frontmatter·derived_from·끊긴링크·orphan·index 커버리지 무결.
+- 범위: content 45페이지 **전부** 재작성 + [[glossary]] 신설 + `AGENTS.md` **글쓰기 규약** 신설.
+- 방법: 스타일 가이드 확정 → [[overview]]·[[glossary]]를 기준 문체로 먼저 작성 →
+  7개 에이전트 병렬 fan-out(entities 23 + sources 9) → concepts 9 + [[pipeline]] + [[Home]]는 직접.
+  보존 계약: `derived_from`·위키링크·`## 구성 파일` 목록 무변경, 사실 추가·삭제 금지, 표현만 변경.
+- **사실 재검증 범위(다음 lint를 위한 중요 메모)**: 이번 작업은 **문체 재작성**이며 전 페이지
+  코드 대조를 다시 하지 않았다. 사실은 직전 전수 lint(2026-07-14, 0 findings)를 승계했다.
+  아래 드리프트는 재작성 중 우연히 드러난 것만이고, 수정 전 전부 코드로 직접 재검증했다.
+- 수정한 drift(5건):
+  - [[shared-common]]: "newsletter-policy.js가 `getQualityGatePolicy`/`qualityGatePolicy`를 export"
+    → **`getQualityGatePolicy`는 export되지 않음**(내부 함수). `require()` 실측으로
+    `typeof getQualityGatePolicy === 'undefined'`, `qualityGatePolicy`는 getter object 확인.
+    형제 함수 대칭을 가정한 오기로 보임. "이름과 내용이 어긋난다"는 경고 자체는 정확.
+  - [[generator-publish]]: `gemini-newsroom-newsletter.js` "약 980줄" → **실측 1,015줄**로 정정.
+  - [[generator-validate]]: "validator 정본 목록 = package.json `validate:*`" 주장이 10개 중
+    **9개만 커버**. `validate-pr-body.js`는 npm 스크립트가 없고
+    `.github/workflows/newsletters-03-editor-pr.yml:330`이 직접 호출 → 실행 경로 두 갈래로 정정.
+    도입부 "10개"와 나열 9개가 어긋나 보이던 혼란의 진짜 원인이었음(단순 나열 실수가 아님).
+  - [[shared]]: `[agents-src]`·`[newsletter-policy-json]`·`[config-driven-policy]`가 홑대괄호라
+    링크 그래프에 안 잡히던 것 → 위키링크 복구.
+  - [[llm-provider-operation]]: `[newsroom-workflow](newsroom-workflow)` 비표준 상대링크
+    → 위키링크로 정정(GitHub Wiki 발행 시 깨질 형태였음). vault 전수 grep으로 동일 결함 0건 재확인.
+- 커버리지 보강(false claim 아님, 누락):
+  - [[agents-src]]: 정본 `src/AGENTS.md:45`의 **coverage 권한 경계(#724) 조항이 통째로 누락**
+    → 추가(자격은 결정론, 등급 재배치만 LLM 제안, reconciler가 가드·clamp·floor·단조하향 강제,
+    flag 없이 항상 켜짐, LLM은 뉴스레터를 발행불가로 만들 수 없음). 안전 계약 페이지의 누락이라
+    이번 건 중 가장 중요.
+  - [[claude-md]]: generator 하위 목록에 `diagnostics/` 누락(정본 `CLAUDE.md:91`에는 있음) → 추가.
+- 신설:
+  - [[glossary]] — 45페이지가 설명 없이 쓰던 용어를 한곳에. 파이프라인/선정/근거/LLM 역할/발행 상태
+    + 카메라 도메인 약어(HAL·V4L2·ISP·AOSP·CSI-2). 값은 코드 실측으로 확인
+    (bucket 4종, `PUBLIC_STATES` 4종, coverage 등급 4종, main 1~5개, window 7/21/35, source 68개).
+  - `llm-wiki/AGENTS.md`에 **글쓰기 규약(비협상)** 절 — 독자 기준=프로젝트를 모르는 사람,
+    결론 먼저, 한 문장 한 가지, 어려운 말은 처음에 풀기, 이슈번호는 흐름에서 빼기,
+    새 용어는 [[glossary]]에 추가, 쉽게 쓴다고 사실 빼지 않기. Lint 흐름에도
+    "손댄 페이지는 글쓰기 규약 위반도 함께 고친다"를 추가해 드리프트 수정이 페이지를 다시
+    어렵게 만들지 않도록 함. `.claude/skills/llm-wiki-lint/SKILL.md` 가드레일에도 동일 항목 추가.
+- repo-level follow-up(wiki는 원본 미수정) — `docs/NEWSROOM_WORKFLOW.md` **신규 발견 3건**
+  (기존 항목: 본문이 코드와 어긋남, 유지):
+  - **문서가 자기 자신과 모순**: thinking budget이 217행 산문(repair `0`/factcheck `1024`/judge `1024`)과
+    "Safe Scheduled Defaults" 블록(304–309행, repair `1024`/factcheck `2048`/judge `512`)에서 갈리고,
+    **두 곳 중 어느 쪽도 코드 정본과 일치하지 않음**(코드: reporter `512`/repair `1024`/factcheck `2048`/judge `1024`).
+  - **408–409행이 "값은 코드 기본값과 동일합니다"라고 보증하면서 틀린 값을 나열**
+    (`GEMINI_THINKING_BUDGET_REPORTER=0` vs 코드 `512`, judge `512` vs 코드 `1024`).
+    값이 틀린 것보다 "코드와 같다"는 보증이 붙어 있는 점이 더 위험.
+  - **376행이 스케줄 구조를 거꾸로 설명**: "schedule entrypoint는 Stage 1 RAW workflow,
+    final generation은 수동만"이라 적었으나 실제 cron은 00 orchestrator에만 있고 00이 generate까지
+    자동 호출(365행도 01이 자체 schedule을 가진 것처럼 서술). wiki 기존 경고가 맞음.
+- 확인 필요(신규, wiki 임의 판단 보류): `qualityGatePolicy.threshold: 60`이 **사장된 키로 의심**.
+  `docs/NEWSROOM_WORKFLOW.md` 473행(생성 블록)은 "수치 기반 품질 임계값 없음"이라 하고 7행은
+  "threshold 이상이어야 publish-ready"라 해서 문서 내부가 충돌하며, [[quality-gate-llm-handoff]]가
+  서술하듯 `determineQualityStatus`는 게이트에 threshold를 쓰지 않는데 JSON에는 값이 남아 있음.
+  `validate-quality.js`가 이 값을 실제로 쓰는지 확인 후 판단 필요(코드 이슈이지 wiki 드리프트 아님).
+- 다음 ingest 제안:
+  1. [[agents-src]] fixture 정책 요약의 잔여 누락(Seed evidence artifact boundary 절 전체,
+     `allowedUse` enum 값, fixture layout 7종 전체, generated regression fixture의
+     `metadata.generated: true` 요건) 보강 — 이번엔 #724 조항만 메웠음.
+  2. [[agents-root]] 누락 2건: `selectedImage`를 최종 발행 가능 이미지 경로로 취급한다는 규칙,
+     일반 feature/fix PR에서 `git add --renormalize .` 금지 규칙.
+  3. [[public-site-surface]] 정밀도: `newsletter-archive.js`가 "페이지네이션을 렌더한다"는 서술 —
+     실제 페이지 나누기(`ARCHIVE_PAGE_SIZE = 12`, slice)는 `articles/archive.html` 인라인 script에
+     있고 JS는 상태 정규화·URL canonicalization·카드 렌더까지. 또 `.issue-hero::before` 부재 assert는
+     실제로는 `.newsletter-issue-page .issue-hero::before`로 스코프가 좁음.

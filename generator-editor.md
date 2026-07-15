@@ -1,14 +1,80 @@
 # src/generator/editor
 
-[[generator-reporter]]가 만든 LLM editor 초안의 **출력 계약(output contract)·결정론 수선·weekly 병합·section 조립**을 담는 layer다. 이 디렉터리에는 editor 초안을 생성하는 LLM 호출 entry point 자체는 없고, 초안이 만들어진 뒤를 검증·수선하는 코드가 모인다. CLAUDE.md의 "editor stage" 서술과 달리 LLM 클라이언트 호출은 reporter/orchestrator 쪽에 있고, 여기서는 그 결과물을 받아 처리한다.
+## 무엇을 하는 곳인가
 
-핵심 파일은 다음과 같다.
-- [editor-output-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-output-contract.js) — editor 출력 검증의 본체. `validateEditorOutputContract`가 briefing 3개·section 개수([[config-driven-policy]]의 `articlePolicy` 범위)·public_article·article_sections·HAL Signal Capsule·field hygiene·claim binding·article policy(primary bucket 최소·금지 bucket)·blocked context·선택 그룹 coverage를 순서대로 강제한다(public_article 검증이 article_sections보다 먼저). `repairEditorOutputContract`는 `EditorSemanticValidationError`가 나면 field별로 결정론 수선(`deterministicallyRepairEditorSchema`, `deterministicallyBackfillFactClaims`)을 먼저 시도하고, 안 되면 LLM `repairFn`으로 넘기되 article-preserving patch 계약([[generator-repair]]의 `checkRepairPatchContract`)으로 identity/source 변경을 차단한다. `reconcileFactClaimEvidence`는 strict 오라클(claim binding 검증)이 확인할 때만 누락·미해결 evidence_id를 후보 자신의 allowed evidence로 다시 묶고, 실패 시 fail-closed로 둔다.
-- [editor-section-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-section-builders.js) — `strictArticleSections`·`buildArticleSectionsFromSectionFields`·`completeStoryPublicArticle` 등 canonical `article_sections.*`와 story public article을 기존 필드에서 결정론으로 조립한다. 새 사실을 만들지 않고 출처 범위 안에서만 채운다.
-- [weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js) — weekly 중복 기사 병합용 LLM 계약(#489). `buildWeeklyMergeResolver`가 `callLlmJson`을 묶어 append | merge | reject 결정을 반환하며, merge 시 source evidence를 보존한다. [[weekly-newsletter-model]] 참조.
-- [editor-contract-helpers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-contract-helpers.js) — `EditorSemanticValidationError`, `semanticError`, 후보 인덱싱(`buildCandidateIndex`/`candidateForSection`), `sectionPolicyMetadata` 등 공유 helper.
+LLM이 쓴 **초안을 검사하고 고치는 곳**입니다. [[generator-reporter]]가 만든 editor 초안을 받아
+출력 계약(정해진 모양대로 나왔는지)을 검증하고, 어긋난 곳을 수선하고, weekly 중복 기사를 병합하고,
+section을 조립합니다.
 
-editor가 LLM 변동성·schema 호환성에 민감하다는 점은 코드에서 드러난다. 출력 검증이 다수의 hard blocker를 fail-closed로 두고, deterministic 수선이 막히면 곧장 LLM 재수선에 의존하며, 그 재수선조차 patch 계약으로 제약된다. editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-codes-and-failure-modes]]와 [[quality-gate-llm-handoff]]에 정리돼 있다. 결정·발행 흐름의 전체 맥락은 [[pipeline]]·[[deterministic-selection-vs-llm]]·[[publish-safety-contract]]를 본다.
+이름과 달리 **이 디렉터리에는 editor 초안을 생성하는 LLM 호출 진입점이 없습니다.**
+초안이 만들어진 *뒤*를 검증·수선하는 코드만 모여 있습니다.
+
+> 주의: CLAUDE.md의 "editor stage" 서술과 달리, LLM 클라이언트 호출은 reporter/orchestrator 쪽에 있습니다.
+> 여기서는 그 결과물을 받아 처리할 뿐입니다.
+
+## 출력 계약 검증과 수선
+
+[editor-output-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-output-contract.js)가 이 layer의 본체입니다.
+
+`validateEditorOutputContract`가 다음 항목을 **순서대로** 강제합니다.
+
+- briefing 3개
+- section 개수([[config-driven-policy]]의 `articlePolicy` 범위)
+- public_article
+- article_sections
+- HAL Signal Capsule
+- field hygiene
+- claim binding
+- article policy(primary bucket 최소 개수, 금지 bucket)
+- blocked context
+- 선택 그룹 coverage
+
+순서가 중요합니다. public_article 검증이 article_sections보다 먼저입니다.
+
+`repairEditorOutputContract`는 `EditorSemanticValidationError`가 나면 수선을 시도합니다. 순서는 이렇습니다.
+
+1. 먼저 field별로 코드가 결정론적으로 고쳐 봅니다
+   (`deterministicallyRepairEditorSchema`, `deterministicallyBackfillFactClaims`).
+2. 그래도 안 되면 LLM `repairFn`에게 넘깁니다.
+3. 단 LLM에게 넘길 때도 article-preserving patch 계약을 겁니다
+   ([[generator-repair]]의 `checkRepairPatchContract`). 이 계약이 기사 정체성과 출처의 변경을 막습니다.
+
+`reconcileFactClaimEvidence`는 빠졌거나 풀리지 않은 `evidence_id`를 후보 자신의 allowed evidence로
+다시 묶어 줍니다. 단 strict 오라클(claim binding 검증)이 확인해 줄 때만 그렇게 합니다.
+확인에 실패하면 fail-closed로 둡니다. 즉 확실하지 않으면 통과시키지 않고 막습니다([[glossary]]).
+
+## section 조립
+
+[editor-section-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-section-builders.js)가 canonical
+`article_sections.*`와 story public article을 기존 필드에서 코드로 조립합니다.
+`strictArticleSections`, `buildArticleSectionsFromSectionFields`, `completeStoryPublicArticle` 등이 그 함수들입니다.
+
+여기서 새 사실을 만들지 않는다는 점이 중요합니다. 출처 범위 안에서만 채웁니다.
+
+## weekly 중복 병합
+
+[weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js)는 weekly 중복 기사를 병합하는 LLM 계약입니다(#489).
+`buildWeeklyMergeResolver`가 `callLlmJson`을 묶어 append, merge, reject 중 하나를 결정해 돌려줍니다.
+merge할 때는 source evidence를 보존합니다. [[weekly-newsletter-model]] 참조.
+
+## 공유 helper
+
+[editor-contract-helpers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-contract-helpers.js)에 공용 도구가 모여 있습니다.
+`EditorSemanticValidationError`, `semanticError`, 후보 인덱싱(`buildCandidateIndex`, `candidateForSection`),
+`sectionPolicyMetadata` 등입니다.
+
+## 이 layer가 왜 이렇게 방어적인가
+
+editor는 LLM의 변덕과 schema 호환성 문제에 민감합니다. 그 사실이 코드 모양에 드러나 있습니다.
+
+- 출력 검증이 다수의 hard blocker를 fail-closed로 둡니다.
+- 코드 수선이 막히면 곧장 LLM 재수선에 의존합니다.
+- 그 재수선조차 patch 계약으로 제약합니다.
+
+editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-codes-and-failure-modes]]와
+[[quality-gate-llm-handoff]]에 정리돼 있습니다.
+결정과 발행 흐름의 전체 맥락은 [[pipeline]], [[deterministic-selection-vs-llm]],
+[[publish-safety-contract]]를 보세요.
 
 ## 구성 파일
 
@@ -19,4 +85,4 @@ editor가 LLM 변동성·schema 호환성에 민감하다는 점은 코드에서
 
 ---
 **출처(repo 원본):** [src/generator/editor/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/)  
-*마지막 갱신: 2026-06-28*
+*마지막 갱신: 2026-07-16*

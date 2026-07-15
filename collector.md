@@ -1,14 +1,70 @@
 # src/collector layer
 
-candidate 수집 layer. 실제 후보 수집 런타임은 [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)에 있고, `src/collector/` 폴더에는 [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js) 한 파일만 있다(코드 기준; CLAUDE.md는 collect를 `src/shared/cli/`로 분류한다).
+뉴스레터를 만드는 첫 단계인 **후보 수집**을 맡는 layer입니다. 정해 둔 출처들을 돌면서 뉴스 항목을
+긁어모으고, 사람이 검토할 수 있는 파일로 남깁니다.
 
-수집 흐름: [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) source registry를 읽어(`parseStructuredSources`, 없으면 `docs/NEWS_SOURCES.md` legacy) 각 source를 fetch한다. RSS/HTML을 파싱하고 `normalizeCandidate`로 정규화하면서 keyword score(`CAMERA_KEYWORDS`/`TECH_KEYWORDS`)·evidence metadata·`finalSelectionEligibility`(main/short/watchlist/exclude)·`decision`을 붙인다. 그다음 `dedupe`(url/title) → lookback window 필터 → score≥30 또는 high priority 필터 → `collapseSeriesRepresentatives`((source, seriesId)별 대표 1건으로 collapse해, 한 patch 시리즈가 자기 조각 수십 개로 per-source 캡을 소진하고 통째로 밀려나는 것을 막음. seriesId 없는 후보는 그대로 통과, #799) → `capPerSource`(source당 최대 8개) → 상위 40개(`MAX_FINAL_CANDIDATES`) slice 후 image candidate를 보강한다.
+여기서 무엇을 기사로 낼지는 정하지 않습니다. 재료를 모아 두기만 합니다. main 기사로 올릴지는
+다음 단계의 결정론적 코드(같은 입력이면 늘 같은 결과가 나오는, LLM이 끼지 않는 코드)가 정합니다.
+([[deterministic-selection-vs-llm]], [[glossary]])
 
-산출물: `writeManualCandidateArtifacts`가 `articles/content/collected-news/YYYY-MM-DD/`에 candidate JSON(manual-candidates.json + 호환용 candidates.json)을 쓰고, `articles/content/newsroom/YYYY-MM-DD/news-candidates.md`(편집장 요약 표)와 linked-evidence diagnostics를 함께 기록한다. 후보가 0개면 throw해 빈 artifact를 남기지 않는다.
+## 코드가 어디에 있나
 
-`build-raw-candidate-pr-body.js`는 위 artifact를 읽어 사람이 리뷰할 RAW candidate PR body(요약·체크리스트·verdict·handoff)를 만든다. direct Camera/HAL 후보 수 등으로 다음 단계 진행 가능 여부(`run_02`/`strengthen_candidates`/`blocked`)를 판정한다.
+이름과 실제 위치가 어긋나 있으니 주의하세요.
 
-여기서 선택 자체를 확정하지는 않는다. 후보를 모아 리뷰 가능한 artifact만 만들고, main 승격 결정은 deterministic selection이 맡는다. [[discovery]], [[pipeline]], [[deterministic-selection-vs-llm]]와 연결된다.
+- 실제 후보 수집 런타임은 [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)에 있습니다.
+- `src/collector/` 폴더에는 [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js) 한 파일만 있습니다.
+
+이것은 코드를 직접 확인한 결과입니다. CLAUDE.md는 collect를 `src/shared/cli/`로 분류합니다.
+
+## 수집은 어떤 순서로 도나
+
+먼저 어디를 볼지 읽습니다. source registry인
+[src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)을 `parseStructuredSources`로
+읽습니다. 이 파일이 없으면 예전 방식인 `docs/NEWS_SOURCES.md`를 씁니다.
+그다음 각 source를 fetch합니다.
+
+받아온 RSS/HTML을 파싱하고 `normalizeCandidate`로 형식을 통일합니다. 이때 후보마다 다음을 붙입니다.
+
+- keyword score — `CAMERA_KEYWORDS`/`TECH_KEYWORDS`로 매깁니다.
+- evidence metadata — 근거에 딸린 정보입니다.
+- `finalSelectionEligibility` — 최종 선정 자격입니다. main/short/watchlist/exclude 중 하나입니다.
+- `decision`
+
+그다음 후보 목록을 아래 순서대로 걸러 냅니다.
+
+1. `dedupe` — url과 title로 중복을 지웁니다.
+2. lookback window 필터 — 기간을 벗어난 것을 뺍니다.
+3. score≥30 또는 high priority인 것만 남깁니다.
+4. `collapseSeriesRepresentatives` — (source, seriesId)가 같은 것들을 대표 1건으로 묶습니다.
+   `seriesId`가 없는 후보는 그대로 통과합니다.
+5. `capPerSource` — source 하나당 최대 8개로 자릅니다.
+6. 상위 40개(`MAX_FINAL_CANDIDATES`)만 남깁니다.
+
+마지막으로 image candidate를 보강합니다.
+
+4번이 있는 이유는 이렇습니다. 한 patch 시리즈가 자기 조각 수십 개로 per-source 상한을 다 써버리면,
+그 시리즈가 통째로 밀려나 버립니다. 대표 1건으로 묶어 이 일을 막습니다. (#799)
+
+## 무엇을 남기나
+
+`writeManualCandidateArtifacts`가 파일을 씁니다.
+
+- `articles/content/collected-news/YYYY-MM-DD/` — candidate JSON입니다.
+  `manual-candidates.json`과, 호환용인 `candidates.json`을 함께 씁니다.
+- `articles/content/newsroom/YYYY-MM-DD/news-candidates.md` — 편집장이 볼 요약 표입니다.
+- linked-evidence diagnostics도 같이 기록합니다.
+
+후보가 0개면 throw합니다. 빈 artifact(검토용 산출물 파일)를 남기지 않으려는 것입니다.
+
+## 리뷰용 PR 본문 만들기
+
+`build-raw-candidate-pr-body.js`는 위 artifact를 읽어, 사람이 리뷰할 RAW candidate PR body를 만듭니다.
+요약·체크리스트·verdict·handoff가 들어갑니다.
+
+또 direct Camera/HAL 후보가 몇 개인지 등을 보고 다음 단계로 가도 되는지 판정합니다.
+결과는 `run_02`/`strengthen_candidates`/`blocked` 중 하나입니다.
+
+관련: [[discovery]], [[pipeline]], [[deterministic-selection-vs-llm]].
 
 ## 구성 파일
 
@@ -16,4 +72,4 @@ candidate 수집 layer. 실제 후보 수집 런타임은 [src/shared/cli/collec
 
 ---
 **출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/)  
-*마지막 갱신: 2026-07-14*
+*마지막 갱신: 2026-07-16*
