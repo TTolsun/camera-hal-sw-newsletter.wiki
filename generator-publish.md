@@ -154,6 +154,9 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 하지만 실제 디렉터리에는 다음 CLI도 함께 들어 있습니다.
 
 - 진단 리포트 CLI — source-effectiveness, source-quality-diagnosis, evidence-pack, hal-signal-quality 등.
+  hal-signal-quality 리포트는 generate 도중 `orchestrator-review-package-writer.js`가 리뷰 패키지
+  인벤토리를 스캔하기 전에 만들어 둡니다 (#820). workflow의 사후 스텝은 `--skip-if-present`라서
+  이미 있으면 다시 만들지 않습니다. 다시 만들면 artifact manifest의 sha256과 어긋나기 때문입니다.
 - 추가 운영 CLI — newsletter 이미지 audit/repair, historical-newsletter audit.
 
 [package.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/package.json)을 참고하세요.
@@ -230,4 +233,4 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-29*

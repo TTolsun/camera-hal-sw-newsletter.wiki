@@ -30,13 +30,21 @@
 - `finalSelectionEligibility` — 최종 선정 자격입니다. main/short/watchlist/exclude 중 하나입니다.
 - `decision`
 
+lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822).
+
+- 제목이 `Re:`로 시작하는 답장은 후보로 만들지 않습니다. 답장이 상한 자리만 차지하기 때문입니다.
+  원본 패치가 같은 제목으로 들어오므로 시리즈 신호는 남습니다.
+- message-id 규칙으로 시리즈 키(`seriesId`)를 만들어 붙입니다. 파서는 선정 단계와 같은 것을
+  재사용합니다([[shared-common]]의 article-groups).
+
 그다음 후보 목록을 아래 순서대로 걸러 냅니다.
 
 1. `dedupe` — url과 title로 중복을 지웁니다.
 2. lookback window 필터 — 기간을 벗어난 것을 뺍니다.
 3. score≥30 또는 high priority인 것만 남깁니다.
 4. `collapseSeriesRepresentatives` — (source, seriesId)가 같은 것들을 대표 1건으로 묶습니다.
-   `seriesId`가 없는 후보는 그대로 통과합니다.
+   대표의 자리는 순위가 가장 높은 조각의 자리를 쓰고, 내용은 patch 번호가 가장 낮은 조각
+   (시리즈 개요를 담은 커버레터)으로 채웁니다. `seriesId`가 없는 후보는 그대로 통과합니다.
 5. `capPerSource` — source 하나당 최대 8개로 자릅니다.
 6. 상위 40개(`MAX_FINAL_CANDIDATES`)만 남깁니다.
 
@@ -44,6 +52,10 @@
 
 4번이 있는 이유는 이렇습니다. 한 patch 시리즈가 자기 조각 수십 개로 per-source 상한을 다 써버리면,
 그 시리즈가 통째로 밀려나 버립니다. 대표 1건으로 묶어 이 일을 막습니다. (#799)
+
+처음에는 seriesId를 실어 주는 patchwork에만 실효가 있었습니다. lore 후보에는 seriesId가 없어서
+이 단계가 그냥 지나갔고, 2026-W31에는 최근 시리즈 2~3개의 조각이 lore 상한 8자리를 다 차지해
+수집 창 앞쪽 시리즈를 놓쳤습니다. 그래서 lore도 파싱 때 시리즈 키를 붙이게 했습니다 (#822).
 
 ## 무엇을 남기나
 
@@ -72,4 +84,4 @@
 
 ---
 **출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-29*

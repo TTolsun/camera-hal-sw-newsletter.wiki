@@ -45,7 +45,8 @@ USB 웹캠과 V4L2 ioctl 제목을 놓치지 않으려는 것입니다(#739 reca
 
 그래서 `DRIVER_PATTERNS`를 두 목록으로 분리했습니다.
 
-- **`STRONG_CAMERA_DRIVER_PATTERNS`** — 벤더 카메라/ISP 드라이버명, image sensor, CSI-2, libcamera.
+- **`STRONG_CAMERA_DRIVER_PATTERNS`** — 벤더 카메라/ISP 드라이버명, image sensor, CSI-2, libcamera,
+  그리고 libcamera의 공용 알고리즘 라이브러리 `libipa`입니다 (#821 추가).
   이건 **무조건 카메라 근거**입니다. 문맥을 볼 필요가 없습니다.
 - **`SHARED_MEDIA_API_PATTERNS`** — 공용 토큰입니다. **문맥 게이트**를 통과해야 근거로 칩니다.
 
@@ -63,8 +64,10 @@ USB 웹캠과 V4L2 ioctl 제목을 놓치지 않으려는 것입니다(#739 reca
 - rkisp·camss·uvcvideo·image sensor 항목 — 카메라 특정 토큰이 있습니다. 디코드 언급이 섞여 있어도
   그대로 유지합니다. 과도한 제외는 없습니다.
 
-`STRONG_CAMERA_DRIVER_PATTERNS`는 export합니다. 벤더 ISP 토큰을 한 곳에서만 관리하려고
-#792가 재사용하기 때문입니다.
+`STRONG_CAMERA_DRIVER_PATTERNS`는 export합니다. 벤더 ISP 토큰을 한 곳에서만 관리하기 위해서입니다.
+재사용하는 곳은 두 곳입니다. 하나는 선정 점수기입니다 (#792). 다른 하나는 수집 쪽 evidence 파서
+`componentFromText`입니다 — 일반 component 패턴이 못 잡은 제목에서 이 어휘로 폴백하되,
+토큰 길이의 매치만 근거로 인정합니다 (#821).
 
 ## 도메인 모델
 
@@ -84,4 +87,4 @@ USB 웹캠과 V4L2 ioctl 제목을 놓치지 않으려는 것입니다(#739 reca
 
 ---
 **출처(repo 원본):** [src/shared/domain/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-29*

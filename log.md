@@ -626,3 +626,37 @@
   틀린 사실을 더 설득력 있게 만들 수 있다는 위험의 실례.
 - 기계 검사: verify.js·lint.js 통과(47페이지 0 findings).
 - 남은 확인 필요: 없음(이 항목으로 소진).
+
+## [2026-07-29] lint | #808–#823 위클리 델타 반영(W30·W31 발행 주간) — 7페이지 수정
+
+- 변경 폭: 마지막 lint(07-16) 이후 커밋 21개. 실질 델타는 W31 갭 감사 후속 3건(#821 evidence 폴백,
+  #822 lore 시리즈 collapse, #823 ITS monitor+날짜 추출 수정)과 HAL signal 리포트 배선(#811·#814·#820),
+  그리고 W30(07-20)·W31(07-27) 발행. 문서만 바뀐 #809/#815/#816/#818은 wiki가 그 절을 인용하지 않아 무영향.
+- 기계 검사: verify.js 통과. lint.js가 전수 목록 누락 3건 발견(#820~#822가 추가한 테스트 파일) → 수정.
+  - [[generator-test]]: workflow 절에 `build-hal-signal-quality-report-cli.test.js` 추가.
+  - [[shared-test]]: unit/collect 절에 `evidence-vendor-isp-component.test.js`·`lore-series-collapse.test.js` 추가.
+- 의미 검사: 변경 교차 페이지를 diff·현행 코드로 직접 대조. 5페이지 갱신, 나머지 교차 페이지는 clean.
+  - [[collector]]: 수집 흐름에 #822 반영 — lore 항목은 파싱 때 `Re:` 답장을 후보로 만들지 않고,
+    message-id 규칙으로 `seriesId`를 파생(선정 단계와 같은 article-groups 파서 재사용).
+    collapse 대표는 자리=최상위 조각·내용=최저 patch#(커버레터)로 채움. #799가 lore에선 no-op이던
+    배경(W31에서 상한 8자리를 시리즈 2~3개 조각이 도배)도 "왜" 문단에 추가.
+  - [[shared-common]]: 시리즈 키 소비자에 수집 단계 추가(수집 CLI가 `loreSeriesKey`·`seriesPatchNumber` 재사용, #822).
+  - [[shared-domain]]: `STRONG_CAMERA_DRIVER_PATTERNS`에 `libipa` 추가(#821), export 재사용처를
+    "#792 점수기" 단독에서 "점수기 + 수집 evidence 파서 `componentFromText` 폴백(토큰 길이 매치만 인정)"으로 정정.
+  - [[shared-collect]]: source-monitor가 Camera ITS 문서 페이지도 감시(#823),
+    devsite "Last updated"를 연도만 잡아 1월 1일로 둔갑시키던 추출 버그 수정 사실 반영.
+  - [[generator-publish]]: hal-signal-quality 리포트는 generate 도중 리뷰 패키지 인벤토리 스캔 전에
+    생성(#820), workflow 사후 스텝은 `--skip-if-present` 백필 전용(재생성 시 manifest sha256 어긋남) 반영.
+- 드리프트 아님 판정(증거 확인 후 clean): #813(articleStatusFor의 hal-signal 감점 카테고리 제거)은
+  wiki가 그 세부를 서술한 적 없음. #811(hal_signal_capsule 스키마 required)은 [[generator-editor]]의
+  검증 목록 서술과 층이 달라 기존 문장 모두 참. state-stores·pipeline·newsroom-workflow·overview는
+  이번 델타가 건드린 주장 없음(소스 개수·최신 호 같은 수치 인용 부재를 grep으로 확인).
+- 실행 방식 메모: per-page fan-out Workflow가 세션 한도로 14그룹 중 1개만 완료(그 1개=generator-test
+  전수 대조, 양방향 일치 확인). 나머지는 inline으로 델타 교차 페이지를 직접 대조. **저위험 스윕
+  (07-16 이후 소스 무변경 페이지: concepts 6·entities 11·sources 7)은 이번에 미수행** — 07-16 전수
+  재작성+검증 이후 소스가 안 바뀌어 위험 낮음. 다음 lint에서 전수 fan-out으로 보완할 것.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: HAL signal quality 흐름이 reporter(스코어카드 어휘)·diagnostics(리포트 생성)·
+  publish(리뷰 패키지 선행 생성)·workflow(백필)·editor 스키마(required capsule)에 걸쳐 자라남 —
+  전용 concept 페이지로 묶을 가치. docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md도 아직 어떤
+  페이지의 derived_from에도 없음.

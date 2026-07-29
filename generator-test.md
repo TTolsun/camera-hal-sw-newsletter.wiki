@@ -140,6 +140,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [repair-patch-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/repair-patch-contract.test.js)
 - [resolve-local-image.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/resolve-local-image.test.js)
 - [artifact-retention-tracked-check.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/artifact-retention-tracked-check.test.js)
+- [build-hal-signal-quality-report-cli.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/build-hal-signal-quality-report-cli.test.js)
 - [evidence-pack-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/evidence-pack-summary.test.js)
 - [hal-signal-quality-report.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/hal-signal-quality-report.test.js)
 - [newsletter-image-audit.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/newsletter-image-audit.test.js)
@@ -149,4 +150,4 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-29*

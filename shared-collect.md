@@ -10,7 +10,10 @@
 ## 기본 구성
 
 - **source 모니터링** — [source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js)가 source별 변경을
-  추적해 candidate를 만듭니다.
+  추적해 candidate를 만듭니다. 감시 대상은 [[state-stores]] registry의 seed URL입니다.
+  AOSP 카메라 문서에 더해 Camera ITS 문서 페이지도 봅니다 (#823).
+  devsite 꼬리글의 "Last updated" 날짜를 연도만 잡아 매년 1월 1일로 둔갑시키던 추출 버그도
+  같이 고쳤습니다 — 이제 문구 뒤 전체 구간을 날짜 매처에 넘겨 온전한 날짜를 뽑습니다 (#823).
 - **source 품질 분류** — `source-quality-classifier.js`가 source 품질을 분류합니다.
 - **parser** — source 유형마다 파서가 다릅니다. `source-item-parsers.js`·
   `news-source-section-resolver.js`·`versioned-release-row.js`·
@@ -103,4 +106,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-29*

@@ -47,6 +47,8 @@
 - source별 파서는 generic 키 뒤에 둡니다.
 - 이 키를 소비하는 쪽은 [[generator-select]]의 `candidatesAreDuplicate`·`shouldPreferDuplicateCandidate`·
   `fallbackGroupKey`입니다. 한 시리즈를 patch 번호가 가장 낮은 대표 하나로 collapse(하나로 묶기)합니다.
+- 수집 단계도 같은 파서를 재사용합니다. [[collector]]의 수집 CLI가 lore 후보에 `loreSeriesKey`로
+  시리즈 키를 붙이고, `seriesPatchNumber`로 커버레터 대표를 고릅니다 (#822).
 
 ## 바뀌어 온 과정
 
@@ -80,4 +82,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-29*
