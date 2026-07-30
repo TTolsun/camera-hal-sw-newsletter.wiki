@@ -18,12 +18,40 @@ LLM에게 맡깁니다([[coverage-authority]], [[deterministic-selection-vs-llm]
 - 중복을 하나로 묶습니다. 같은 patch 시리즈, 같은 URL, 비슷한 title이 대상입니다.
 - selection window로 나눕니다. `primary`, `fallback`, `reference`, `stale` 네 갈래입니다.
 - main 기사를 `MIN_FINAL_ARTICLES`개 이상 `MAX_FINAL_ARTICLES`개 이하로 고릅니다.
-- reserve와 catch-up pool도 같이 만듭니다.
+- reserve와 catch-up pool도 같이 만듭니다(아래 catch-up 절 참고).
 
 같은 시리즈를 하나로 묶을지는 `candidatesAreDuplicate`와 `shouldPreferDuplicateCandidate`가 판단합니다.
 묶는 기준이 되는 그룹 키(`seriesKey`)는 이 layer가 아니라 [[shared-common]]의 `article-groups.js`에서 옵니다.
 이 키는 lore.kernel.org 시리즈와 patchwork.libcamera.org 시리즈를 모두 다룹니다.
 patchwork 쪽은 REST `seriesId`와 제목의 `x/N` 표기를 단서로 씁니다.
+
+## 뒤늦게 채우는 catch-up과 두 갈래 레인
+
+catch-up은 아직 한 번도 내보내지 않은 지난 후보를 뒤늦게 main 기사로 올리는 단계입니다.
+**레인(lane)**은 그 승급이 어떤 자격으로 일어났는지를 가리키는 이름입니다. 지금은 둘입니다.
+
+- `fill_open_slots` — 원래부터 있던 일반 레인입니다. 새로 고른 기사 수가 목표
+  (`catchUpPolicy.targetMainArticles`)에 못 미칠 때만 열리고, `reference` 창 후보만 받습니다.
+- `release_class` — 릴리스 채널 후보 전용 레인입니다. 목표를 채운 주에도 열리며, main 기사
+  최대치 아래에 자리가 남아 있으면 `catchUpPolicy.maxReleaseClassArticles`개까지 받습니다.
+  현재 설정값은 1입니다. 이 레인은 `fallback` 창 후보까지 봅니다. (#825)
+
+릴리스 채널인지는 후보의 `source_collection_mode`가 `release-note-watch`인지로 판단합니다
+(`isReleaseClassCandidate`). 이 값은 소스 registry의 `collectionModeHint`에서 찍히는 기존
+필드라, 이 레인을 만들면서 수집 쪽은 건드리지 않았습니다.
+
+레인이 갈린 이유는 이렇습니다. 릴리스는 자주 나오지 않는데 발행은 주간이라, 릴리스 하나가
+신선도 창을 벗어나면 기사 수가 모자란 주가 올 때까지 영영 기회가 없었습니다. 실측 사례는
+libcamera v0.7.2로, 3주 연속 어느 선정 산출물에도 오르지 못했습니다. 일반 레인이 `reference`
+창만 보는데 릴리스가 실제로 갇히는 자리는 `fallback` 창이라는 점이 원인이었습니다.
+
+두 레인 모두 같은 검사를 그대로 통과해야 합니다. 대상 bucket, 최대 나이, 한 번도 게재된 적
+없음, 근거 있음, `main_article_score_eligible` 하한, 그리고 같은 릴리스 노트 페이지·중복 가드
+입니다. 그래서 이 레인이 품질 기준을 낮추지 않습니다.
+
+승급된 기사에는 `catch_up_lane`이 붙어 선정 리포트와 PR 본문이 어느 레인이 올렸는지 구분해
+보여 줍니다. 또 승급된 후보는 reserve에서 빼냅니다. 같은 기사가 선정 목록과 예비 목록에
+동시에 실리면 리뷰 산출물이 자기모순이 되기 때문입니다.
 
 ## 게이트와 publish mode
 
@@ -98,4 +126,4 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 
 ---
 **출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-30*

@@ -660,3 +660,57 @@
   publish(리뷰 패키지 선행 생성)·workflow(백필)·editor 스키마(required capsule)에 걸쳐 자라남 —
   전용 concept 페이지로 묶을 가치. docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md도 아직 어떤
   페이지의 derived_from에도 없음.
+
+## [2026-07-31] lint | #826·#827 델타 반영 + 이월 저위험 스윕 완료 — 12페이지 수정, 1페이지 신설
+
+- 기계 검사: verify.js OK. lint.js가 전수 목록 계약 위반 3건 검출(검사 6이 설계대로 동작) —
+  [[generator-test]]에 release-class-catch-up·pr-body-catch-up-summary, [[shared-test]]에
+  series-reroll-collapse 누락. 전부 07-30 머지분(#826·#827)이라 07-29 lint 이후 생긴 이월 누락.
+  수정 후 재검사 48페이지 0건.
+- 의미 검사: 21페이지 대조(델타 교차 5 + 이월 저위험 스윕 16). 16 clean / 5 drift.
+  드리프트 지배 원인은 두 가지로 갈렸다. 하나는 07-30 머지 미반영(코드가 앞서감),
+  다른 하나는 sources/ 요약이 원본 AGENTS.md의 안전 규칙을 빠뜨린 이월 누락.
+- 수정한 drift:
+  - [[generator-select]]: catch-up 두 레인 절 신설(#827). fill_open_slots는 reference 창만,
+    release_class는 fallback 창까지 보고 목표를 채운 주에도 열린다. 판별자는
+    source_collection_mode==='release-note-watch', 상한은 catchUpPolicy.maxReleaseClassArticles(1).
+    승급분은 catch_up_lane을 달고 reserve에서 빠진다(자기모순 리뷰 산출물 방지).
+  - [[collector]]: 재제출(re-roll) collapse 2차 패스 추가(#826). 브래킷 접두부를 뗀 제목의
+    정확 일치만 병합하고 퍼지 매칭은 안 쓴다(오병합이 슬롯 중복보다 나쁘다는 판단).
+    대표는 낮은 patch 번호 우선, 동률이면 최신 버전. derived_from에 실제 근거인
+    src/shared/cli/collect-news-candidates.js를 추가(이전엔 src/collector/만 적혀 있었다).
+  - [[newsletter-policy-json]]: catchUpPolicy.maxReleaseClassArticles 키 기재.
+  - [[glossary]]: catch-up과 레인(lane) 항목 신설.
+  - [[agents-root]]: 인코딩 규칙이 원본보다 강하게 단정돼 있던 것을 원문대로 되돌림
+    (AGENTS.md:16 '명시 예외가 없는 한'). 원본에 있으나 빠져 있던 2건 보완 —
+    과거 생성 산출물 대량 수정 금지(AGENTS.md:12), 줄바꿈 일괄 정규화 금지(:20).
+  - [[agents-src]]: 빠져 있던 source policy 안전 규칙(보수적 설정, media/community/paywall을
+    cross-check 없이 신뢰 출처로 표시 금지, registry 변경 좁은 검토 — src/AGENTS.md:61-64)과
+    generated artifact 경로 변경 시 workflow·docs·test 동반 갱신(:46) 보완.
+  - [[agents-workflows]]: workflow 경로 변경 시 script·docs·test 동반 갱신(.github/workflows/AGENTS.md:19) 보완.
+  - [[public-site-surface]]: 두 건. ① repoLocalPath를 assemble 단계 소속으로 서술했으나 실제로는
+    assemble-site.js에 없고(0회) render/article-image-resolver.js:82에 있으며 품질·이미지 검증이
+    쓰는 별개 관심사다. ② '레거시 daily 27개'는 수치도 성격도 어긋났다 — 실측 43폴더 중
+    issue.json 없는 폴더가 30개이고, 이건 과거 잔재만이 아니라 **현재 weekly 생성이 매주
+    날짜 폴더와 주차 폴더를 같이 쓰기 때문**에 발행할 때마다 늘어난다(1d7002c8 실측:
+    2026-07-27/에는 index.html·newsletter.md만, 2026-W31/에는 issue.json까지).
+  - [[claude-md]]: 통째로 빠져 있던 '작업 원칙' 절 보완. 더불어 **CLAUDE.md가 git 미추적**
+    (.gitignore:23)이라 git으로는 변경 감지가 원천 불가라는 경고를 페이지 머리에 명시.
+- 추가한 페이지: [[hal-signal-quality]] (concepts). 07-29 lint가 남긴 이월 제안 해소 —
+  docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md가 어느 페이지의 derived_from에도 없었다.
+  핵심은 '재는 층과 막는 층의 분리'다: HAL 신호 검사 자체는 관측 전용이고(품질 상태 판정에
+  미사용, newsletter-quality.js grep으로 확인), 실제로 막는 것은 capsule 강제
+  (editor-output-contract.js:642 validateHalSignalCapsules)와 품질 상태 PASS 두 층이다.
+  index.md 카탈로그와 [[generator-diagnostics]] 링크도 함께 추가(orphan 방지).
+- clean 판정(증거 확인): concepts 4([[coverage-authority]]·[[publish-safety-contract]]·
+  [[reason-codes-and-failure-modes]]·[[weekly-newsletter-model]]), generator entities 3
+  ([[generator-editor]]·[[generator-repair]]·[[generator-validate]]), shared entities 4
+  ([[discovery]]·[[shared-evidence]]·[[shared-llm]]·[[shared-tooling]]), [[agents-docs]].
+  전수 목록 계약 선언 페이지는 디스크와 기계 대조까지 마쳤다.
+- 방법 메모: 이월 스윕 대상은 추정하지 않고 기계로 골랐다 — 각 페이지 derived_from에
+  git log --since=2026-07-16을 돌려 '소스 무변경 17페이지'를 추렸다. 이 방법의 한계가 하나
+  드러났다. **CLAUDE.md는 git 미추적이라 이 방법으로는 영원히 '무변경'으로 나온다.**
+  그래서 [[claude-md]]만 직접 대조했고, 그 사실을 페이지에도 남겼다.
+- repo-level follow-up: 없음. 원본 doc이 stale해서 wiki를 못 고친 사례는 이번에 없었다.
+- 다음 ingest 제안: 없음. 07-29가 남긴 이월 2건(저위험 스윕, HAL 스코어카드 미인용)은 이번에
+  모두 해소했다.

@@ -13,6 +13,7 @@
   진단합니다. 한국어 라벨은 `source-quality-diagnosis-labels.ko.js`가 붙입니다.
 - **HAL 신호 품질** — [hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/hal-signal-quality-report.js)가
   품질 리포트를 만듭니다. main article 신호 점검과, 선택이 부족할 때의 힌트가 담깁니다.
+  이 리포트가 무엇을 재고 무엇을 막지 않는지는 [[hal-signal-quality]]에 있습니다.
 - **공통 헬퍼** — `diagnostics-helpers.js`와 `evidence-pack-summary.js`가 후보 텍스트와 근거 요약
   유틸을 제공합니다.
 
@@ -32,4 +33,4 @@
 
 ---
 **출처(repo 원본):** [src/generator/diagnostics/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-31*

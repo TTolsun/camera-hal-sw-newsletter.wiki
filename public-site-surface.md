@@ -112,7 +112,12 @@ featured 히어로의 fallback은 풀블리드가 아니라 중앙 브랜드 그
 [assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js)가 이 문제를 풉니다.
 repo-root `index.html`과 `articles/*`(css/·assets/·newsletters/·data/)를 `_site/` 웹 루트 하나로
 평탄화합니다. 이때 서빙 URL(`css/styles.css`, `assets/js/…`)은 그대로 보존합니다.
-디스크상 `articles/` 접두는 `repoLocalPath`가 매핑합니다(#262 phase 6).
+평탄화 자체는 파일 복사로 합니다(`copyDirContents`).
+
+서빙 경로를 디스크 경로로 되돌리는 일은 **다른 곳에서** 합니다. `articles/` 접두를 붙여 주는
+`repoLocalPath`는 [article-image-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/article-image-resolver.js)에
+있고, 이미지가 실제로 있는지 확인할 때 품질 검사와 이미지 검증이 씁니다. assemble 단계와는
+무관합니다.
 
 URL parity는 `assemble-site-url-parity.test.js`가 검증합니다.
 
@@ -180,8 +185,14 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
   페이지 전환을 슬라이드-업으로 바꿨습니다.
 - **이슈 페이지 재렌더** — weekly 10개(`2026-W19`~`2026-W28`) 페이지는 PR #778(2026-07-09)에 이어
   PR #784가 최종 레이아웃으로 재렌더 발행했습니다.
-- **레거시 daily 27개** — 구 레이아웃으로 남아 있습니다. 커밋 소스(`issue.json`)가 없어 재렌더가
-  불가능하기 때문입니다. #777에서 아카이브 유지로 종결했습니다.
+- **날짜 폴더는 구 레이아웃으로 남습니다** — `issue.json`이 없어 재렌더가 불가능하기 때문입니다.
+  daily 시절 페이지를 그대로 두기로 한 결정은 #777에서 아카이브 유지로 종결했습니다.
+
+  여기서 헷갈리기 쉬운 점이 하나 있습니다. 이 날짜 폴더는 **과거의 잔재만이 아닙니다.**
+  지금의 weekly 생성도 매주 날짜 폴더와 주차 폴더를 같이 씁니다. 예를 들어 2026-07-27 생성은
+  `2026-07-27/`에 `index.html`·`newsletter.md`를, `2026-W31/`에는 거기에 더해 `issue.json`까지
+  썼습니다. 그래서 `issue.json`이 없는 날짜 폴더는 발행할 때마다 하나씩 늘어납니다
+  (2026-07-31 기준 43개 폴더 중 30개).
 
 관련 페이지: [[generator-render]], [[generator-validate]], [[generator-publish]], [[github-workflows]], [[weekly-newsletter-model]].
 
@@ -198,4 +209,4 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 
 ---
 **출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-31*

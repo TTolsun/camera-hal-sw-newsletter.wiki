@@ -29,6 +29,7 @@
 - workflow gate에서 `npm run test`와 `npm run validate`를 제거하지 않습니다.
 - scheduled run은 정책이 명시적으로 허용하지 않는 한 Pro 모델을 자동으로 쓰지 않습니다.
 - failed/reviewable run의 artifact upload는 보존합니다.
+- workflow가 쓰는 경로를 바꾸면 script·docs·test를 함께 갱신합니다.
 
 발행 흐름은 [[review-pr-publish-flow]]와 [[publish-safety-contract]]를 보세요.
 
@@ -51,4 +52,4 @@ label 상세는 [[reason-codes-and-failure-modes]]를 보세요.
 
 ---
 **출처(repo 원본):** [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-31*

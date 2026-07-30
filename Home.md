@@ -64,6 +64,7 @@
 - [[deterministic-selection-vs-llm]] — 코드가 정하는 일과 LLM이 정하는 일의 경계. 이 저장소 설계의 핵심.
 - [[coverage-authority]] — LLM에게 "얼마나 크게 다룰지" 제안 권한을 주되, 코드가 규칙을 강제하는 방식(#724).
 - [[quality-gate-llm-handoff]] — 글의 품질 판정을 코드에서 fact-checker(LLM)로 넘긴 이야기. 관문은 점수가 아니라 참/거짓.
+- [[hal-signal-quality]] — 기사가 HAL 엔지니어에게 읽을 가치가 있는지 재는 기준. 재는 층과 막는 층을 갈라 놓았다.
 - [[weekly-newsletter-model]] — 주 단위 발행. 주간호는 그 자체로 완결이다.
 - [[config-driven-policy]] — 정책 값은 코드가 아니라 설정 파일 하나가 정본이다.
 - [[llm-provider-operation]] — 어떤 LLM을 어느 단계에 쓰고, 실패하면 어떻게 하는가.

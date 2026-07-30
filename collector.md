@@ -45,6 +45,7 @@ lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822)
 4. `collapseSeriesRepresentatives` — (source, seriesId)가 같은 것들을 대표 1건으로 묶습니다.
    대표의 자리는 순위가 가장 높은 조각의 자리를 쓰고, 내용은 patch 번호가 가장 낮은 조각
    (시리즈 개요를 담은 커버레터)으로 채웁니다. `seriesId`가 없는 후보는 그대로 통과합니다.
+   이어서 같은 함수 안에서 `collapseSeriesRerolls`를 한 번 더 돌려 재제출 버전을 묶습니다(아래 참고).
 5. `capPerSource` — source 하나당 최대 8개로 자릅니다.
 6. 상위 40개(`MAX_FINAL_CANDIDATES`)만 남깁니다.
 
@@ -56,6 +57,21 @@ lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822)
 처음에는 seriesId를 실어 주는 patchwork에만 실효가 있었습니다. lore 후보에는 seriesId가 없어서
 이 단계가 그냥 지나갔고, 2026-W31에는 최근 시리즈 2~3개의 조각이 lore 상한 8자리를 다 차지해
 수집 창 앞쪽 시리즈를 놓쳤습니다. 그래서 lore도 파싱 때 시리즈 키를 붙이게 했습니다 (#822).
+
+여기에도 구멍이 하나 더 있었습니다. 같은 시리즈를 고쳐서 다시 내는 것을 **재제출(re-roll)**이라고
+부릅니다. v1을 냈다가 v2로 다시 내는 식입니다. 재제출하면 patchwork는 새 series id를, lore는 새
+message-id를 발급하므로, 위 4번의 (source, seriesId) 묶기를 그냥 통과합니다. 그래서 같은 신호가
+상한 자리를 두 개씩 먹었습니다. 실측으로 2026-W31 patchwork 8자리 중 4자리가 v1/v2 중복이었습니다.
+
+`collapseSeriesRerolls`가 이 두 번째 묶기를 합니다. 시리즈 대표들끼리 제목 앞의 브래킷 부분
+(`[PATCH v2 3/6]`, `[RFC,v2,1/1]` 같은 것)을 떼고 남은 제목이 **정확히 같을 때만** 하나로 묶습니다.
+비슷한 제목을 묶는 퍼지 매칭은 쓰지 않습니다. 잘못 묶는 위험이 자리 중복보다 나쁘기 때문입니다.
+그래서 제목을 고쳐서 재제출한 시리즈는 일부러 묶지 않습니다(실측 사례: Tegra VI RFC v2가 제목에
+`tegra:`를 붙여 미병합).
+
+대표를 고르는 규칙은 patch 번호가 낮은 쪽이 이기고, 같으면 최신 버전이 이깁니다. #822가 세운
+커버레터 우선 원칙을 버전 경계 너머까지 유지하려는 것입니다. 최신 버전의 커버레터가 피드 창에서
+밀려나 조각만 남는 일이 실제로 있었기 때문에, 구버전에 살아 있는 커버레터를 버리지 않습니다. (#824)
 
 ## 무엇을 남기나
 
@@ -83,5 +99,5 @@ lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822)
 - [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js)
 
 ---
-**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/)  
-*마지막 갱신: 2026-07-29*
+**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)  
+*마지막 갱신: 2026-07-30*

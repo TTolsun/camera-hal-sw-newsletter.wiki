@@ -48,6 +48,7 @@ newsroom 구현, tooling, 그리고 layer별 test가 그 대상입니다.
     그보다 위층인 발행 준비(`final_publish_ready`)는 `score >= qualityGatePolicy.threshold`도
     AND 조건으로 요구합니다(`publish-status.js`, 2026-07-16 코드 확인).
     즉 `threshold`(`60`)는 사장된 값이 아닙니다. 층별 구분은 [[quality-gate-llm-handoff]] 참고.
+- generated artifact의 경로를 바꿀 때는 workflow·docs·test를 함께 갱신합니다.
 
 ## coverage 권한 경계 (#724)
 
@@ -89,6 +90,9 @@ PR이 발행 가능한 상태인지 판정하는 방법에 대한 규칙입니�
 - source entry에 `section`을 넣지 않습니다. `section`은 `sectionMap`에서 파생합니다.
 - watch/reference page는 dated evidence와 article-level change가 없으면 main으로 승격하지
   않습니다.
+- `candidateOnly`, `requiresCrossCheck`, `enabled`, `priority`는 보수적으로 잡습니다.
+  특히 media·community·paywall source를 cross-check 없이 최종 신뢰 출처로 표시하지 않습니다.
+- registry 변경은 결정론적 선정·source binding·quality gate에까지 영향을 주므로 좁게 검토합니다.
 - 변경한 뒤에는 `validate:config`, `test`, `validate`를 실행합니다.
 
 ## Fixture 신뢰 정책 (정본)
@@ -133,9 +137,13 @@ schemaVersion 2가 그 source of truth입니다.
 
 상위 안전 계약은 [[agents-root]], 전체 개요는 [[overview]], 파이프라인은 [[pipeline]]을 보세요.
 
-코드와 이 서술 사이의 차이는 발견되지 않았습니다. `fixture-policy.test.js`와
+코드와 이 서술이 어긋나는 곳은 발견되지 않았습니다. `fixture-policy.test.js`와
 `news-sources.json` 경로 모두 실재를 확인했습니다.
+
+다만 2026-07-31 대조에서 원본에는 있는데 이 요약에 빠져 있던 규칙 두 가지를 채웠습니다.
+source registry의 보수적 설정 규칙과, generated artifact 경로 변경 시 workflow·docs·test를
+함께 갱신하라는 규칙입니다.
 
 ---
 **출처(repo 원본):** [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-31*

@@ -76,6 +76,7 @@
 - [raspberrypi-libcamera-releases.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/raspberrypi-libcamera-releases.test.js)
 - [roundup-child-topic-extractor.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/roundup-child-topic-extractor.test.js)
 - [security-bulletin-cve.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/security-bulletin-cve.test.js)
+- [series-reroll-collapse.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/series-reroll-collapse.test.js)
 - [source-item-parsers.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-item-parsers.test.js)
 - [source-monitor.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-monitor.test.js)
 - [source-quality-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-quality-classifier.test.js)
@@ -123,4 +124,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-07-29*
+*마지막 갱신: 2026-07-30*

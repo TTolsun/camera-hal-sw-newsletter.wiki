@@ -43,6 +43,10 @@
   `reference_only`(참고자료로만) / `exclude`(뺌).
 - **selection window(선정 기간)** — 후보가 얼마나 최근이어야 하는지입니다.
   primary 7일, fallback 21일, reference 35일입니다.
+- **catch-up(뒤늦게 채우기)** — 신선도 창을 벗어난 지난 후보 중 아직 한 번도 내보내지 않은 것을
+  뒤늦게 main 기사로 올리는 단계입니다. **레인(lane)**은 그 승급이 어떤 자격으로 일어났는지입니다.
+  기사 수가 모자란 주에만 열리는 `fill_open_slots`와, 릴리스 채널 후보만 쓰는 `release_class`
+  둘이 있습니다. ([[generator-select]])
 - **cap(상한) / floor(하한)** — main 기사 수의 위아래 한계입니다(최소 1개, 최대 5개).
   하한이 있는 이유는 LLM이 기사를 다 빼버려 빈 뉴스레터가 나오는 것을 막기 위해서입니다.
 - **capsule** — 후보를 LLM에게 넘기려고 압축한 요약본입니다(`article-capsules.json`).
@@ -106,4 +110,4 @@
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-30*

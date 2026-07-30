@@ -47,7 +47,8 @@
 ### 그 밖의 키
 
 - `candidatePoolPreflight` — 후보 풀 사전점검.
-- `catchUpPolicy` — 지난 소식을 뒤늦게 채우는 규칙.
+- `catchUpPolicy` — 지난 소식을 뒤늦게 채우는 규칙. `maxReleaseClassArticles: 1`은 릴리스 채널
+  후보만 쓰는 별도 레인의 호당 상한입니다. 0이거나 키가 없으면 그 레인은 꺼집니다([[generator-select]]).
 - `headlinePolicy` — 홈페이지 헤드라인 규칙.
 - `publishModePolicy` — DEEP/CONTEXT/QUIET 판정.
 - `sourceEligibilityPolicy` — mailing-list 패치가 main article이 될 자격.
@@ -61,4 +62,4 @@ weekly/catch-up/headline/publish-mode 정책 키까지 함께 담고 있습니�
 
 ---
 **출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-30*

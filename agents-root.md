@@ -21,16 +21,21 @@
   - source gap, 즉 출처가 빠진 곳이 남아 있는 article.
 - 외부 기사 이미지를 임의 URL로 대체하지 않습니다. 기존 image resolver와
   `assets/images/fallback/` 계약을 따릅니다.
+- 과거 생성 산출물은 명시 요청 없이 대량 수정하지 않습니다. 대상은
+  `articles/content/newsroom/**`, `articles/content/collected-news/**`,
+  기존 `articles/newsletters/**`입니다.
 
 이 조항들은 [[publish-safety-contract]]의 정본입니다.
 
 ## Encoding / Shell 규칙
 
-- repository text file은 UTF-8 without BOM으로 저장합니다.
+- repository text file은 명시 예외가 없는 한 UTF-8 without BOM으로 저장합니다.
 - 한글이나 non-ASCII가 포함될 수 있는 파일을 PowerShell `Set-Content`/`Out-File`/`>`
   redirection으로 rewrite하지 않습니다. 이렇게 다시 쓰면 한글이 깨지기 때문입니다.
 - 대신 patch 기반 편집을 쓰거나, UTF-8을 보존하는 Node 도구를 씁니다.
 - commit 전에 `npm.cmd run check:encoding`을 실행합니다.
+- 줄바꿈 문자를 저장소 전체에서 통일하는 작업은 별도 작업으로만 합니다. 일반 기능·수정 PR에서
+  `git add --renormalize .`를 실행하지 않습니다.
 
 ## PR scope
 
@@ -58,4 +63,4 @@ fixture는 test에 쓰는 표본 데이터입니다.
 
 ---
 **출처(repo 원본):** [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-07-31*
