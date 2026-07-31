@@ -96,6 +96,10 @@ cost report는 특정 provider에 매이지 않습니다(provider-neutral).
 `NEWSROOM_WARN_COST_USD`와 `NEWSROOM_MAX_COST_USD`는 **warning 기준일 뿐**입니다.
 넘어도 workflow를 실패시키지 않고, publish 판정도 바꾸지 않습니다.
 
+기본값은 warn `0.5` / max `0.7`이고, 정본은 코드 한 곳(`DEFAULT_RUNTIME_CONFIG`,
+runtime-config.js:92-93)입니다. 워크플로는 이 값을 하드코딩하지 않습니다 —
+repository variable이 없으면 빈 문자열을 넘겨 코드 기본값이 그대로 적용됩니다.
+
 ## GitHub Actions 구성
 
 00 orchestrator 하나에 3-stage(01 source collect / 02 source discovery / 03 editor PR)가 붙은 구조입니다.
@@ -146,6 +150,13 @@ article count, bucket, selection window, hard-fail 같은 **정책 수치의 정
 | `NEWSROOM_REPAIR_MODEL` 예시 | `gemini-2.5-flash` | `gemini-3.5-flash` |
 | schedule entrypoint | Stage 1(01) | **00 orchestrator**(cron은 00에만 존재) |
 
+> **이후 변경(2026-07-31):** 위 표의 비용 두 줄은 그 뒤 다시 바뀌었습니다. 임계값은
+> warn `0.5` / max `0.7`로 재보정됐고, 워크플로가 하드코딩 폴백 대신 빈 문자열을 넘기게
+> 되면서 **코드 기본값이 유일한 정본**이 됐습니다. 그 전까지는 워크플로의 daily 시절
+> 폴백 리터럴(`0.15`/`0.25`)이 코드 기본값을 항상 이겨, 표의 "코드의 값" 정정이
+> 프로덕션에 적용되지 못하고 있었습니다. 현재 값은 언제나 `runtime-config.js`의
+> `DEFAULT_RUNTIME_CONFIG`를 보세요(PR #829).
+
 특히 `NEWSROOM_REPAIR_MODEL` 예시는 위험했습니다. 그대로 붙여 쓰면 repair가 깨집니다.
 `gemini-2.5-flash`는 nested section schema를 serving 단계에서 HTTP 400으로 거부하기 때문입니다.
 같은 문서의 model routing 표와 `Cost Report` 절은 이미 `gemini-3.5-flash`라고 적고 있었습니다.
@@ -156,4 +167,4 @@ article count, bucket, selection window, hard-fail 같은 **정책 수치의 정
 
 ---
 **출처(repo 원본):** [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-08-01*

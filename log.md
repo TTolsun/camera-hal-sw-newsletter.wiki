@@ -714,3 +714,24 @@
 - repo-level follow-up: 없음. 원본 doc이 stale해서 wiki를 못 고친 사례는 이번에 없었다.
 - 다음 ingest 제안: 없음. 07-29가 남긴 이월 2건(저위험 스윕, HAL 스코어카드 미인용)은 이번에
   모두 해소했다.
+
+## [2026-08-01] lint | #829·#830 델타 반영 — 1페이지 수정
+
+- 변경 폭: 07-31 lint 이후 커밋 2개. #829(비용 임계값 단일 정본화 — 코드 기본값 warn 0.5/max 0.7,
+  워크플로는 빈 문자열을 넘겨 코드 기본값이 이김)와 #830(`CANDIDATE_SCHEMA_VERSION`을
+  candidate-artifacts.js 한 곳으로 단일화, seed-evidence canonical import 전환, 재수출 2곳 제거,
+  계약 테스트 1개 추가).
+- 기계 검사: verify.js·lint.js 통과(48페이지 0 findings). 신규 파일이 없어 전수 목록 계약도 무풍.
+- 의미 검사: 델타가 건드린 파일을 derived_from으로 인용하는 13페이지를 인벤토리로 추려 표적 대조.
+  12 clean / 1 drift.
+  - [[newsroom-workflow]]: "2026-07-16 정정 이력" 표의 비용 두 줄이 그 뒤 다시 바뀐 사실 누락 →
+    표 아래 "이후 변경(2026-07-31)" 노트 추가(warn 0.5/max 0.7 재보정 + 하드코딩 폴백 제거로
+    코드가 유일한 정본, runtime-config.js:92-93 실측). 비용 리포트 절에도 현재 기본값과
+    "워크플로는 이 값을 하드코딩하지 않는다"를 명시.
+  - #830은 wiki 주장과 충돌 0을 확인: schema_version·로컬 복사·재수출을 서술한 페이지가 없고,
+    [[discovery]]의 seed-evidence 서술(link-classifier 직접 import)은 이번 변경과 무관하게 참.
+    [[collector]]·[[shared-common]]의 해당 파일 서술도 위치·역할 수준이라 그대로 참.
+- repo-level follow-up: 없음.
+- 다음 ingest 제안: candidate artifact의 schema_version 계약(정의와 strict 하한이
+  candidate-artifacts.js 한 모듈에 동거, 생산자 3곳이 공유)을 [[shared-common]]에 한 문단으로
+  실을 가치 — 이번엔 드리프트가 아니라 신규 서술이라 범위 밖으로 남김.
