@@ -37,6 +37,15 @@ lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822)
 - message-id 규칙으로 시리즈 키(`seriesId`)를 만들어 붙입니다. 파서는 선정 단계와 같은 것을
   재사용합니다([[shared-common]]의 article-groups).
 
+거르기 전에 후보 목록을 한 번 정렬합니다. 이 정렬 순서가 곧 "캡에 걸렸을 때 누가 살아남는가"를
+정합니다(`candidateRankOrder`,
+[collect-news-candidates.js:1217](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js#L1217)).
+
+1. source priority
+2. source reliability
+3. **primary selection window 안에 있는가**
+4. relevanceScore
+
 그다음 후보 목록을 아래 순서대로 걸러 냅니다.
 
 1. `dedupe` — url과 title로 중복을 지웁니다.
@@ -57,6 +66,14 @@ lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822)
 처음에는 seriesId를 실어 주는 patchwork에만 실효가 있었습니다. lore 후보에는 seriesId가 없어서
 이 단계가 그냥 지나갔고, 2026-W31에는 최근 시리즈 2~3개의 조각이 lore 상한 8자리를 다 차지해
 수집 창 앞쪽 시리즈를 놓쳤습니다. 그래서 lore도 파싱 때 시리즈 키를 붙이게 했습니다 (#822).
+
+정렬의 3번(최신성)도 같은 문제의 다음 갈래입니다. 캡은 35일 lookback 풀 전체에 걸리는데 정렬에
+최신성 항이 없었습니다. 그러면 같은 우선순위·신뢰도 안에서 **오래된 후보가 앞자리를 차지해** 정작
+이번 주 신호를 밀어냅니다. 2026-W32 실측이 이렇습니다. lore 피드는 수집 창 안의 비-답장 카메라 신호를
+75건 돌려줬는데 실제로 남은 건 8건이었고, 그중 3건이 7월 24~26일 항목이었습니다. 그래서 R-Car ISP
+확장 uAPI 13-patch 시리즈, CAMSS 하드웨어 버전 보고, qcom-mipi-csi2 DPHY가 통째로 잘렸습니다.
+이제 같은 우선순위·신뢰도 안에서는 primary selection window 안의 후보를 앞세웁니다. 창 밖 후보를
+버리는 게 아니라 순서만 뒤로 미루므로, catch-up 레인이 볼 재고는 그대로입니다 (#834).
 
 여기에도 구멍이 하나 더 있었습니다. 같은 시리즈를 고쳐서 다시 내는 것을 **재제출(re-roll)**이라고
 부릅니다. v1을 냈다가 v2로 다시 내는 식입니다. 재제출하면 patchwork는 새 series id를, lore는 새
@@ -100,4 +117,4 @@ message-id를 발급하므로, 위 4번의 (source, seriesId) 묶기를 그냥 �
 
 ---
 **출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)  
-*마지막 갱신: 2026-07-30*
+*마지막 갱신: 2026-08-07*

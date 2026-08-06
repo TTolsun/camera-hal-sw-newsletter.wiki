@@ -30,14 +30,15 @@
 맡습니다. `source.id` 기준 레지스트리 테이블로 소스마다 맞는 리졸버를 디스패치한 뒤, 링크를 따라가
 날짜가 있는(dated) 후보를 만듭니다. 새 리졸버를 붙일 때는 테이블에 항목만 추가하면 됩니다(OCP).
 
-등록된 소스는 넷입니다.
+등록된 소스는 다섯입니다.
 
 - `android-security-bulletin`
 - `libcamera-release-announcements`
 - [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)
 - [patchwork-libcamera-patches.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/patchwork-libcamera-patches.js)
+- [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
 
-뒤의 둘은 사연이 있어서 따로 설명합니다.
+뒤의 셋은 사연이 있어서 따로 설명합니다.
 
 ### Raspberry Pi libcamera 릴리스
 
@@ -76,6 +77,32 @@ patchwork 후보는 URL이나 message-id로 시리즈를 묶을 수 없어서, R
 단 `seriesId`는 `normalizeCandidate`의 field whitelist를 통과해야 `candidates.json`에 남습니다.
 남아야 선정 단계의 dedup이 읽을 수 있습니다. 그래서 whitelist에 추가했습니다 (#797).
 
+### AOSP 릴리스 드롭의 카메라 변경
+
+공개 AOSP는 이제 개발 과정을 실시간으로 보여주지 않습니다. 2025년 3월 이후 main 브랜치로 개발이
+흘러들지 않고, 몇 달에 한 번 릴리스 태그(`android-N.M.P_rK`)로 통째로 공개됩니다. 그래서 진행 중인
+변경을 좇는 방식으로는 Camera HAL 신호가 잡히지 않습니다. 대신 **드롭에 들어온 카메라 변경을 릴리스
+단위로** 읽습니다.
+
+[aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)가 이 일을
+합니다. build-numbers 표에서 릴리스 태그와 보안 패치 레벨을 뽑고, 보안 패치 레벨이 가장 늦은 릴리스와
+그 직전 태그를 고릅니다. 두 태그 사이 델타에서 경로에 `camera`가 들어간 커밋만 모아, 저장소마다 후보
+1건을 만듭니다. 보는 저장소는 셋입니다.
+
+- `platform/hardware/interfaces` — Camera HAL 인터페이스(AIDL)
+- `platform/frameworks/av` — camera framework / cameraserver
+- `platform/hardware/google/camera` — Google Camera HAL
+
+**날짜는 커밋 시각을 쓰지 않습니다.** 같은 릴리스라도 저장소별 태그 커밋 시각이 흩어져 있어서
+(`android-17.0.0_r1` 기준 frameworks/av는 5월 14일, hardware/google/camera는 3월 28일) 어느 쪽도
+"언제 공개됐는지"가 아닙니다. 대신 표에 AOSP가 직접 적어 둔 보안 패치 레벨을 씁니다. 저장소와 무관하게
+하나이고, 출처가 스스로 라벨한 값입니다. 표에 ISO 날짜가 없는 행은 날짜를 추정하지 않고 건너뜁니다
+(빌드 ID의 여섯 자리를 날짜로 디코딩하면 773행 중 400행에서 보안 패치 레벨과 어긋납니다).
+
+릴리스 델타는 수천 커밋일 수 있어 전량 조회가 비쌉니다. 최신 쪽부터 정해진 분량만 읽고, 다 읽지 못했으면
+건수를 **하한**으로 낮춰 말합니다. 집계를 전체 건수인 척하지 않습니다. 수집 창은 파이프라인이 준
+`now`와 `lookbackDays`에서 파생하고, 창 밖이면 조회 자체를 하지 않습니다 (#836).
+
 ## 폴백 억제 계약
 
 followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면, 그건 실패가 아니라 **"이번 window에
@@ -88,6 +115,7 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ## 구성 파일
 
+- [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
 - [collection-intent.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/collection-intent.js)
 - [followed-source-item-resolvers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/followed-source-item-resolvers.js)
 - [libcamera-release-announcements.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/libcamera-release-announcements.js)
@@ -106,4 +134,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-07-29*
+*마지막 갱신: 2026-08-07*

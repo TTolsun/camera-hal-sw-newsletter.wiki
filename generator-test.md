@@ -139,6 +139,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [editorial-story-quality.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/editorial-story-quality.test.js)
 - [evidence-id-collision.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/evidence-id-collision.test.js)
 - [reconcile-fact-claim-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/reconcile-fact-claim-evidence.test.js)
+- [revert-uncovered-patched-verified-facts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/revert-uncovered-patched-verified-facts.test.js)
 - [repair-patch-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/repair-patch-contract.test.js)
 - [resolve-local-image.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/resolve-local-image.test.js)
 - [artifact-retention-tracked-check.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/artifact-retention-tracked-check.test.js)
@@ -152,4 +153,4 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-07-30*
+*마지막 갱신: 2026-08-07*

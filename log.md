@@ -735,3 +735,28 @@
 - 다음 ingest 제안: candidate artifact의 schema_version 계약(정의와 strict 하한이
   candidate-artifacts.js 한 모듈에 동거, 생산자 3곳이 공유)을 [[shared-common]]에 한 문단으로
   실을 가치 — 이번엔 드리프트가 아니라 신규 서술이라 범위 밖으로 남김.
+
+## [2026-08-07] lint | #833–#836 델타 반영 — 4페이지 수정
+
+- 변경 폭: 08-01 lint 이후 커밋 5개. #833(uncovered verified_facts 패치를 되돌려 repair 전체 실패를
+  막음), #834(검증기가 실제로 쓰는 근거를 editor·fact checker에게 그대로 보여주기 + 소스당 캡 정렬에
+  최신성 항 추가), #835(one-article policy 문구를 상한이 아닌 최소 조건으로 다시 씀), #832(W32 발행),
+  #836(AOSP 릴리스 드롭에서 카메라 변경 수집 — 신규 리졸버).
+- 기계 검사: verify.js 통과. lint.js가 전수 목록 계약 위반 3건 적발(신규 파일이 exhaustive_over
+  선언 페이지의 목록에 안 실림). 수정 후 48페이지 0 findings 재확인.
+- 의미 검사: 델타가 건드린 파일을 인용하는 페이지를 표적 대조. 2 drift.
+  - [[shared-collect]]: followed-source 리졸버가 "넷"이라고 단정했으나 실제 레지스트리는 다섯
+    (followed-source-item-resolvers.js:16,21,26,31,36). 개수·목록 수정 + AOSP 릴리스 드롭 절 신설
+    (릴리스 태그로만 공개되는 구조, 날짜는 커밋 시각이 아닌 보안 패치 레벨, 건수는 하한 표기).
+  - [[collector]]: 캡 앞 정렬 순서를 아예 서술하지 않아, #834가 추가한 최신성 항이 빠진 규칙으로
+    남아 있었음(candidateRankOrder, collect-news-candidates.js:1217). 정렬 4단계를 명시하고,
+    같은 페이지가 이미 길게 설명하던 "캡이 시리즈를 잡아먹는 문제"(#799·#822) 서사에 W32 실측
+    (lore 창 안 75건 중 8건만 생존, 3건이 창 앞쪽)을 이어 붙임.
+- 전수 목록 보강 3건: [[shared-collect]] aosp-release-camera-changes.js,
+  [[shared-test]] aosp-release-camera-changes.test.js,
+  [[generator-test]] revert-uncovered-patched-verified-facts.test.js.
+- repo-level follow-up: 저장소 건강 리뷰에서 이슈 2건 등록 — #837(coverage 재조정 후 파생 요약
+  필드가 stale해 정상 발행에도 group_coverage_ok:false가 찍힘), #838(release-class catch-up 레인이
+  아무 진단도 남기지 않아 효과 검증 불가).
+- 다음 ingest 제안: #837 수정이 머지되면 [[coverage-authority]]에 "재조정은 정본과 파생 요약을
+  함께 갱신한다"를 한 문단으로 실을 가치. 지금 쓰면 코드보다 앞서므로 보류.
