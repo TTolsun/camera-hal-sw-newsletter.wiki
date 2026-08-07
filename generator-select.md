@@ -53,6 +53,14 @@ libcamera v0.7.2로, 3주 연속 어느 선정 산출물에도 오르지 못했�
 보여 줍니다. 또 승급된 후보는 reserve에서 빼냅니다. 같은 기사가 선정 목록과 예비 목록에
 동시에 실리면 리뷰 산출물이 자기모순이 되기 때문입니다.
 
+레인이 아무것도 올리지 않은 주에도 흔적을 남깁니다. 선정 리포트의 `release_class_catch_up`에
+후보 수(`pool_size`), 승급 수(`admitted`), 막힌 사유(`blocked_reason`)를 적습니다. 사유는
+`lane_disabled`, `no_eligible_candidate`, `lineup_at_max`, `duplicate_release_page`, `unclassified`
+중 하나이고, 승급이 있었으면 빈 값입니다. 같은 값이 선정 진단 문서에도 함께 찍힙니다.
+덕분에 "자격 있는 릴리스가 없었다"와 "자리가 없었다"를 나중에 구분할 수 있습니다.
+승급 수는 레인 이름이 아니라 후보가 릴리스 채널에서 왔는지로 셉니다. 그래서 일반 레인이
+릴리스를 먼저 가져간 주에는 PR 본문의 레인별 건수와 이 값이 다를 수 있습니다.
+
 ## 게이트와 publish mode
 
 composition gate는 뽑아 놓은 기사 구성이 검토·발행 기준을 만족하는지 보는 검사입니다.
@@ -94,6 +102,11 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 - **cap clamp(상한 자르기)** — 상한을 넘으면 잘라냅니다. 내보낼 때 `editorial_priority` 순서는 지킵니다.
 - **발행 floor backfill(하한 채우기)** — 기사 수가 하한에 못 미치면 모자란 만큼 채웁니다.
 
+`reconcileCoverage`는 최종 main 집합과 함께 그 집합에서 파생되는 요약(`selection_summary`)도
+같이 돌려줍니다. 기사 수와 대표 그룹키가 여기에 들어갑니다. 정본만 바꾸고 파생을 그대로 두면
+발행 상태의 coverage 등식이 재조정 전 값과 재조정 후 값을 섞어 계산합니다. 그러면 정상 발행에도
+그룹 커버리지가 어긋난 것처럼 보입니다.
+
 이 함수를 어디서 어떻게 불러 쓰는지는 [[generator-publish]]에, 개념 설명은 [[coverage-authority]]에 있습니다.
 
 ## 앞뒤 단계
@@ -126,4 +139,4 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 
 ---
 **출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
-*마지막 갱신: 2026-07-30*
+*마지막 갱신: 2026-08-07*

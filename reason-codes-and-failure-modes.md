@@ -84,8 +84,9 @@ diagnostics-only(발행 차단)는 `latestDiagnosticsOnly`가 잡아냅니다. �
 ## 이 페이지가 다루지 않는 것
 
 > CLAUDE.md와 메모에 자주 나오는 `inferReasonCode` 같은 reason code는 **여기 두 파일이 아닙니다.**
-> 그것들은 PR body와 blocked-context 쪽([[generator-publish]] 영역의 `pr-body-*`,
-> `quality/claim-issue-category.js` 등)에서 다룹니다.
+> 강등·hard block 사유 코드는 [[shared-common]]의 `article-groups.js`가 정규화합니다.
+> claim 이슈 사유 코드는 `quality/claim-issue-category.js`가 카테고리로 매핑합니다.
+> PR body(`pr-body-*`)는 그 값을 읽어 보여줄 뿐입니다.
 > 이 페이지의 두 파일은 "어떤 부류의 실패인가"와 "그래서 공개 상태를 어떻게 정리하는가"만 맡습니다.
 
 ## 그래서 발행 차단을 만나면
@@ -108,4 +109,4 @@ diagnostics-only(발행 차단)는 `latestDiagnosticsOnly`가 잡아냅니다. �
 
 ---
 **출처(repo 원본):** [src/generator/publish/generation-failure-classification.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/generation-failure-classification.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/publish/public-state-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/public-state-reconciliation.js)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-08-07*

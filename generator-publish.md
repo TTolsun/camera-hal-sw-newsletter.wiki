@@ -11,8 +11,7 @@ orchestrator(여러 단계를 순서대로 실행하는 진입점 코드)입니�
 ## 진입점과 orchestrator 모듈들
 
 진입점 파일은 `gemini-newsroom-newsletter.js`입니다(`npm run generate`).
-reporter → editor → quality → repair 단계를 묶어 실행하며, 이 layer에서 가장 큰 파일입니다
-(1,015줄, 2026-07-16 실측).
+reporter → editor → quality → repair 단계를 묶어 실행합니다(1,032줄, 2026-08-07 실측).
 
 곁가지 로직은 같은 디렉터리의 `orchestrator-*.js` 파일들로 빼놨습니다. 순수 helper 클러스터는
 다음과 같습니다.
@@ -102,8 +101,15 @@ coverage 권한(#724)은 **무조건** 적용됩니다. main()이 editorial-plan
 - 손대지 않은 `primary_selected_articles`를 baseline으로 삼습니다(retry-idempotent, 재시도해도 결과가 같음).
 - `selected_articles`와 capsule을 교체합니다.
 - `composition_summary`·`publish_ready`를 단조 하향으로만 재계산합니다.
+- 재조정된 main 집합에서 파생되는 요약도 함께 갱신합니다
+  (`selected_article_count`·`selected_group_count`·`selected_representative_group_keys`).
+  정본만 갈아끼우고 파생 요약을 두면 같은 산출물 안에서 값이 어긋나고, 정상 발행에도
+  coverage 등식이 깨진 것처럼 보입니다.
+- 강등·승급 사실은 `reconciliation_demoted_group_keys`·`reconciliation_promoted_group_keys`·
+  `deterministic_selected_representative_group_keys`에 따로 남깁니다. coverage 등식에는
+  넣지 않습니다. 넣으면 좌변을 갱신한 뒤 우변이 다시 어긋납니다.
 - reporter 선택을 재조정된 main-set에 다시 맞춥니다(`syncReporterSelectionToMain`).
-- `coverage-reconciliation.json`을 기록합니다.
+- `coverage-reconciliation.json`을 기록합니다. 이 파일은 커밋되지 않습니다.
 
 ## 생성 상태 분류
 
@@ -127,6 +133,10 @@ main()은 이 결과로 발행 가능 여부와 편집자 검토 필요 여부�
   quality threshold 같은 정책 값은 `qualityGatePolicy`에서 읽어 옵니다
   ([[config-driven-policy]], [[newsletter-policy-json]]).
 - artifact manifest는 `write-artifact-manifest.js`가 기록합니다(critical file 목록 + retention 위치).
+- selection 진단은 `orchestrator-status-builders.js`의 `selectionStatusExtra`가 만듭니다.
+  커밋되는 `selection-report.json`에는 `orchestrator-report-builders.js`의 `buildSelectionReport`가
+  추린 투영만 실립니다. 전체 shortlist 산출물은 커밋되지 않으므로, 이 두 곳을 통과하지 못한
+  진단은 발행 뒤에 볼 수 없습니다. release-class catch-up 레인 기록이 최근 여기에 추가됐습니다.
 
 ## 발행 상태 분류의 단일 진실원
 
@@ -233,4 +243,4 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-07-29*
+*마지막 갱신: 2026-08-07*

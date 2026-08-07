@@ -7,10 +7,10 @@
 
 딱 한 걸음만 자동이 아닙니다.
 
-**자동화는 검토용 PR까지만 만듭니다. 발행 버튼은 사람이 누릅니다.**
+**자동화는 뉴스레터를 검토용 PR까지만 만듭니다. 발행 버튼은 사람이 누릅니다.**
 
-실제 발행(GitHub Pages 반영)은 사람이 승인한 PR을 `main`에 merge할 때만 일어납니다.
-**어떤 단계도 `main`에 자동 발행하지 않습니다.**
+실제 발행(뉴스레터 공개)은 사람이 승인한 PR을 `main`에 merge할 때만 일어납니다.
+**어떤 단계도 뉴스레터를 `main`에 자동 발행하지 않습니다.**
 
 ## 월요일 09:00, 세 단계가 순서대로 돕니다
 
@@ -28,6 +28,12 @@ collect -> discover -> generate
 
 그리고 마지막 **generate**가 발행 PR을 만드는
 [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)를 부릅니다.
+
+다만 앞의 두 단계는 `main`에 바로 커밋합니다.
+자동 실행(`auto_mode: true`)일 때 수집과 소스 발굴은 후보·발굴 산출물을 PR 없이 `main`에 push합니다.
+파일명의 `-pr`은 수동 실행 경로의 이름입니다.
+그 산출물은 기사가 아니라 다음 단계가 읽을 입력입니다.
+사람이 검토하는 대상은 기사이고, 기사는 여전히 PR로만 들어옵니다.
 
 ## PR은 만들되, `main`은 건드리지 않습니다
 
@@ -91,4 +97,4 @@ editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)�
 
 ---
 **출처(repo 원본):** [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-08-07*

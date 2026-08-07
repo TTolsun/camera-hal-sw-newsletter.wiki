@@ -88,10 +88,12 @@ LLM이 이것도 애매하고 저것도 약하다며 전부 `exclude`로 밀어�
 3. `composition_summary`를 다시 계산합니다.
    `publish_ready`는 **낮추기만 합니다.** 재조정 결과가 관문을 못 넘으면 false가 되고,
    반대로 올라가는 일은 없습니다.
-4. **reporter 선택을 재조정된 main 집합에 다시 맞춥니다**(`syncReporterSelectionToMain`).
-5. `article-capsules.json`을 재조정 결과로 다시 만듭니다.
+4. 재조정된 main 집합에서 뽑아 둔 요약 숫자도 같이 갱신합니다.
+   `selected_article_count`, `selected_group_count`, `selected_representative_group_keys` 셋입니다.
+5. **reporter 선택을 재조정된 main 집합에 다시 맞춥니다**(`syncReporterSelectionToMain`).
+6. `article-capsules.json`을 재조정 결과로 다시 만듭니다.
 
-4번이 조용하지만 중요합니다.
+5번이 조용하지만 중요합니다.
 
 editor·fact-check·repair·completion·judge는 전부 reporter 선택 capsule을 씁니다.
 이 재동기화가 없으면 그들이 **재조정 전 집합**을 기준으로 글을 쓰고 검증합니다.
@@ -107,6 +109,31 @@ editor·fact-check·repair·completion·judge는 전부 reporter 선택 capsule�
 editorial-plan에 넘기는 입력은 항상 shortlist 전체(selected + reserve) 화면입니다.
 그래야 승급 후보에도 등급을 매길 수 있으니까요
 ([orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)).
+
+## 정본만 바꾸면 숫자가 어긋납니다
+
+재조정이 바꾸는 정본은 `selected_articles` 하나입니다.
+그런데 그 목록에서 미리 뽑아 둔 요약 숫자가 따로 저장돼 있습니다.
+
+정본만 갈아끼우고 요약을 그대로 두면 같은 산출물 안에서 두 값이 서로 다른 시점을 가리킵니다.
+편성 요약은 재조정 뒤 값인데 맨 위 카운트는 재조정 전 값으로 남습니다.
+
+그러면 발행 뒤 점검이 깨집니다.
+`generation-status.json`은 "고른 그룹 = 실린 그룹 + 강등된 그룹 + 막힌 그룹"이 맞는지 셉니다.
+왼쪽이 재조정 전 값이고 오른쪽이 재조정 후 값이면, 문제없이 나간 호에도 `group_coverage_ok=false`가 찍힙니다.
+
+그래서 재조정기가 최종 집합과 그 집합의 요약(`selection_summary`)을 한 묶음으로 돌려줍니다.
+호출부는 그 묶음을 통째로 반영합니다.
+필드를 하나씩 손으로 대입하지 않으니 같은 누락이 다시 생기지 않습니다.
+
+무엇이 떨어졌는지도 커밋되는 산출물에 남깁니다.
+diff를 담은 `coverage-reconciliation.json`은 저장소에 커밋되지 않습니다.
+그래서 발행 뒤에는 "결정론이 고른 다섯 건이 왜 네 건이 됐는지"를 되짚을 방법이 없었습니다.
+지금은 결정론 기준 그룹키와 재조정으로 강등·승급된 그룹키가 `generation-status.json`에 함께 실립니다.
+
+이 기록은 위 등식에 참여하지 않습니다. 순수한 발자국입니다.
+editor가 스스로 선언한 강등 목록에 합치지 않습니다.
+그 목록은 editor 출력 전용이라, 거기에 섞으면 등식이 새로 깨집니다.
 
 ## 아직 여기까지만입니다
 
@@ -140,5 +167,5 @@ LLM이 내는 등급은 넷이지만, **이 기능은 `main_article`만 main으�
 관련: [[deterministic-selection-vs-llm]], [[generator-select]], [[generator-publish]], [[publish-safety-contract]], [[config-driven-policy]].
 
 ---
-**출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-07-16*
+**출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/generator/publish/orchestrator-status-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-status-builders.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
+*마지막 갱신: 2026-08-07*

@@ -19,7 +19,7 @@
   아래 "LLM이 맡는 역할"의 이름들(reporter·editor 등)도 같은 비유에서 왔습니다.
 - **candidate(후보)** — 수집한 뉴스 항목 하나입니다. 아직 기사가 아니라 기사가 될 수도 있는 재료입니다.
 - **source(출처)** — 뉴스를 긁어오는 곳입니다. 어디를 볼지는 `src/shared/data/news-sources.json`
-  (source registry)에 68개가 적혀 있습니다.
+  (source registry)에 69개가 적혀 있습니다. 그중 3개는 꺼져 있어 실제로 수집하는 곳은 66개입니다.
 - **artifact(산출물)** — 각 단계가 남기는 파일입니다. **사람이 검토하라고** 남기는 것이 핵심입니다.
   기사 본문뿐 아니라 "왜 이렇게 골랐는지" 같은 리포트도 포함합니다.
 - **결정론적(deterministic)** — 같은 입력이면 늘 같은 결과가 나온다는 뜻입니다.
@@ -110,4 +110,4 @@
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
-*마지막 갱신: 2026-07-30*
+*마지막 갱신: 2026-08-07*

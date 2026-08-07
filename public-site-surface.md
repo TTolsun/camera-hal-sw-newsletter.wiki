@@ -30,7 +30,9 @@
 ### [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html)
 
 손으로 관리하는 아카이브 페이지입니다. `body.homepage` shell을 홈과 공유합니다.
-[newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)가 토픽 필터·정렬·페이지네이션을 렌더합니다.
+[newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)는 상태 정규화와 카드 HTML을 제공합니다.
+토픽 버튼·페이지네이션·그리드를 실제로 그리는 코드는 `archive.html`의 인라인 스크립트에 있습니다.
+한 페이지 12개(`ARCHIVE_PAGE_SIZE`)라는 값도 거기에 있습니다.
 
 ### `articles/newsletters/<id>/index.html`
 
@@ -52,6 +54,9 @@
 - 타이포 — Pretendard(jsdelivr CDN).
 - 캔버스 — 흰색과 파치먼트(`#f5f5f7`).
 - 액센트 — **단일 blue `#0066cc` 하나뿐**입니다. hover는 `#0052a3`.
+- 텍스트 — 보조 텍스트 `--muted`와 3차 메타 `--text-tertiary`가 둘 다 `#6e6e73`입니다.
+  더 밝은 회색은 흰 배경과 파치먼트에서 WCAG AA 4.5:1을 못 넘기기 때문입니다.
+  두 층은 색이 아니라 크기와 트래킹으로 구분합니다. 값이 같아도 합치거나 alias 하지 마세요.
 - elevation — flat입니다. 장식 그라디언트도 하드 셰도우도 없습니다.
 - 셸 — 풀블리드 순백입니다. 페이지 배경은 `#ffffff`이고 프레임과 장식 그라디언트가 없습니다.
 
@@ -142,6 +147,8 @@ URL parity는 `assemble-site-url-parity.test.js`가 검증합니다.
 - 이슈 페이지 `.wrap` `min(100% - 44px, 760px)`.
 - issue-hero 단일 컬럼 — `grid-template-columns: 1fr`.
 - `.issue-story-number`·`.camera-hal-takeaway`.
+- `:root`의 `--text-tertiary` `#6e6e73` — 정렬 chevron은 data URI라 `var()`를 못 씁니다.
+  같은 값을 손으로 한 번 더 적어 두었고, 테스트가 토큰과 리터럴을 함께 잠급니다.
 
 잠기는 것은 값만이 아닙니다. 셀렉터 포맷까지 정확히 일치해야 합니다.
 예를 들어 `.newsletter-card,\n.archive-card`처럼 콤마 뒤 개행까지 맞아야 합니다.
@@ -192,7 +199,7 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
   지금의 weekly 생성도 매주 날짜 폴더와 주차 폴더를 같이 씁니다. 예를 들어 2026-07-27 생성은
   `2026-07-27/`에 `index.html`·`newsletter.md`를, `2026-W31/`에는 거기에 더해 `issue.json`까지
   썼습니다. 그래서 `issue.json`이 없는 날짜 폴더는 발행할 때마다 하나씩 늘어납니다
-  (2026-07-31 기준 43개 폴더 중 30개).
+  (2026-08-07 기준 46개 폴더 중 31개).
 
 관련 페이지: [[generator-render]], [[generator-validate]], [[generator-publish]], [[github-workflows]], [[weekly-newsletter-model]].
 
@@ -209,4 +216,4 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 
 ---
 **출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-07-31*
+*마지막 갱신: 2026-08-07*

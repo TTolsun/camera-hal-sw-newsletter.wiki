@@ -760,3 +760,45 @@
   아무 진단도 남기지 않아 효과 검증 불가).
 - 다음 ingest 제안: #837 수정이 머지되면 [[coverage-authority]]에 "재조정은 정본과 파생 요약을
   함께 갱신한다"를 한 문단으로 실을 가치. 지금 쓰면 코드보다 앞서므로 보류.
+
+## [2026-08-07] lint | #839–#841 델타 반영 — 7페이지 수정
+
+- 델타: 직전 항목 이후 커밋 3건. #839(coverage 재조정이 파생 요약까지 함께 갱신 + 강등·승급
+  provenance를 발행 상태에 기록), #840(3차 메타 텍스트를 WCAG AA 대비로 올림),
+  #841(release-class catch-up 레인이 아무것도 승급하지 않은 이유를 기록).
+- 기계 검사: verify.js 통과. lint.js가 전수 목록 위반 1건 적발
+  (#839가 추가한 reconciliation-status-coverage.test.js 누락). 수정 후 0 findings 재확인.
+- 의미 검사: 델타가 건드린 파일을 인용하는 9페이지를 표적 대조. 7 drift/needs-attention, 2 clean
+  ([[pipeline]], [[reason-codes-and-failure-modes]]는 델타 무관).
+- 예고했던 ingest 실행: [[coverage-authority]]에 "정본만 바꾸면 숫자가 어긋납니다" 절 신설.
+  재조정 목록에 파생 요약 갱신을 4번으로 넣고 뒤 항목을 재번호했다. diff를 담은
+  coverage-reconciliation.json이 커밋되지 않는다는 사실을 함께 적어, 왜 provenance를
+  generation-status.json에 남기는지가 근거로 이어지게 했다.
+  derived_from에 orchestrator-status-builders.js 추가.
+- 수정한 drift:
+  - [[generator-select]]: 레인이 아무것도 안 올린 주의 기록(`release_class_catch_up`)이 통째로
+    빠져 있었음. 사유 5종과 "승급 수는 레인 이름이 아니라 릴리스 채널로 센다"는 계약을 추가.
+    `reconcileCoverage`가 `selection_summary`도 함께 돌려준다는 점도 보강.
+  - [[generator-publish]]: 진입점을 "이 layer에서 가장 큰 파일"이라 단정했으나 실제 최대는
+    review-artifact-inventory.js(1,155줄 > 1,032줄)라 서열 주장을 뺌. 줄 수도 1,015→1,032 갱신.
+    coverage 재조정 배선에 파생 요약·provenance 2항목 추가. selection 진단이 selectionStatusExtra와
+    buildSelectionReport 두 곳을 통과해야 커밋된다는 사실을 상태·manifest 절에 추가.
+  - [[generator-test]]: 전수 목록에 reconciliation-status-coverage.test.js 추가.
+    직전 항목이 넣은 revert-… 줄이 정렬을 어겨 repair-… 와 순서 교정.
+  - [[public-site-surface]]: `--muted`와 `--text-tertiary`가 둘 다 #6e6e73이고 더 밝은 회색은
+    AA 4.5:1을 못 넘긴다는 사실, 그리고 chevron data URI가 같은 값을 손으로 한 번 더 적어
+    테스트가 둘을 함께 잠근다는 사실 추가. 아카이브 렌더 위치를 module에서 archive.html
+    인라인 스크립트로 정정(페이지네이션을 고치러 갈 파일이 달랐다). 폴더 수 43/30→46/31.
+  - [[glossary]]: source registry 68→69개, 그중 3개는 꺼져 있어 실제 수집은 66곳.
+  - [[review-pr-publish-flow]]: "어떤 단계도 main에 자동 발행하지 않는다"는 단정이 과했음.
+    자동 실행일 때 수집·소스 발굴 두 단계는 PR 없이 main에 push한다(01/02 workflow의
+    auto_mode 분기). 주장을 뉴스레터로 한정하고 두 단계의 직커밋을 명시.
+  - [[reason-codes-and-failure-modes]]: `inferReasonCode`를 pr-body 쪽이라고 가리켰으나 실제
+    정의는 shared/common/article-groups.js 한 곳뿐. 사유 코드 세 갈래의 주인을 각각 명시.
+- repo-level follow-up(wiki는 원본 미수정): coverage 재조정의 cap clamp가 impact 순으로
+  정렬한다고 코드에 적혀 있지만, `IMPACT_RANK`는 high/medium/low를 기대하는데 editorial-plan
+  프롬프트는 Direct Impact/Design Reference/Trend Watch/Exclude를 내보낸다. 두 어휘를
+  정규화하는 곳이 없어 impact 항이 사실상 무력하고 정렬이 deterministic_score 단독으로 접힌다.
+  wiki는 코드를 정확히 서술 중이므로 고치지 않았다. 코드 쪽 이슈감(#724/PR #766 이후 계속).
+- 다음 ingest 제안: 다음 주 실행에서 selection-report.json의 `release_class_catch_up` 값이
+  실제로 찍히는지 확인하고, 값이 쌓이면 [[generator-select]]의 레인 절에 실측 한 줄 추가.
