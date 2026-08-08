@@ -59,4 +59,3 @@
 **운영**
 
 - [AGENTS](AGENTS)
-- [log](log)

@@ -15,7 +15,14 @@
 
 - `overview.md` — 시스템 진입점.
 - `index.md` — 내용 카탈로그(카테고리별, 한 줄 요약 + 링크). ingest마다 갱신.
-- `log.md` — 시간순 append-only(`## [YYYY-MM-DD] ingest|query|lint | 대상`).
+- `log.md` — 시간순 append-only(`## [YYYY-MM-DD] ingest|query|lint | 대상`). 최근 항목만 두고
+  그보다 오래된 항목은 아래 아카이브로 옮긴다.
+- `log-archive/log-YYYY-MM.md` — `log.md`에서 옮겨온 지난 기록. **원문 그대로 옮기는 것은
+  수정·삭제가 아니므로 append-only 계약을 그대로 지킨다** — 옮기기 전후로 항목 텍스트는 한 글자도
+  달라지지 않으며, 옮긴 뒤에도 고치지 않는다. 회전은 `rotate-log.js`가 하고, 쓰기 전에 "원본 =
+  옮긴 항목 + 남긴 항목"을 확인해 어긋나면 아무것도 쓰지 않는다.
+- 운영 로그(`log.md`와 아카이브)는 콘텐츠 페이지가 아니다. lint의 frontmatter·링크 검사와 공개
+  GitHub Wiki 발행에서 빠진다(판정은 `scripts/vault-layout.js` 한 곳).
 - `entities/` — 무엇이 존재하는가(layer·모듈·상태저장소·워크플로) 1개당 1페이지.
 - `concepts/` — 어떤 아이디어·계약·정책인가 1개당 1페이지.
 - `sources/` — 어떤 원본을 읽었고 핵심이 무엇인가(원본 repo 경로 인용 필수).
