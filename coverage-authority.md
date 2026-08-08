@@ -126,10 +126,13 @@ editorial-plan에 넘기는 입력은 항상 shortlist 전체(selected + reserve
 호출부는 그 묶음을 통째로 반영합니다.
 필드를 하나씩 손으로 대입하지 않으니 같은 누락이 다시 생기지 않습니다.
 
-무엇이 떨어졌는지도 커밋되는 산출물에 남깁니다.
+무엇이 떨어졌는지도 남아야 합니다. 그런데 한동안 남지 않았습니다.
+
 diff를 담은 `coverage-reconciliation.json`은 저장소에 커밋되지 않습니다.
 그래서 발행 뒤에는 "결정론이 고른 다섯 건이 왜 네 건이 됐는지"를 되짚을 방법이 없었습니다.
-지금은 결정론 기준 그룹키와 재조정으로 강등·승급된 그룹키가 `generation-status.json`에 함께 실립니다.
+
+지금은 결정론 기준 그룹키와 재조정으로 강등·승급된 그룹키가
+커밋되는 `generation-status.json`에 함께 실립니다.
 
 이 기록은 위 등식에 참여하지 않습니다. 순수한 발자국입니다.
 editor가 스스로 선언한 강등 목록에 합치지 않습니다.
@@ -168,4 +171,4 @@ LLM이 내는 등급은 넷이지만, **이 기능은 `main_article`만 main으�
 
 ---
 **출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/generator/publish/orchestrator-status-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-status-builders.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-08-07*
+*마지막 갱신: 2026-08-08*

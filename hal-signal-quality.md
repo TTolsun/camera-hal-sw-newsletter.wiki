@@ -2,12 +2,18 @@
 
 기사가 사실이고 문장이 매끄러워도, 읽는 사람에게는 아무 쓸모가 없을 수 있습니다.
 
-"어떤 회사가 새 카메라 기능을 발표했다"는 문장은 틀린 데가 없습니다. 그런데 카메라 HAL을
-만지는 엔지니어가 이걸 읽고 나서 할 일이 생기지는 않습니다. 이 뉴스레터가 겪은 문제가 정확히
-그것이었습니다. 품질 검사는 통과하는데 정작 독자에게는 읽을 이유가 없는 기사가 섞였습니다.
+"어떤 회사가 새 카메라 기능을 발표했다."
 
-**HAL 신호 품질**은 그 간극을 재려고 만든 기준입니다. 묻는 것은 하나입니다. 이 기사가
-HAL 엔지니어에게 실제로 검토할 가치가 있는가.
+틀린 데가 없는 문장입니다.
+그런데 카메라 HAL을 만지는 엔지니어가 이걸 읽고 나서 할 일이 생기지는 않습니다.
+
+이 뉴스레터가 겪은 문제가 정확히 그것이었습니다.
+품질 검사는 통과하는데, 정작 독자에게는 읽을 이유가 없는 기사가 섞였습니다.
+
+**HAL 신호 품질**은 그 간극을 재려고 만든 기준입니다.
+
+묻는 것은 하나입니다.
+이 기사가 HAL 엔지니어에게 실제로 검토할 가치가 있는가.
 
 ## 무엇을 재는가
 
@@ -24,7 +30,7 @@ HAL 엔지니어에게 실제로 검토할 가치가 있는가.
 여기에 **capsule**이 하나 더 붙습니다. `hal_signal_capsule`은 독자가 바로 읽는 요약으로,
 왜 지금인지(`why_now`), 누가 봐야 하는지, 2주 안에 무엇을 확인해야 하는지를 담습니다.
 
-## 가장 중요한 것은 경계다
+## 가장 중요한 것은 경계입니다
 
 이 점수들을 보면 발행을 막는 관문처럼 보입니다. **아닙니다.**
 
@@ -40,10 +46,14 @@ HAL 신호 검사 자체는 **관측 전용**입니다. 품질 검사는 결과(
 - **품질 상태** — 품질 상태가 `PASS`가 아니면 발행 관문이 최종 발행을 막습니다. 이건 HAL 신호
   점수와 무관하게 원래 있던 관문입니다.
 
-이 경계가 왜 중요하냐면, 섞으면 둘 다 못 쓰게 되기 때문입니다. 관측 지표가 발행을 막기
-시작하면 지표를 낮게 주는 것이 손해가 되고, 그러면 지표가 실제를 반영하지 않게 됩니다.
-반대로 정말 필요한 강제(capsule)를 관측에 맡기면 아무도 채우지 않습니다. 그래서 재는 층과
-막는 층을 일부러 떼어 놓았습니다.
+이 경계가 왜 중요할까요. 섞으면 둘 다 못 쓰게 되기 때문입니다.
+
+관측 지표가 발행을 막기 시작하면, 지표를 낮게 주는 것이 손해가 됩니다.
+그러면 지표는 실제를 반영하지 않게 됩니다.
+
+반대로 정말 필요한 강제(capsule)를 관측에 맡기면 아무도 채우지 않습니다.
+
+그래서 재는 층과 막는 층을 일부러 떼어 놓았습니다.
 
 ## 어디에 흩어져 있는가
 
@@ -59,8 +69,10 @@ HAL 신호 검사 자체는 **관측 전용**입니다. 품질 검사는 결과(
   이건 사람이 손으로 돌리는 참고 도구입니다. 검증이 따르는 정본은 어디까지나 생성 단계가
   남긴 `hal-signal-quality-report.json/md`입니다.
 
-리포트에 필요한 입력이 없으면 그 부분을 `input_unavailable`로 적고, 선택 입력만 있는
-부분 리포트는 `WARN`과 `partial`로 표시합니다. 없는 것을 없다고 적는 쪽을 택한 것입니다.
+리포트에 필요한 입력이 없으면 그 부분을 `input_unavailable`로 적습니다.
+선택 입력만 있는 부분 리포트는 `WARN`과 `partial`로 표시합니다.
+
+없는 것을 없다고 적는 쪽을 택한 것입니다.
 
 ## 바뀌어 온 과정
 
@@ -77,4 +89,4 @@ HAL 신호 품질은 **점수가 아니라 질문**입니다. 재는 일과 막�
 
 ---
 **출처(repo 원본):** [docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md) · [src/generator/reporter/hal-signal-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/hal-signal-quality.js) · [src/generator/diagnostics/hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/hal-signal-quality-report.js) · [src/generator/publish/build-hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-hal-signal-quality-report.js) · [src/generator/editor/editor-output-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-output-contract.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/shared/tooling/cli/build-hal-signal-quality-scorecard.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/build-hal-signal-quality-scorecard.js)  
-*마지막 갱신: 2026-07-31*
+*마지막 갱신: 2026-08-08*
