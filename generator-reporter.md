@@ -58,6 +58,27 @@ public-article judge 프롬프트에는 desk-review 축 4개가 들어 있습니
 이 네 축은 **참고용(advisory)이라 발행을 막지 않습니다**(severity P3). 판단할 근거가 부족하면 보수적으로
 통과시킵니다(#725). judge와 repair를 어디서 불러 쓰는지는 [[generator-publish]]를 보세요.
 
+### 서사형 본문(body_markdown) 검사기 — 아직 배선 안 됨
+
+[public-body-markdown.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-body-markdown.js)는 기사 본문을
+문단 배열이 아니라 **markdown 문자열 하나**로 받는 새 방식을 위한 모듈입니다. 파싱·정규화·lint를
+한곳에 모아 둡니다.
+
+허용하는 문법이 아주 좁습니다. `### `로 시작하는 소제목 줄과 평문 문단 줄만 통과합니다.
+금지 패턴에 안 걸려도 markdown 특수문자(백틱, `*`, `[`, `]`, `<`, `>`, `~`, `|`)가 남아 있으면
+거부합니다. 이 마감 규칙이 있어야 미리 열거하지 못한 문법까지 자동으로 막힙니다.
+`_`만은 허용합니다 — `__u32`, `v4l2_subdev_format` 같은 커널 uAPI 식별자에 쓰이기 때문입니다.
+
+정규화는 기존 경로(`compactText`/`normalizeStringArray`)를 절대 쓰지 않습니다. `compactText`는
+개행을 지워 문단 경계를 부수고, `normalizeStringArray`는 대소문자만 다른 같은 소제목을 조용히
+버립니다. 둘 다 이 방식에서는 내용을 왜곡합니다.
+
+**중요**: 이 모듈은 지금 아무 데도 연결돼 있지 않습니다. 실제 발행을 막는 본문 게이트는 여전히
+[public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js) 쪽입니다.
+연결 작업은 이후 단계에서 순차적으로 진행합니다. 전환 설계 정본은
+[2026-08-09-story-contract-v2-longblack-design.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md)
+입니다.
+
 ### weekly 정체성
 
 [weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)는 ISO-week identity, week 경계,
@@ -92,6 +113,7 @@ CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다
 - [news-summary-cache.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/news-summary-cache.js)
 - [newsletter-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/newsletter-prompts.js)
 - [public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)
+- [public-body-markdown.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-body-markdown.js)
 - [public-prose-leakage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-prose-leakage.js)
 - [source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js)
 - [source-fact-bundle.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-fact-bundle.js)
@@ -101,5 +123,5 @@ CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다
 - [weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)
 
 ---
-**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/)  
-*마지막 갱신: 2026-07-16*
+**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md)  
+*마지막 갱신: 2026-08-09*

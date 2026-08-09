@@ -102,6 +102,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [markdown.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/common/markdown.test.js)
 - [news-summary-cache.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/common/news-summary-cache.test.js)
 - [public-article-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/common/public-article-contract.test.js)
+- [public-body-markdown.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/common/public-body-markdown.test.js)
 - [section-identity.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/common/section-identity.test.js)
 - [status-format.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/common/status-format.test.js)
 - [weekly-article-limits.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/common/weekly-article-limits.test.js)
@@ -154,4 +155,4 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-08-07*
+*마지막 갱신: 2026-08-09*
