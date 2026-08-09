@@ -114,6 +114,14 @@ provider마다 요청·응답 모양이 다릅니다. 그 차이는
 그래서 재시도하지 않고 **"schema가 모델 한계를 넘었다"는 schema 어긋남으로 즉시
 보고합니다**(#652).
 
+이 한계는 공표된 수치가 없어서 코드를 읽어 예측할 수 없고, 모델이 업데이트되면 조용히
+달라집니다. 그래서 editor 스키마를 늘릴 때는 `npm run check:editor-schema-acceptance`로
+직접 재 봅니다. 이 도구는 editor 단계로 라우팅되는 모델들에 현재 스키마로 한 번씩 호출해
+수용 여부를 기록하며, 판정에는 위와 **같은 `isSchemaComplexityError`를 그대로 씁니다** —
+도구와 실제 발행이 다른 기준으로 판단하면 안 되기 때문입니다. 일시 장애나 잘못된 키는
+"거부"가 아니라 "확인 못 함"으로 따로 셉니다. 실행 경로는 [[github-workflows]]의
+schema-01 절을 보세요.
+
 ## 남는 이야기
 
 이 페이지의 세 장치는 결국 같은 자리를 지킵니다.
@@ -130,4 +138,4 @@ Pro 이름을 실행 시점에 거부하는 것,
 
 ---
 **출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-08-09*

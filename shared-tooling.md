@@ -37,6 +37,7 @@
 - [check-text-encoding.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/check-text-encoding.js)
 - [build-hal-signal-quality-scorecard.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/build-hal-signal-quality-scorecard.js)
 - [check-artifact-retention.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/check-artifact-retention.js)
+- [check-editor-schema-acceptance.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/check-editor-schema-acceptance.js)
 - [doctor-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/doctor-config.js)
 - [report-cleanup-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/report-cleanup-candidates.js)
 - [run-node-tests.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/run-node-tests.js)
@@ -56,4 +57,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/tooling/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-08-09*

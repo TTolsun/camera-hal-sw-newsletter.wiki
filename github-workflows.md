@@ -3,7 +3,8 @@
 뉴스레터를 만드는 일을 **자동으로 돌려 주는 스크립트들**입니다. GitHub가 정해진 시각에 실행하거나,
 사람이 버튼을 눌러 실행합니다.
 
-`.github/workflows/`에는 여섯 개가 있습니다. newsroom PR 워크플로 4개와, 검증·배포 워크플로 2개입니다.
+`.github/workflows/`에는 일곱 개가 있습니다. newsroom PR 워크플로 4개, 검증·배포 워크플로 2개,
+그리고 사람이 필요할 때만 돌리는 스키마 수용 실측 워크플로 1개입니다.
 
 ## 스케줄 오케스트레이터 (00)
 
@@ -77,6 +78,20 @@ committed site state만 보고 blocking으로 동작해, 발행상태가 어긋�
 
 그래서 실제 GitHub Pages에 보이는 것은 **항상 merge된 `main` 기준**입니다.
 
+## 스키마 수용 실측 워크플로 (schema-01)
+
+[schema-01-editor-acceptance.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/schema-01-editor-acceptance.yml)은
+사람이 버튼을 눌러야만 도는 워크플로입니다. editor 단계가 쓰는 모델들이 지금의 응답 스키마를
+실제로 받아주는지 라이브로 잽니다(`npm run check:editor-schema-acceptance`).
+
+Gemini는 응답 스키마의 상태 수가 많으면 호출 자체를 거부하는데, 그 한계는 공표된 수치가 없어
+코드를 읽어 예측할 수 없습니다([[llm-provider-operation]] 참고). 그래서 스키마를 늘릴 때는
+이 워크플로를 한 번 돌려 확인합니다.
+
+자동으로 돌지 않는 이유가 있습니다. 매 PR에서 돌리면 스키마와 무관한 변경에도 LLM 호출 비용이
+붙고, 모델 쪽 일시 장애 때문에 관계없는 PR이 막힙니다. 러너가 오래 묶이지 않도록 job에
+15분 상한과 중복 실행 취소를 걸어 뒀습니다.
+
 ## 바뀌어 온 과정
 
 - daily에서 weekly로 전환됐습니다. 실제 cadence는 주 1회입니다. (#574)
@@ -84,5 +99,5 @@ committed site state만 보고 blocking으로 동작해, 발행상태가 어긋�
 - 발행상태 검증기 3개가 site-01에 추가됐습니다. (#712)
 
 ---
-**출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml)  
-*마지막 갱신: 2026-07-16*
+**출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml) · [.github/workflows/schema-01-editor-acceptance.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/schema-01-editor-acceptance.yml)  
+*마지막 갱신: 2026-08-09*

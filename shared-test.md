@@ -57,6 +57,7 @@
 - [policy-docs.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/policy-docs.test.js)
 - [repo-hygiene.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/repo-hygiene.test.js)
 - [text-encoding.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/text-encoding.test.js)
+- [editor-schema-acceptance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/editor-schema-acceptance.test.js)
 - [report-cleanup-candidates-unparseable.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/report-cleanup-candidates-unparseable.test.js)
 - [write-newsroom-workflow-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/write-newsroom-workflow-summary.test.js)
 - [aosp-camera-scope.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-camera-scope.test.js)
@@ -125,4 +126,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-08-07*
+*마지막 갱신: 2026-08-09*

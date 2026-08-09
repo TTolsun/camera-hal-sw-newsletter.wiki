@@ -40,6 +40,24 @@
 대체합니다. 이것은 **기사 이미지를 아무 URL로나 바꾸지 않는다**는 계약과 일치합니다
 ([[publish-safety-contract]]).
 
+## 출처 캡션은 출처에서 온 그림에만 붙습니다
+
+기사 그림 아래에는 `이미지: [출처 제목](출처 URL)` 형태의 캡션이 붙습니다. 그런데 **로컬
+fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에서도 오지 않았기 때문입니다. 붙이면
+그 기사에서 가져온 그림처럼 보입니다.
+
+판정 기준은 **최종적으로 렌더되는 경로**입니다(`isFallbackImagePath`, [[shared]]의
+`render/image-candidates.js`). `resolvedImage.usedFallback` 플래그는 쓰지 않습니다. 이유가
+둘입니다. 첫째, 플래그가 false인데 경로는 이미 fallback인 발행물이 실재합니다. 둘째, 렌더
+결과만 보는 품질 게이트는 경로로 판정할 수밖에 없어서, 렌더러만 플래그를 더 보면 두 층의
+답이 갈립니다.
+
+품질 게이트는 이 규칙을 **양방향으로** 검사합니다([[generator-quality]]의
+`rendered-issue-structure.js`). 출처에서 온 그림에는 캡션 출처 링크를 요구하고, fallback
+그림에 출처 캡션이 붙어 있으면 거꾸로 막습니다. 한쪽만 검사하면 가짜 출처가 다시 생겨도
+게이트가 통과시킵니다. 단 금지 방향은 발행 대상 호에만 적용합니다 — 이 규칙이 생기기 전에
+발행된 호에는 이미 그 캡션이 들어 있어, 전체에 적용하면 내용과 무관한 PR까지 막힙니다.
+
 ## 이미지 audit과 메타데이터
 
 - `newsletter-image-audit.js` — image candidate를 content-type·크기·tracking/logo 패턴 등으로
@@ -77,4 +95,4 @@
 
 ---
 **출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-08-09*
