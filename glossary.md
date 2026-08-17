@@ -81,8 +81,14 @@
 
 ## 발행 상태
 
-- **quality gate** — 발행해도 되는지 판정하는 관문입니다. 점수로 자르지 않고,
-  안전 조건을 모두 만족하는지 보는 **참/거짓 판정**입니다.
+- **quality gate** — 발행해도 되는지 판정하는 관문입니다. **층이 둘이라 헷갈리기 쉽습니다.**
+  - **발행 판정**(quality report의 `status`)은 점수로 자르지 않습니다. `hardFailConditions`를
+    하나라도 건드리면 막는 **참/거짓 판정**입니다(출처 없는 기사, source binding 실패,
+    dated evidence 누락 등). 글이 쓸 만한지는 fact-checker가 판정하고 숫자 임계를 쓰지 않습니다.
+    ([[quality-gate-llm-handoff]])
+  - **발행된 결과를 다시 검사하는 `validate:quality`는 점수도 봅니다.**
+    `qualityGatePolicy.threshold`(현재 60)보다 낮거나 `status`가 `PASS`가 아니면 실패입니다.
+    "점수를 안 쓴다"는 말은 앞의 층에만 해당합니다.
 - **publish_ready / final_publish_ready** — 발행 가능 판정입니다. 뒤엣것이 최종입니다.
 - **PUBLISH_READY / REVIEW_ONLY_PUBLIC_CREATED / DIAGNOSTICS_ONLY /
   DIAGNOSTICS_ONLY_BUT_KEEP_EXISTING_PUBLIC** — 공개 상태 분류값입니다.
@@ -109,5 +115,5 @@
 관련: [[overview]], [[pipeline]], [[deterministic-selection-vs-llm]], [[publish-safety-contract]], [[config-driven-policy]].
 
 ---
-**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
-*마지막 갱신: 2026-08-07*
+**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/validate/validate-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
+*마지막 갱신: 2026-08-16*

@@ -62,9 +62,14 @@
 - [write-newsroom-workflow-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/write-newsroom-workflow-summary.test.js)
 - [aosp-camera-scope.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-camera-scope.test.js)
 - [aosp-release-camera-changes.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-release-camera-changes.test.js)
+- [camera-its-release-note-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/camera-its-release-note-evidence.test.js)
 - [candidate-cap.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-cap.test.js)
+- [collect-artifact-write-order.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collect-artifact-write-order.test.js)
 - [collection-intent.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collection-intent.test.js)
 - [collector-relevance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collector-relevance.test.js)
+- [deep-dive-topic-accrual.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/deep-dive-topic-accrual.test.js)
+- [deep-dive-topic-queue.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/deep-dive-topic-queue.test.js)
+- [devsite-feature-page-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/devsite-feature-page-evidence.test.js)
 - [evidence-vendor-isp-component.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/evidence-vendor-isp-component.test.js)
 - [followed-source-item-resolvers.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/followed-source-item-resolvers.test.js)
 - [gemini-source-discovery.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/gemini-source-discovery.test.js)
@@ -72,6 +77,7 @@
 - [lore-collection-window.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-collection-window.test.js)
 - [lore-series-collapse.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-series-collapse.test.js)
 - [lore-thread-inreplyto.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-thread-inreplyto.test.js)
+- [mediatek-security-bulletin.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/mediatek-security-bulletin.test.js)
 - [outgoing-link-preservation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/outgoing-link-preservation.test.js)
 - [patchwork-libcamera-patches.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/patchwork-libcamera-patches.test.js)
 - [patchwork-seriesid-normalization.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/patchwork-seriesid-normalization.test.js)
@@ -80,9 +86,11 @@
 - [security-bulletin-cve.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/security-bulletin-cve.test.js)
 - [series-reroll-collapse.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/series-reroll-collapse.test.js)
 - [source-item-parsers.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-item-parsers.test.js)
+- [source-monitor-page-extracts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-monitor-page-extracts.test.js)
 - [source-monitor.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-monitor.test.js)
 - [source-quality-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-quality-classifier.test.js)
 - [article-groups.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/article-groups.test.js)
+- [coverage-authority-accounting.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/coverage-authority-accounting.test.js)
 - [candidate-artifacts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/candidate-artifacts.test.js)
 - [date-signals.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/date-signals.test.js)
 - [editorial-plan-routing.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/editorial-plan-routing.test.js)
@@ -126,4 +134,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-08-09*
+*마지막 갱신: 2026-08-16*

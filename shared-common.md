@@ -35,6 +35,19 @@
 `source-identity.js`·`article-identity.js`·`value-coercion.js`·`date-signals.js` 등이 있습니다. 다른 모듈이
 공유하는 순수 유틸입니다. 식별과 정규화를 어디서나 같은 방식으로 하려고 여기 모아둡니다.
 
+## 기사 계약 버전 표 — 왜 shared에 있나
+
+기사 하나에는 계약 버전을 알려주는 표식이 셋 있습니다. 호 전체에 붙는 `public_contract_version`
+(`story-v1` 같은 문자열), 같은 호의 `generation_contract_version`(숫자), 기사마다 붙는
+`story_contract_version`(숫자)입니다. 셋은 **항상 같은 버전을 가리켜야 합니다.** 하나라도 다르면
+그 산출물이 어느 계약으로 만들어졌는지 판정할 수 없습니다.
+
+[story-contract-version.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/story-contract-version.js)가 이 대응표를 갖습니다.
+표를 여기(shared)에 둔 이유는 두 곳이 같은 표를 봐야 하기 때문입니다 — 계약 검증은
+[[generator-reporter]]에 있고 도메인 정규화는 [[shared-domain]]에 있는데, shared는 generator를
+가져다 쓸 수 없습니다(`check:layer-direction`). 표를 양쪽에 복사하면 한쪽만 고쳐지는 어긋남이
+생깁니다.
+
 ## patch 시리즈를 대표 하나로 묶기
 
 [article-groups.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/article-groups.js)가 patch 시리즈의 그룹 키를 만듭니다.
@@ -77,9 +90,10 @@
 - [source-identity.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/source-identity.js)
 - [source-url-key.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/source-url-key.js)
 - [status-format.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/status-format.js)
+- [story-contract-version.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/story-contract-version.js)
 - [text.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/text.js)
 - [value-coercion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/value-coercion.js)
 
 ---
 **출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/)  
-*마지막 갱신: 2026-07-29*
+*마지막 갱신: 2026-08-10*

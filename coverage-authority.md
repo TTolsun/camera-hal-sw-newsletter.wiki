@@ -103,6 +103,22 @@ editor·fact-check·repair·completion·judge는 전부 reporter 선택 capsule�
 
 게이트는 A를 통과시켰는데 독자는 B를 읽는 셈이죠.
 
+같은 부류의 누락이 한 번 더 있었습니다.
+
+editor에게는 기사 재료 말고 **배경 설명**도 함께 넘어갑니다.
+그 배경 설명은 재조정 전 집합으로 만들어집니다.
+그대로 넘기면 editor는 재조정에서 빠진 기사까지 자기가 다뤄야 할 대상으로 읽고,
+"이건 뺐습니다"라고 스스로 선언합니다.
+그 선언은 편성에 없는 기사에 대한 것이라 뒷단 셈이 어긋납니다.
+
+그래서 editor를 부르는 자리에서 배경 설명을 재조정된 main 집합으로 좁힙니다
+([gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js)의
+`filterBackgroundContextToSelected`).
+
+좁히기는 **그 인자에만** 겁니다.
+공유 변수를 덮어쓰면 뒤 단계에서 예비 후보를 기사로 올릴 때 그 후보의 배경이 사라집니다.
+산출물에도 좁히기 전 원본을 그대로 남깁니다.
+
 그리고 재조정의 입력은 언제나 손대지 않은 결정론 기준값(`primary_selected_articles`)입니다.
 그래서 재시도해도 결과가 누적되지 않습니다(retry-idempotent).
 
@@ -131,8 +147,16 @@ editorial-plan에 넘기는 입력은 항상 shortlist 전체(selected + reserve
 diff를 담은 `coverage-reconciliation.json`은 저장소에 커밋되지 않습니다.
 그래서 발행 뒤에는 "결정론이 고른 다섯 건이 왜 네 건이 됐는지"를 되짚을 방법이 없었습니다.
 
-지금은 결정론 기준 그룹키와 재조정으로 강등·승급된 그룹키가
+지금은 결정론이 고른 그룹키와, 재조정으로 강등·승급된 그룹키가
 커밋되는 `generation-status.json`에 함께 실립니다.
+
+키만으로는 "왜 빠졌나"에 답하지 못합니다.
+그래서 강등된 그룹에는 **사유도 같이** 실립니다 —
+그 그룹에서 빠진 후보마다 LLM이 매긴 등급(`coverage_decision`)과 사유 코드(`reason_code`)가 따라갑니다.
+
+사유를 후보 안에 붙여 두는 데는 이유가 있습니다.
+사유와 후보를 각각 따로 배열로 만들면 둘이 독립적으로 걸러지다가 짝이 어긋납니다.
+길이가 우연히 맞는 날에는 뒤집힌 짝이 조용히 남습니다.
 
 이 기록은 위 등식에 참여하지 않습니다. 순수한 발자국입니다.
 editor가 스스로 선언한 강등 목록에 합치지 않습니다.
@@ -170,5 +194,5 @@ LLM이 내는 등급은 넷이지만, **이 기능은 `main_article`만 main으�
 관련: [[deterministic-selection-vs-llm]], [[generator-select]], [[generator-publish]], [[publish-safety-contract]], [[config-driven-policy]].
 
 ---
-**출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/generator/publish/orchestrator-status-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-status-builders.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-08-08*
+**출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/generator/publish/orchestrator-status-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-status-builders.js) · [src/generator/reporter/background-context.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/background-context.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
+*마지막 갱신: 2026-08-17*

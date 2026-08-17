@@ -14,12 +14,28 @@
   AOSP 카메라 문서에 더해 Camera ITS 문서 페이지도 봅니다 (#823).
   devsite 꼬리글의 "Last updated" 날짜를 연도만 잡아 매년 1월 1일로 둔갑시키던 추출 버그도
   같이 고쳤습니다 — 이제 문구 뒤 전체 구간을 날짜 매처에 넘겨 온전한 날짜를 뽑습니다 (#823).
+- **Camera ITS 릴리스 노트 증거** —
+  [camera-its-release-note-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/camera-its-release-note-evidence.js)가
+  릴리스 노트 페이지에서 내용을 뽑고, 직전 관측과 섹션 단위로 비교해 **이번에 바뀐 부분만** 증거로
+  만듭니다. 모니터는 "언제 바뀌었나"는 알지만 후보에 자리표시자만 넣고, 수집 파서는 내용은 읽어도
+  변화 여부를 모릅니다. 그래서 판정은 모니터에 두고 이 모듈은 내용 추출과 비교만 맡습니다.
+  순환 의존을 피하려고 모니터·파서 어느 쪽에도 의존하지 않습니다.
 - **source 품질 분류** — `source-quality-classifier.js`가 source 품질을 분류합니다.
 - **parser** — source 유형마다 파서가 다릅니다. `source-item-parsers.js`·
   `news-source-section-resolver.js`·`versioned-release-row.js`·
   [libcamera-release-announcements.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/libcamera-release-announcements.js) 등이 있습니다.
-- **보안 게시판** — [security-bulletin-cve.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-cve.js)가 Android
-  Security Bulletin 월별 페이지를 따라가, 카메라/미디어 CVE를 CVE별 후보로 만듭니다.
+- **보안 게시판** — 게시판 두 곳을 봅니다.
+  [security-bulletin-cve.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-cve.js)는 Android Security
+  Bulletin 월별 페이지를, [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)는
+  MediaTek 제품 보안 게시판 월별 페이지를 따라가 카메라/이미징 CVE를 CVE별 후보로 만듭니다.
+  표 구조는 서로 다릅니다. Android는 CVE 한 건이 한 행인 컬럼 표이고, MediaTek은 CVE 하나당 표 하나에
+  각 행이 라벨/값 쌍입니다. 그래서 표 파서만 따로 두고,
+  **"무엇을 카메라로 볼 것인가"와 "어느 심각도부터 실을 것인가"는**
+  [security-bulletin-shared.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-shared.js) **한 곳에서만
+  정합니다.** 두 모듈에 각자 두면 한쪽만 고쳐도 다른 쪽 수집 결과가 말없이 달라지기 때문입니다.
+  단 어휘를 공유해도 패턴에 넣는 필드는 리졸버마다 다릅니다. Android는 section·component·type·
+  References href를, MediaTek은 subcomponent·CWE·description을 넣습니다. 그래서 토큰을 하나 추가해도
+  한쪽에서만 발동할 수 있습니다.
 
 ## 인덱스 페이지만 있는 소스 따라가기 (followed-source 리졸버)
 
@@ -30,9 +46,10 @@
 맡습니다. `source.id` 기준 레지스트리 테이블로 소스마다 맞는 리졸버를 디스패치한 뒤, 링크를 따라가
 날짜가 있는(dated) 후보를 만듭니다. 새 리졸버를 붙일 때는 테이블에 항목만 추가하면 됩니다(OCP).
 
-등록된 소스는 다섯입니다.
+등록된 소스는 여섯입니다.
 
 - `android-security-bulletin`
+- [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)
 - `libcamera-release-announcements`
 - [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)
 - [patchwork-libcamera-patches.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/patchwork-libcamera-patches.js)
@@ -116,16 +133,24 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 ## 구성 파일
 
 - [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
+- [camera-its-release-note-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/camera-its-release-note-evidence.js)
 - [collection-intent.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/collection-intent.js)
+- [deep-dive-topic-accrual.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/deep-dive-topic-accrual.js)
+- [deep-dive-topic-queue.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/deep-dive-topic-queue.js)
+- [devsite-feature-page-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/devsite-feature-page-evidence.js)
+- [document-section-extractors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/document-section-extractors.js)
+- [document-section-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/document-section-parsing.js)
 - [followed-source-item-resolvers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/followed-source-item-resolvers.js)
 - [libcamera-release-announcements.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/libcamera-release-announcements.js)
 - [linked-release-note-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/linked-release-note-evidence.js)
+- [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)
 - [news-source-section-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/news-source-section-resolver.js)
 - [outgoing-links.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/outgoing-links.js)
 - [patchwork-libcamera-patches.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/patchwork-libcamera-patches.js)
 - [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)
 - [roundup-child-topic-extractor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/roundup-child-topic-extractor.js)
 - [security-bulletin-cve.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-cve.js)
+- [security-bulletin-shared.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-shared.js)
 - [source-intelligence-utils.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-intelligence-utils.js)
 - [source-item-parsers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-item-parsers.js)
 - [source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js)
@@ -134,4 +159,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-08-07*
+*마지막 갱신: 2026-08-16*
