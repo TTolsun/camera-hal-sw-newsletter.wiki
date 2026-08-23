@@ -46,7 +46,7 @@
 맡습니다. `source.id` 기준 레지스트리 테이블로 소스마다 맞는 리졸버를 디스패치한 뒤, 링크를 따라가
 날짜가 있는(dated) 후보를 만듭니다. 새 리졸버를 붙일 때는 테이블에 항목만 추가하면 됩니다(OCP).
 
-등록된 소스는 여섯입니다.
+등록된 소스는 여덟입니다.
 
 - `android-security-bulletin`
 - [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)
@@ -54,8 +54,17 @@
 - [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)
 - [patchwork-libcamera-patches.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/patchwork-libcamera-patches.js)
 - [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
+- `claude-blog`
+- `anthropic-news`
 
-뒤의 셋은 사연이 있어서 따로 설명합니다.
+raspberrypi·patchwork·aosp 셋은 사연이 있어서 따로 설명합니다.
+
+`claude-blog`와 `anthropic-news`는 둘 다
+[dated-article-index-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-index-resolver.js)를 쓰고
+`pathPrefix`·`origin`만 다릅니다. 아래 "목록에 날짜가 함께 있는 기사 소스" 절에서 설명합니다.
+이 둘은 레지스트리 항목에 `requiresFetchClient: true` 표식이 붙습니다. 개별 기사를 따라가려면
+아래 bounded fetch client가 있어야 하는데, 이 표식이 곧 수집 CLI가 그 client를 만들어 넘기는
+조건입니다. 소스 id 목록을 다른 파일에 또 두면 등록만 하고 배선을 빠뜨려 조용히 0건이 됩니다.
 
 ### Raspberry Pi libcamera 릴리스
 
@@ -120,6 +129,121 @@ patchwork 후보는 URL이나 message-id로 시리즈를 묶을 수 없어서, R
 건수를 **하한**으로 낮춰 말합니다. 집계를 전체 건수인 척하지 않습니다. 수집 창은 파이프라인이 준
 `now`와 `lookbackDays`에서 파생하고, 창 밖이면 조회 자체를 하지 않습니다 (#836).
 
+## 목록에 날짜가 함께 있는 기사 소스 (dated-article 리졸버)
+
+Claude Blog(`/blog`)와 Anthropic News(`/news`)는 목록 페이지에 기사 링크와 발행일이 함께 있습니다.
+그래서 목록에서 (링크, 날짜) 쌍을 읽고, 그 링크를 따라가 개별 기사 페이지에서 날짜를 한 번 더
+확인한 뒤에만 후보를 만듭니다. 목록 URL 자체는 후보가 되지 않습니다 (#943).
+
+일은 네 파일로 나뉩니다.
+
+### 목록 카드 읽기
+
+[dated-article-card-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-card-parsing.js)가 목록
+HTML에서 (기사 slug, 발행일) 쌍을 뽑습니다.
+
+링크에서 가까운 날짜를 집으면 옆 카드 날짜를 훔쳐 옵니다. 실측으로 Claude Blog는 날짜가 링크 앞에,
+Anthropic News는 뒤에 오기도 해서 거리 부호까지 뒤집힙니다. 그래서 거리 대신 **카드 블록**을
+경계로 씁니다. 여는 태그부터 짝이 맞는 닫는 태그까지 깊이를 세어 자르고, 그 안에서만 slug와 날짜를
+찾습니다.
+
+카드 하나가 지켜야 할 것이 넷이고, 하나라도 깨지면 그 카드를 버립니다.
+
+1. 블록 경계가 닫힌다.
+2. 블록 안 기사 slug가 정확히 하나다.
+3. 블록 안 날짜가 정확히 하나이고 달력에 있는 날이다.
+4. 같은 slug의 사본들이 같은 날짜를 말한다.
+
+`datedArticleCardCollectionFailure`는 한 건도 못 뽑은 경우를 따로 봅니다. **0건은 "이번 주 신규
+없음"이 아니라 수집 실패입니다.** 사이트가 링크 표기를 바꾸면 미해결 slug 목록이 텅 빈 채 깨끗해
+보이므로, 남은 slug가 아니라 뽑아낸 카드 수 자체를 판정 근거로 씁니다.
+
+### 개별 기사 페이지 읽기
+
+[dated-article-page-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-page-parsing.js)가 기사
+페이지에서 정본(canonical) URL과 발행일을 읽습니다. 날짜 신호는 둘입니다. 제목(h1) 다음부터 첫
+소제목 직전까지 구간의 가시 날짜, 그리고 JSON-LD의 `datePublished`입니다.
+
+- 두 신호를 서로 메우지 않습니다. 어느 쪽이 없었는지가 그대로 보여야 소스가 조용히 바뀐 것을
+  나중에 알아챕니다.
+- 두 값이 다르면 날짜를 비웁니다(`date_conflict`).
+- `dateModified`는 쓰지 않습니다. 재발행일이 발행일로 둔갑합니다.
+
+Claude Blog에는 JSON-LD가 있고 Anthropic News에는 없습니다. 한쪽 신호만 믿는 구현은 나머지 한
+소스에서 구조적으로 0건이 됩니다.
+
+### 바이트 예산을 지키는 fetch
+
+[bounded-fetch-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/bounded-fetch-client.js)는 상한까지만 읽고
+스트림을 끊습니다.
+
+- 기사 하나 750KB, 목록 페이지 1536KB, 한 소스 실행 전체 6MB.
+- 상한에 걸리면 본문을 빈 문자열로 만듭니다. 잘린 본문을 파싱하지 못하게 구조로 막습니다.
+- 재시도는 429·5xx에만 1회입니다. 네트워크 오류와 timeout은 재시도하지 않습니다.
+- 실패한 시도가 이미 받은 바이트도 예산에서 뺍니다. 이 값을 잃으면 실패가 잦은 호스트에서 소스
+  누적 상한이 사실상 무제한이 됩니다.
+
+세는 바이트는 압축을 푼 뒤 크기입니다(실측: 회선 108,489바이트가 해제 후 557,949바이트).
+상한은 파싱 대상 크기의 상한이지 회선 바이트의 상한이 아닙니다.
+
+### 흐름 조립과 판정 순서
+
+[dated-article-index-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-index-resolver.js)가 위
+셋을 이어 붙입니다. 목록 → 카드 → 창 분류 → 우선순위 → 기사 fetch → 페이지 파싱 → 후보 순입니다.
+두 소스의 차이는 `pathPrefix`와 `origin` 설정으로만 받습니다.
+
+- 최근 7일 카드를 먼저 큐에 넣고, 그다음 8일~lookback 구간을 넣습니다.
+- 같은 구간 안에서는 slug의 workflow 신호(build·test·CI·log·agent 같은 어휘) 점수로 순서를
+  가릅니다. 실행당 8건만 가져오는데 라이브 목록은 창 안이 21건이라, 문서 순서만 쓰면 컷 바로 밖에
+  있는 글이 매주 조용히 사라집니다.
+- 상한 때문에 못 가져온 건수는 사건이 아니라 소스별 카운터로 남깁니다. 상한 도달은 정상입니다.
+
+**판정 순서를 바꾸면 안 됩니다.** 예산 초과를 먼저 보고, 그다음 fetch 실패, 그다음 canonical
+일치, 마지막이 날짜입니다. 상한에 걸린 2xx는 `ok`가 false라서, 순서를 뒤집으면 예산 초과가 fetch
+실패로 둔갑합니다.
+
+날짜는 이렇게 정합니다.
+
+1. 페이지 자기 안에서 날짜가 갈렸으면 그 카드를 버립니다. 페이지가 스스로 못 믿겠다고 말한 것을
+   목록 날짜로 메우면, 자기모순인 페이지가 신뢰도 높은 후보로 세탁됩니다.
+2. 페이지가 날짜를 주면 그 값을 씁니다. 단 목록 날짜와 다르면 버립니다.
+3. 페이지가 날짜를 못 줄 때만 목록 날짜로 메웁니다(`release_row_date`). canonical이 이미 일치한
+   경우에 한합니다.
+
+**fetch가 실패한 기사는 목록 날짜로 대신 만들지 않습니다.** 목록 날짜만으로는 후보를 묶을 근거가
+없습니다.
+
+진단 어휘는 닫혀 있습니다. `skipped_index_budget`·`skipped_article_budget`·`article_fetch_failed`·
+`recent_window_budget_exhausted`·`fail_closed`·`index_collection_failed` 여섯이고, 정본은 이
+파일입니다. 수집 CLI가 같은 목록을 따로 들고 있으면 새 kind가 생겼을 때 사건은 나는데 요약 집계는
+조용히 0으로 남습니다.
+
+## 지난주에 미뤄둔 후보 이어받기 (carry-forward)
+
+[carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js)는 직전 주 정기 실행이 남긴
+`not_yet_eligible` 후보를 이번 수집 풀에 합류시킵니다. 대상 주 경계 밖이라 지난 호에는 쓸 수 없던
+후보입니다. 대상 주를 정하는 계산은 [[shared-common]]의 coverage-week.js에 있습니다.
+
+- 원천은 `articles/content/collected-news/*/merged-candidates.json` 중 직전 주 키를 갖고
+  `run_mode`가 `scheduled`인 파일 하나입니다. 여럿이면 기준일이 가장 늦은 것을 고릅니다.
+- 상한을 넘겼을 때만 남는 진단용 `.tmp` 파일은 절대 읽지 않습니다.
+- 읽어온 후보는 원시 상태 그대로입니다. 수집 CLI가 이번 실행 후보 **뒤에** 붙인 다음, 기존 필터
+  체인(dedupe → 대상 주 분리 → 창 확인 → 관련성 → 순위 → 상한)을 다시 통과시킵니다. dedupe가
+  배열 앞쪽을 이기게 되어 있어서 같은 기사면 언제나 이번 주 수집분이 남습니다.
+
+판정 결과는 다섯 가지로 기록합니다.
+
+- `loaded` — 정상입니다. 빈 목록도 loaded입니다("넘길 후보가 없었다"도 정상 결과입니다).
+- `not_applicable` — 직전 주 후보 파일도 실행 흔적도 없습니다.
+- `missing_expected` — 실행 흔적(newsroom `generation-status.json`)은 있는데 후보 파일이 없습니다.
+- `invalid` — 스키마가 깨졌거나, 매치를 못 찾았는데 파싱 실패한 파일이 있었습니다. 실패 경로를
+  진단에 남깁니다.
+- `overflow` — 이번 실행이 다음에 넘길 목록 자체가 상한에 걸려 잘렸습니다. 로드가 정상이었어도 이
+  값이 이깁니다.
+
+파싱 실패를 `invalid`로 올리는 이유가 있습니다. 조용히 `not_applicable`로 흘려보내면, 실행 흔적조차
+없는 주에서는 실제 원천이 손상된 경우가 영영 묻힙니다.
+
 ## 폴백 억제 계약
 
 followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면, 그건 실패가 아니라 **"이번 window에
@@ -133,8 +257,13 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 ## 구성 파일
 
 - [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
+- [bounded-fetch-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/bounded-fetch-client.js)
 - [camera-its-release-note-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/camera-its-release-note-evidence.js)
+- [carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js)
 - [collection-intent.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/collection-intent.js)
+- [dated-article-card-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-card-parsing.js)
+- [dated-article-index-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-index-resolver.js)
+- [dated-article-page-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-page-parsing.js)
 - [deep-dive-topic-accrual.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/deep-dive-topic-accrual.js)
 - [deep-dive-topic-queue.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/deep-dive-topic-queue.js)
 - [devsite-feature-page-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/devsite-feature-page-evidence.js)
@@ -159,4 +288,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-08-16*
+*마지막 갱신: 2026-08-23*

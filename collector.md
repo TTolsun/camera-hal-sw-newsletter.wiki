@@ -37,37 +37,53 @@ lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822)
 - message-id 규칙으로 시리즈 키(`seriesId`)를 만들어 붙입니다. 파서는 선정 단계와 같은 것을
   재사용합니다([[shared-common]]의 article-groups).
 
-거르기 전에 후보 목록을 한 번 정렬합니다. 이 정렬 순서가 곧 "캡에 걸렸을 때 누가 살아남는가"를
-정합니다(`candidateRankOrder`,
-[collect-news-candidates.js:1217](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js#L1217)).
+fetch가 끝나면 후보 목록이 아래 순서의 체인을 통과합니다.
 
-1. source priority
-2. source reliability
-3. **primary selection window 안에 있는가**
-4. relevanceScore
-
-그다음 후보 목록을 아래 순서대로 걸러 냅니다.
-
-1. `dedupe` — url과 title로 중복을 지웁니다.
-2. lookback window 필터 — 기간을 벗어난 것을 뺍니다.
-3. score≥30 또는 high priority인 것만 남깁니다.
-4. `collapseSeriesRepresentatives` — (source, seriesId)가 같은 것들을 대표 1건으로 묶습니다.
+1. **carry-forward 합류** — 직전 주 실행이 "아직 이번 호 대상이 아니다"라며 남겨 둔 후보
+   (`not_yet_eligible`)를 이번 풀 **뒤에** 붙입니다([carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js)).
+   원시 상태 그대로 합류하므로 아래 체인을 전부 다시 통과합니다 — 파생 판정을 우회하지 않습니다.
+   뒤에 붙이는 이유는 dedupe가 앞쪽 우선(first-win)이라, 같은 후보면 항상 live 쪽이 이기게
+   하려는 것입니다.
+2. `dedupe` — url과 title로 중복을 지웁니다.
+3. **대상 주 경계 분리** — `partitionByCoverageEligibility`가 이번 대상 주(coverage)보다
+   최신인 후보를 떼어냅니다. 떼어낸 것은 버리지 않고 `not_yet_eligible`로 보존해
+   **다음 실행의 carry-forward 원천**이 됩니다.
+4. lookback window 필터 — 기간을 벗어난 것을 뺍니다.
+5. score≥30 또는 high priority인 것만 남깁니다.
+6. 정렬(`candidateRankOrder`) — 이 순서가 곧 "캡에 걸렸을 때 누가 살아남는가"입니다.
+   source priority → source reliability → **primary selection window 안에 있는가** → relevanceScore.
+7. `collapseSeriesRepresentatives` — (source, seriesId)가 같은 것들을 대표 1건으로 묶습니다.
    대표의 자리는 순위가 가장 높은 조각의 자리를 쓰고, 내용은 patch 번호가 가장 낮은 조각
    (시리즈 개요를 담은 커버레터)으로 채웁니다. `seriesId`가 없는 후보는 그대로 통과합니다.
    이어서 같은 함수 안에서 `collapseSeriesRerolls`를 한 번 더 돌려 재제출 버전을 묶습니다(아래 참고).
-5. `capPerSource` — source 하나당 최대 8개로 자릅니다.
-6. 상위 40개(`MAX_FINAL_CANDIDATES`)만 남깁니다.
+8. `capPerSource` — source 하나당 최대 8개로 자릅니다.
+9. 상위 40개(`MAX_FINAL_CANDIDATES`)만 남깁니다.
 
 마지막으로 image candidate를 보강합니다.
 
-4번이 있는 이유는 이렇습니다. 한 patch 시리즈가 자기 조각 수십 개로 per-source 상한을 다 써버리면,
+carry-forward가 어떻게 됐는지는 `carry_forward_status`로 남습니다. 값은 다섯입니다.
+
+- `loaded` — 직전 주 원천을 정상적으로 읽어 합류시켰습니다.
+- `not_applicable` — 직전 주 원천이 애초에 없는 게 정상인 경우입니다(첫 주 등).
+- `missing_expected` — 직전 주 실행 흔적은 있는데 원천 파일이 없습니다. 유실 신호입니다.
+- `invalid` — 원천 파일이 있는데 읽거나 파싱할 수 없습니다.
+- `overflow` — 보존 상한을 넘겨 일부를 잘라냈습니다. 다른 status보다 우선합니다.
+
+이 status와 coverage 경계는 산출물 계약이기도 합니다. merged-candidate manifest
+schema_version 3부터는 payload에 `coverage` 객체와 `not_yet_eligible` 배열, manifest에
+`carry_forward_status`가 없으면 검증이 실패합니다
+([candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js)).
+다음 실행의 carry-forward 원천이 끊긴 것이기 때문입니다.
+v1·v2로 이미 커밋된 과거 산출물은 이 검사를 받지 않습니다. (#929, #941)
+
+7번(시리즈 묶기)이 있는 이유는 이렇습니다. 한 patch 시리즈가 자기 조각 수십 개로 per-source 상한을 다 써버리면,
 그 시리즈가 통째로 밀려나 버립니다. 대표 1건으로 묶어 이 일을 막습니다. (#799)
 
 처음에는 seriesId를 실어 주는 patchwork에만 실효가 있었습니다. lore 후보에는 seriesId가 없어서
 이 단계가 그냥 지나갔고, 2026-W31에는 최근 시리즈 2~3개의 조각이 lore 상한 8자리를 다 차지해
 수집 창 앞쪽 시리즈를 놓쳤습니다. 그래서 lore도 파싱 때 시리즈 키를 붙이게 했습니다 (#822).
 
-정렬의 3번(최신성)도 같은 문제의 다음 갈래입니다. 캡은 35일 lookback 풀 전체에 걸리는데 정렬에
+정렬 기준의 세 번째 항(최신성)도 같은 문제의 다음 갈래입니다. 캡은 35일 lookback 풀 전체에 걸리는데 정렬에
 최신성 항이 없었습니다. 그러면 같은 우선순위·신뢰도 안에서 **오래된 후보가 앞자리를 차지해** 정작
 이번 주 신호를 밀어냅니다. 2026-W32 실측이 이렇습니다. lore 피드는 수집 창 안의 비-답장 카메라 신호를
 75건 돌려줬는데 실제로 남은 건 8건이었고, 그중 3건이 7월 24~26일 항목이었습니다. 그래서 R-Car ISP
@@ -77,7 +93,7 @@ lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822)
 
 여기에도 구멍이 하나 더 있었습니다. 같은 시리즈를 고쳐서 다시 내는 것을 **재제출(re-roll)**이라고
 부릅니다. v1을 냈다가 v2로 다시 내는 식입니다. 재제출하면 patchwork는 새 series id를, lore는 새
-message-id를 발급하므로, 위 4번의 (source, seriesId) 묶기를 그냥 통과합니다. 그래서 같은 신호가
+message-id를 발급하므로, 위 7번의 (source, seriesId) 묶기를 그냥 통과합니다. 그래서 같은 신호가
 상한 자리를 두 개씩 먹었습니다. 실측으로 2026-W31 patchwork 8자리 중 4자리가 v1/v2 중복이었습니다.
 
 `collapseSeriesRerolls`가 이 두 번째 묶기를 합니다. 시리즈 대표들끼리 제목 앞의 브래킷 부분
@@ -116,5 +132,5 @@ message-id를 발급하므로, 위 4번의 (source, seriesId) 묶기를 그냥 �
 - [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js)
 
 ---
-**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)  
-*마지막 갱신: 2026-08-07*
+**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js)  
+*마지막 갱신: 2026-08-23*

@@ -98,6 +98,10 @@
   PR이 만들어졌다는 것과 발행해도 된다는 것은 별개입니다. ([[review-pr-publish-flow]])
 - **orchestrator** — 여러 단계를 순서대로 실행하는 진입점 코드입니다. ([[generator-publish]])
 - **weekly key** — 발행 단위인 ISO 주 표기입니다(예: `2026-W29`). ([[weekly-newsletter-model]])
+- **대상 주(coverage week)** — 그 이슈가 어느 주의 소식을 다루는가입니다(`coverage_week_key`).
+  발행 주(weekly key)와는 다른 주일 수 있습니다. ([[weekly-newsletter-model]])
+- **carry-forward(이월)** — 아직 이번 호 대상 주가 아니어서 남겨 둔 후보를
+  다음 실행 수집 풀에 다시 합류시키는 것입니다. ([[collector]])
 
 ## 카메라 도메인 용어
 
@@ -116,4 +120,4 @@
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/validate/validate-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
-*마지막 갱신: 2026-08-16*
+*마지막 갱신: 2026-08-23*

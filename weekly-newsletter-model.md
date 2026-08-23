@@ -16,16 +16,28 @@
 
 ## 먼저 "그 주"가 언제인지부터 못 박습니다
 
-발행 단위는 ISO 주(`YYYY-Www`)입니다. 예를 들면 `2026-W29`입니다.
+주간호에는 주가 **두 개** 있습니다.
 
-[src/generator/reporter/weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)가
-날짜 하나에서 다음을 뽑아냅니다.
+- **발행 주(`weekly_key`)** — 이 이슈가 언제 나왔는가입니다. ISO 주(`YYYY-Www`) 형식입니다.
+  예를 들면 `2026-W29`입니다. 이슈의 파일 경로와 identity를 이 값이 정합니다.
+- **대상 주(`coverage_week_key`)** — 이 이슈가 어느 주의 소식을 다루는가입니다.
+  독자에게 보이는 제목과 기간 표시를 이 값이 정합니다.
+
+둘은 보통 다릅니다. 이번 주에 내는 이슈는 지난주 소식을 다루기 때문입니다.
+
+발행 주는 [src/generator/reporter/weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)가
+날짜 하나에서 뽑아냅니다.
 
 - ISO 주 키
 - 그 주의 시작일과 끝일(월요일~일요일)
 - 공개 경로(`newsletters/<weeklyKey>/index.html`, `newsletter.md`)
 
 순수 함수만 있습니다.
+
+대상 주 계산의 단일 정본은
+[src/shared/common/coverage-week.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/coverage-week.js)입니다.
+수집·선정·렌더·발행이 전부 이 모듈 하나를 씁니다. 두 계산을 섞지 마세요 —
+코드 주석부터 "역할이 다르다"고 못 박고 있습니다.
 
 ## 링크 대신 본문을 통째로 옮겨 왔습니다
 
@@ -46,6 +58,11 @@ daily 뉴스레터로 나가는 링크는 만들지 않습니다.
 
 [weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js)가
 기존 이슈에 upsert합니다(있으면 갱신, 없으면 추가).
+
+upsert에는 대상 주 계약이 하나 있습니다. 기존 이슈에 대상 주(`coverage_week_key`)가 없거나,
+이번 실행이 계산한 대상 주와 다르면 **페이지 파일을 쓰기 전에 실패합니다(throw).**
+같은 발행 주 이슈 안에 서로 다른 대상 주의 기사가 섞이는 것과,
+절반만 갱신된 상태가 남는 것을 막습니다.
 
 중복 판정 방식은 두 겹입니다.
 
@@ -94,7 +111,8 @@ LLM 운용 세부는 [[generator-editor]], 코드와 LLM의 경계는 [[determin
 ## 바뀌어 온 과정
 
 데일리에서 위클리로 전환하면서 이 모델이 생겼습니다(#485).
+발행 주와 대상 주를 나누고, upsert에 대상 주 계약을 더했습니다(#929, #933, #934).
 
 ---
-**출처(repo 원본):** [src/generator/reporter/weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js) · [src/generator/editor/weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js) · [src/generator/render/weekly-newsletter-page.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-page.js) · [src/generator/render/weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js) · [src/generator/reporter/weekly-duplicate-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-duplicate-merge.js)  
-*마지막 갱신: 2026-07-16*
+**출처(repo 원본):** [src/generator/reporter/weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js) · [src/generator/editor/weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js) · [src/generator/render/weekly-newsletter-page.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-page.js) · [src/generator/render/weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js) · [src/generator/reporter/weekly-duplicate-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-duplicate-merge.js) · [src/shared/common/coverage-week.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/coverage-week.js)  
+*마지막 갱신: 2026-08-23*

@@ -11,6 +11,9 @@
 
 - **`unit/` — 모듈별 단위 테스트.** 모듈 하나씩 떼어서 봅니다.
   cli·collect·common·config·evidence·llm·llm-response·validate 등으로 나뉩니다.
+  대상 주 계산(`common/coverage-week`), 지난주 후보 이어받기(`collect/carry-forward`),
+  대상 주 밖 후보 분리(`collect/not-yet-eligible-partition`), 목록에 날짜가 함께 있는 기사 소스
+  수집(`collect/dated-article-*`, `collect/bounded-fetch-client`)도 이 갈래입니다.
 - **`contract/` — 계약 테스트.** 산출물([[glossary]])이 약속한 모양을 지키는지 봅니다.
   selection·quality·editor·validator가 대상입니다.
 - **`workflow/` — 워크플로 테스트.** 운영에서 도는 흐름을 봅니다.
@@ -57,16 +60,23 @@
 - [policy-docs.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/policy-docs.test.js)
 - [repo-hygiene.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/repo-hygiene.test.js)
 - [text-encoding.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/text-encoding.test.js)
+- [collect-date-authority.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/collect-date-authority.test.js)
+- [collect-dated-article-wiring.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/collect-dated-article-wiring.test.js)
 - [editor-schema-acceptance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/editor-schema-acceptance.test.js)
 - [report-cleanup-candidates-unparseable.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/report-cleanup-candidates-unparseable.test.js)
 - [write-newsroom-workflow-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/write-newsroom-workflow-summary.test.js)
 - [aosp-camera-scope.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-camera-scope.test.js)
 - [aosp-release-camera-changes.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-release-camera-changes.test.js)
+- [bounded-fetch-client.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/bounded-fetch-client.test.js)
 - [camera-its-release-note-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/camera-its-release-note-evidence.test.js)
 - [candidate-cap.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-cap.test.js)
+- [carry-forward.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/carry-forward.test.js)
 - [collect-artifact-write-order.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collect-artifact-write-order.test.js)
 - [collection-intent.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collection-intent.test.js)
 - [collector-relevance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collector-relevance.test.js)
+- [dated-article-cards.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/dated-article-cards.test.js)
+- [dated-article-index-resolver.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/dated-article-index-resolver.test.js)
+- [dated-article-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/dated-article-page.test.js)
 - [deep-dive-topic-accrual.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/deep-dive-topic-accrual.test.js)
 - [deep-dive-topic-queue.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/deep-dive-topic-queue.test.js)
 - [devsite-feature-page-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/devsite-feature-page-evidence.test.js)
@@ -78,6 +88,7 @@
 - [lore-series-collapse.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-series-collapse.test.js)
 - [lore-thread-inreplyto.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-thread-inreplyto.test.js)
 - [mediatek-security-bulletin.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/mediatek-security-bulletin.test.js)
+- [not-yet-eligible-partition.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/not-yet-eligible-partition.test.js)
 - [outgoing-link-preservation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/outgoing-link-preservation.test.js)
 - [patchwork-libcamera-patches.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/patchwork-libcamera-patches.test.js)
 - [patchwork-seriesid-normalization.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/patchwork-seriesid-normalization.test.js)
@@ -91,6 +102,7 @@
 - [source-quality-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-quality-classifier.test.js)
 - [article-groups.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/article-groups.test.js)
 - [coverage-authority-accounting.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/coverage-authority-accounting.test.js)
+- [coverage-week.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/coverage-week.test.js)
 - [candidate-artifacts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/candidate-artifacts.test.js)
 - [date-signals.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/date-signals.test.js)
 - [editorial-plan-routing.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/editorial-plan-routing.test.js)
@@ -134,4 +146,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-08-16*
+*마지막 갱신: 2026-08-23*

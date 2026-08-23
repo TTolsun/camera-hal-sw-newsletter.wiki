@@ -12,12 +12,16 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 - **`contract/` — 산출물 계약 테스트.** 만들어진 산출물([[glossary]])이 약속한 모양을 지키는지 봅니다.
   article-section·editor-claim-binding·public-newsletter-validator·selection-bucket·quality-claim-binding
-  등이 있습니다.
+  등이 있습니다. 주간호에 이미 실린 대상 주와 이번 실행이 계산한 대상 주가 다르면 페이지 파일을
+  쓰기 전에 막는 coverage-upsert 계약, 수집 단계가 읽어낸 날짜 근거 URL이 선정·캡슐·reporter
+  정규화까지 살아남는지 보는 date-evidence-url-provenance도 여기 있습니다.
 - **`newsroom/` — 뉴스룸 orchestrator 단계 테스트.** orchestrator는 여러 단계를 순서대로 실행하는
   코드인데, 그 단계 하나하나를 봅니다.
   orchestrator-*·editorial-plan-stage·publish-decision·public-state-reconciliation 등이 있습니다.
 - **`unit/` — 모듈별 단위 테스트.** 모듈 하나씩 떼어서 봅니다.
-  cli·common·domain·generate·llm·llm-response·publish·render·validate로 나뉩니다.
+  cli·common·domain·generate·llm·llm-response·publish·render·reporter·validate로 나뉩니다.
+  `publish/`에는 대상 주와 carry-forward 판정이 PR 본문 상태 절과 artifact manifest 요약까지
+  사람이 읽는 값으로 도달하는지 보는 검사가 있습니다.
 - **`workflow/` — 운영 워크플로 테스트.** 실제 운영에서 도는 흐름을 봅니다.
   targeted-retry·source-effectiveness·newsletter-image-audit 등이 있습니다.
 - **`hygiene/` — 위생 테스트.** pr-template 위생을 봅니다.
@@ -38,9 +42,12 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [background-context-resync-wiring.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/background-context-resync-wiring.test.js)
 - [coverage-reconciliation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/coverage-reconciliation.test.js)
 - [coverage-reporter-sync.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/coverage-reporter-sync.test.js)
+- [coverage-upsert-hard-fail.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/coverage-upsert-hard-fail.test.js)
+- [date-evidence-url-provenance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/date-evidence-url-provenance.test.js)
 - [date-tokens-regression.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/date-tokens-regression.test.js)
 - [domain-renderer-equivalence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/domain-renderer-equivalence.test.js)
 - [editor-claim-binding.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/editor-claim-binding.test.js)
+- [editor-group-declaration-scope.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/editor-group-declaration-scope.test.js)
 - [editor-public-article-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/editor-public-article-contract.test.js)
 - [editor-semantic-repair.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/editor-semantic-repair.test.js)
 - [editor-story-v1-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/editor-story-v1-contract.test.js)
@@ -127,6 +134,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [fact-check-repair.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/fact-check-repair.test.js)
 - [mailing-list-patch-eligibility.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/mailing-list-patch-eligibility.test.js)
 - [publish-mode.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/publish-mode.test.js)
+- [reconciliation-demotion-diagnostics.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/reconciliation-demotion-diagnostics.test.js)
 - [release-class-catch-up.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/release-class-catch-up.test.js)
 - [release-page-dedup.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/release-page-dedup.test.js)
 - [stage-status-tracker.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/stage-status-tracker.test.js)
@@ -136,7 +144,9 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [weekly-merge.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/llm/weekly-merge.test.js)
 - [assemble-site-url-parity.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/publish/assemble-site-url-parity.test.js)
 - [pr-body-catch-up-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/publish/pr-body-catch-up-summary.test.js)
+- [pr-body-status-section.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/publish/pr-body-status-section.test.js)
 - [weekly-merge-source-preservation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/publish/weekly-merge-source-preservation.test.js)
+- [write-artifact-manifest-status-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/publish/write-artifact-manifest-status-summary.test.js)
 - [background-context-selection.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/reporter/background-context-selection.test.js)
 - [article-image-resolver.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/article-image-resolver.test.js)
 - [article-seo-metadata.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/article-seo-metadata.test.js)
@@ -168,4 +178,4 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-08-16*
+*마지막 갱신: 2026-08-23*

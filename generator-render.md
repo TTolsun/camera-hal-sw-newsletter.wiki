@@ -15,6 +15,26 @@
 - 같은 주제가 겹치면 `findWeeklyDuplicate`로 중복을 제거합니다.
 - 요약 문구를 실제 기사 headline에서 만들어 냅니다.
 
+## 대상 주 표시
+
+weekly 페이지는 발행 주(`weekly_key`)와 대상 주(coverage)를 함께 보여줍니다
+([[weekly-newsletter-model]]의 이중 정체성). 제목·kicker·아카이브 카드가 대상입니다.
+
+표시는 세 variant로 갈립니다(`issueCoverageVariant`, newsletter-renderer.js).
+
+- `iso_week` — coverage 3필드(`coverage_week_key`·시작일·끝일)가 모두 유효합니다.
+  제목과 kicker를 대상 주로 바꾸고, "발행 WNN" 보조 배지를 답니다.
+- `legacy_rolling` — 실제 ISO 주가 아닌 rolling 조회 범위입니다. 주 라벨을 붙일 근거가 없으므로
+  날짜 범위만 "대상" 접두로 보여줍니다.
+- `unverified` — `coverage_mode`가 명시적으로 unverified이거나, `weekly_key`는 있는데 coverage
+  필드가 통째로 없는 과거호입니다. 모르는 기간을 발행 주 날짜로 아는 것처럼 꾸미지 않고
+  **"대상 기간 미확인"**으로 표시합니다.
+
+아카이브·홈 카드의 판정 정본은
+[articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)의
+`entryCoverageVariant`입니다. 이슈 페이지(`issueCoverageVariant`)와 같은 규칙을 씁니다 —
+기준이 갈리면 카드와 이슈 페이지가 서로 다른 기간을 보여주기 때문입니다. (#933)
+
 ## 카드에 붙는 topic 태그
 
 `weeklyTopicTags`(newsletter-renderer.js)가 그 주 기사(section)들의 relevance bucket을 아카이브·홈
@@ -95,5 +115,5 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 - [weekly-newsletter-page.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-page.js)
 
 ---
-**출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/)  
-*마지막 갱신: 2026-08-16*
+**출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)  
+*마지막 갱신: 2026-08-23*

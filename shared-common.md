@@ -35,6 +35,30 @@
 `source-identity.js`·`article-identity.js`·`value-coercion.js`·`date-signals.js` 등이 있습니다. 다른 모듈이
 공유하는 순수 유틸입니다. 식별과 정규화를 어디서나 같은 방식으로 하려고 여기 모아둡니다.
 
+## 대상 주(coverage week) 계산
+
+주간호가 "몇 주차를 다루는 호인가"를 정하는 계산은
+[coverage-week.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/coverage-week.js) 한 곳에만 있습니다.
+발행 시점으로 붙는 호 번호와는 다릅니다. 그쪽은 generator의 `weeklyKeyForDate`가 정합니다
+([[weekly-newsletter-model]]). 여기는 **독자에게 보이는 대상 주**만 다룹니다.
+
+- `coverageForAnchorDate(anchorDate)` — 실행 기준일에서 직전 완결 주를 구합니다. 주중에 돌려도
+  같은 주가 나옵니다.
+- `coverageForWeekKey('2026-W33')` — 그 주의 시작일·끝일과 끝 배타 시각
+  (`coverage_end_exclusive_at`)을 냅니다.
+- `previousCoverageWeekKey(weekKey)` — 한 주 앞의 주 키입니다. 연도 경계를 넘습니다.
+- `classifyCoverageWindow(publishedAt, coverage, windowDays)` — 후보의 발행일을
+  `primary`·`fallback`·`reference`·`stale`·`not_yet_eligible`·`unknown` 중 하나로 가릅니다.
+
+판정은 UTC ISO 주와 반개구간 `[coverage_start 00:00Z, coverage_end_exclusive_at)`으로 합니다.
+끝 시각 정각은 그 주에 들어가지 않고 `not_yet_eligible`이 됩니다.
+
+primary 구간(7일)은 ISO 주 구조 자체라 정책 값으로 바꿀 수 없습니다. fallback·reference 경계만
+`windowDays`로 조절하고, 안 넘기면 21일·35일로 동작합니다.
+
+이번 주에 아직 이르다고 떼어 둔 `not_yet_eligible` 후보를 다음 실행이 이어받는 흐름은
+[[shared-collect]]의 carry-forward에 있습니다.
+
 ## 기사 계약 버전 표 — 왜 shared에 있나
 
 기사 하나에는 계약 버전을 알려주는 표식이 셋 있습니다. 호 전체에 붙는 `public_contract_version`
@@ -76,6 +100,7 @@
 - [audit-paths.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/audit-paths.js)
 - [candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js)
 - [common.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/common.js)
+- [coverage-week.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/coverage-week.js)
 - [date-signals.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/date-signals.js)
 - [editor-pr-summary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/editor-pr-summary.js)
 - [json.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/json.js)
@@ -96,4 +121,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/)  
-*마지막 갱신: 2026-08-10*
+*마지막 갱신: 2026-08-23*

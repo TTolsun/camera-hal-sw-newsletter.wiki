@@ -111,6 +111,28 @@ coverage 권한(#724)은 **무조건** 적용됩니다. main()이 editorial-plan
 - reporter 선택을 재조정된 main-set에 다시 맞춥니다(`syncReporterSelectionToMain`).
 - `coverage-reconciliation.json`을 기록합니다. 이 파일은 커밋되지 않습니다.
 
+## 발행 준비와 사람 검토는 서로 다른 스위치다
+
+`orchestrator-publish-decision.js`는 발행 판정에서 스위치 두 개를 따로 계산합니다.
+
+- `finalPublishReady` — 산출물이 발행 조건을 다 갖췄는가.
+- `editor_review_required` — 사람이 한 번 봐야 하는가.
+
+다음 두 신호는 `finalPublishReady`를 끄지 않습니다. 대신 **`editor_review_required`를
+무조건 켭니다**(finalPublishReady가 true여도).
+
+- carry-forward status가 `missing_expected`·`invalid`·`overflow` — 이번 주 선정이
+  완전한 후보 풀 위에서 나온 결과가 아닐 수 있습니다([[collector]]의 carry-forward).
+- `weekly_output_status`가 `failed` — weekly upsert가 대상 주 불일치로 거부됐습니다
+  ([[weekly-newsletter-model]]의 upsert 계약).
+
+산출물 자체는 멀쩡할 수 있어서 발행을 끄는 것은 코드보다 강한 서술입니다.
+대신 신호를 `finalPublishReady=true` 뒤에 조용히 숨기지 않고 사람 검토를 강제합니다.
+
+주의: 여기서 말하는 coverage(대상 주 lineage, [[weekly-newsletter-model]])와
+LLM의 coverage 등급 권한([[coverage-authority]])은 이름만 같은 다른 개념입니다.
+전자는 "어느 주를 다루는가", 후자는 "얼마나 크게 다루는가"입니다. (#928, #934, #941)
+
 ## 생성 상태 분류
 
 `orchestrator-generation-status.js`의 `classifyGenerationStatus`는 run의 생성 등급을 정하는 순수
@@ -132,7 +154,17 @@ main()은 이 결과로 발행 가능 여부와 편집자 검토 필요 여부�
   `write-publish-status-output.js`/`write-generation-status-output.js`가 만듭니다.
   quality threshold 같은 정책 값은 `qualityGatePolicy`에서 읽어 옵니다
   ([[config-driven-policy]], [[newsletter-policy-json]]).
-- artifact manifest는 `write-artifact-manifest.js`가 기록합니다(critical file 목록 + retention 위치).
+- artifact manifest는 `write-artifact-manifest.js`가 기록하고, 내용은
+  `review-artifact-inventory.js`의 `buildDateReviewManifest`가 만듭니다(schema version 4).
+  배열마다 계약이 다릅니다.
+  - `committed_artifacts[]` — Git에 커밋되는 파일. **`path`와 `retention_grade`만** 남깁니다.
+    바이트의 정본은 Git tree이기 때문입니다. size·sha256 사본을 두면 두 번째 정본이 생기는데,
+    manifest를 쓴 뒤에도 이미지 수리·상태 확정·공개 상태 reconcile이 같은 파일을 계속 고치므로
+    그 사본은 커밋되는 순간부터 어긋납니다.
+  - `retained_heavy_artifacts[]` — Git 밖(GitHub Actions artifact 등)에 보존되는 무거운 파일.
+    Git tree가 없으므로 파일 식별용 **`size`·`sha256`을 유지**합니다.
+
+  (#942, #951, #953)
 - selection 진단은 `orchestrator-status-builders.js`의 `selectionStatusExtra`가 만듭니다.
   커밋되는 `selection-report.json`에는 `orchestrator-report-builders.js`의 `buildSelectionReport`가
   추린 투영만 실립니다. 전체 shortlist 산출물은 커밋되지 않으므로, 이 두 곳을 통과하지 못한
@@ -243,4 +275,4 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-08-07*
+*마지막 갱신: 2026-08-23*
