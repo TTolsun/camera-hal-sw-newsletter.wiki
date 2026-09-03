@@ -38,9 +38,10 @@
 - **bucket** — 후보의 주제 분류입니다. 카메라 본류인 `direct_aosp_camera`,
   `camera_driver_image_pipeline`, `android_platform_camera_adjacent`가 있고,
   `generic_tech_watchlist`는 **forbidden bucket**이라 main 기사가 될 수 없습니다.
-- **coverage 등급** — 후보를 얼마나 크게 다룰지입니다. 네 단계입니다.
-  `main_article`(제대로 다루는 기사) / `short_mention`(짧게 언급) /
-  `reference_only`(참고자료로만) / `exclude`(뺌).
+- **coverage 등급** — 후보를 얼마나 크게 다룰지입니다. 세 단계입니다.
+  `main_article`(제대로 다루는 기사) / `reference_only`(참고자료로만) / `exclude`(뺌).
+  예전에는 `short_mention`(짧게 언급)도 있었지만 렌더 경로가 없어 `exclude`와 결과가
+  같았기 때문에 뺐습니다(#969).
 - **selection window(선정 기간)** — 후보가 얼마나 최근이어야 하는지입니다.
   primary 7일, fallback 21일, reference 35일입니다.
 - **catch-up(뒤늦게 채우기)** — 신선도 창을 벗어난 지난 후보 중 아직 한 번도 내보내지 않은 것을

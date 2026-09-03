@@ -36,6 +36,7 @@
 - [check-repo-hygiene.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/check-repo-hygiene.js)
 - [check-text-encoding.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/check-text-encoding.js)
 - [build-hal-signal-quality-scorecard.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/build-hal-signal-quality-scorecard.js)
+- [check-artifact-path-convention.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/check-artifact-path-convention.js)
 - [check-artifact-retention.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/check-artifact-retention.js)
 - [check-editor-schema-acceptance.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/check-editor-schema-acceptance.js)
 - [doctor-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/doctor-config.js)
@@ -50,6 +51,7 @@
 - [write-newsroom-workflow-summary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/write-newsroom-workflow-summary.js)
 - [require-graph.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/require-graph.js)
 - [tracked-files.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/tracked-files.js)
+- [artifact-path-convention-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-path-convention-check.js)
 - [artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js)
 - [news-sources-config-validator.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/news-sources-config-validator.js)
 - [newsroom-budget-config-validator.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/newsroom-budget-config-validator.js)
@@ -57,4 +59,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/tooling/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/)  
-*마지막 갱신: 2026-08-09*
+*마지막 갱신: 2026-08-29*

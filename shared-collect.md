@@ -46,7 +46,7 @@
 맡습니다. `source.id` 기준 레지스트리 테이블로 소스마다 맞는 리졸버를 디스패치한 뒤, 링크를 따라가
 날짜가 있는(dated) 후보를 만듭니다. 새 리졸버를 붙일 때는 테이블에 항목만 추가하면 됩니다(OCP).
 
-등록된 소스는 여덟입니다.
+등록된 소스는 열입니다.
 
 - `android-security-bulletin`
 - [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)
@@ -54,10 +54,14 @@
 - [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)
 - [patchwork-libcamera-patches.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/patchwork-libcamera-patches.js)
 - [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
+- `aosp-gerrit-camera-changes`
+- `chromeos-gerrit-camera-changes`
 - `claude-blog`
 - `anthropic-news`
 
-raspberrypi·patchwork·aosp 셋은 사연이 있어서 따로 설명합니다.
+raspberrypi·patchwork·aosp·Gerrit 넷은 사연이 있어서 따로 설명합니다. Gerrit 둘은 호스트만 다르고
+응답 계약이 같아서 [gerrit-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/gerrit-camera-changes.js)
+하나를 나눠 씁니다.
 
 `claude-blog`와 `anthropic-news`는 둘 다
 [dated-article-index-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-index-resolver.js)를 쓰고
@@ -103,12 +107,54 @@ patchwork 후보는 URL이나 message-id로 시리즈를 묶을 수 없어서, R
 단 `seriesId`는 `normalizeCandidate`의 field whitelist를 통과해야 `candidates.json`에 남습니다.
 남아야 선정 단계의 dedup이 읽을 수 있습니다. 그래서 whitelist에 추가했습니다 (#797).
 
+**목록 한 응답은 수집 창을 못 덮습니다.** 이 소스가 실제로 보는 기간은 파이프라인의 lookback(기본
+35일)이 아니라 "응답 한 페이지가 덮는 시간"이고, 그 폭은 제출량에 반비례합니다. 조용한 주에는 한
+페이지가 며칠을 덮어 문제가 안 보이고, 바쁜 주에만 신호를 잃습니다. 그래서 lookback 경계에 닿을
+때까지 page를 따라갑니다 (#970).
+
+페이지 순회에는 상한이 있습니다(`MAX_PATCH_PAGES`). 상한까지 읽었는데 마지막 페이지가 아직 창
+안이면 이번 창을 다 읽지 못한 것입니다. 그 상태는 산출물에서 "이번 주 신호 적음"과 똑같이 보이므로
+[[reason-codes-and-failure-modes]]가 말하는 조용한 실패에 해당합니다. 그래서 창을 짧게 끊는 모든
+종료 경로가 `collection_window_truncated` 진단을 냅니다 (#1059). 이 진단은 커밋되는 후보 산출물의
+`dated_article_collection.events[]`에 남습니다.
+
+### Gerrit 제안·리뷰 단계의 카메라 변경
+
+릴리스 드롭이 "공개된 확정 변경"을 몇 달에 한 번 보여 준다면, Gerrit은 그보다 앞선 제안·리뷰 단계를
+날짜와 상태가 붙은 채로 보여 줍니다. 둘은 대체가 아니라 제안 → 반영 관계라 함께 봅니다 (#1033).
+
+[gerrit-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/gerrit-camera-changes.js)가
+`android-review.googlesource.com`과 `chromium-review.googlesource.com`의 `/changes/?q=...` REST
+응답을 읽습니다. 지켜야 하는 계약이 셋입니다.
+
+- **날짜는 상태가 정합니다.** MERGED는 `submitted`, NEW는 `created`를 쓰고 `updated`는 절대 쓰지
+  않습니다. `updated`는 댓글 한 줄에도 갱신돼서, 그걸 기사 날짜로 쓰면 오래된 변경이 매주 "이번 주
+  소식"으로 되살아납니다.
+- **변경 페이지 본문은 받아올 수 없습니다.** Gerrit UI는 브라우저에서 그려지는 방식이라 change URL을
+  그대로 받으면 안내 문구 97자만 옵니다. 그래서 후보 요약은 REST 응답에서 읽은 사실만으로 스스로
+  완결돼야 합니다.
+- **camera 경로를 건드렸다는 사실만으로는 카메라 뉴스가 아닙니다.** 트리 전역 리팩터링이 camera
+  아래 파일 몇 개를 스쳐 가는 경우가 있어서, 실질 변경 파일의 절반 이상이 카메라 경로일 때만 후보로
+  삼습니다.
+
+리뷰가 붙지 않은 NEW 변경은 후보 수준에서 `mainArticlePolicy`를 `watchlist_only`로 내립니다. 지금
+이 소스가 만드는 후보는 대부분 감시 목록이고 그게 의도한 결과입니다.
+
+상세 조회에도 상한이 있습니다. 목록 한 페이지가 수집 창을 못 덮거나 창 안 변경이 상한을 넘으면
+patchwork와 같은 `collection_window_truncated` 진단을 냅니다 (#1059).
+
+Google이 운영하는 JSON API(Gerrit·Gitiles)는 응답 앞에 방어용 접두사 한 줄을 붙여 보냅니다.
+`JSON.parse` 전에 떼야 하는데, 이 규칙을 수집기마다 따로 적으면 한쪽만 고친 순간 다른 수집기가 조용히
+파싱에 실패합니다. 그래서 [google-json.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/google-json.js) 한 곳만 씁니다.
+
 ### AOSP 릴리스 드롭의 카메라 변경
 
 공개 AOSP는 이제 개발 과정을 실시간으로 보여주지 않습니다. 2025년 3월 이후 main 브랜치로 개발이
-흘러들지 않고, 몇 달에 한 번 릴리스 태그(`android-N.M.P_rK`)로 통째로 공개됩니다. 그래서 진행 중인
-변경을 좇는 방식으로는 Camera HAL 신호가 잡히지 않습니다. 대신 **드롭에 들어온 카메라 변경을 릴리스
-단위로** 읽습니다.
+흘러들지 않고, 몇 달에 한 번 릴리스 태그(`android-N.M.P_rK`)로 통째로 공개됩니다. 그래서 **확정된**
+Camera HAL 변경은 드롭에 들어온 카메라 변경을 릴리스 단위로 읽어야 잡힙니다.
+
+제안·리뷰 단계는 위 Gerrit 절이 따로 봅니다. 그쪽 층에는 신호가 있고, 여기서 안 잡히는 것은 공개
+Gerrit에 반영 완료된 camera 변경이 없기 때문입니다 (#1033).
 
 [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)가 이 일을
 합니다. build-numbers 표에서 릴리스 태그와 보안 패치 레벨을 뽑고, 보안 패치 레벨이 가장 늦은 릴리스와
@@ -214,9 +260,13 @@ Claude Blog에는 JSON-LD가 있고 Anthropic News에는 없습니다. 한쪽 �
 없습니다.
 
 진단 어휘는 닫혀 있습니다. `skipped_index_budget`·`skipped_article_budget`·`article_fetch_failed`·
-`recent_window_budget_exhausted`·`fail_closed`·`index_collection_failed` 여섯이고, 정본은 이
-파일입니다. 수집 CLI가 같은 목록을 따로 들고 있으면 새 kind가 생겼을 때 사건은 나는데 요약 집계는
-조용히 0으로 남습니다.
+`recent_window_budget_exhausted`·`fail_closed`·`index_collection_failed`·
+`collection_window_truncated` 일곱이고, 정본은 이 파일입니다. 수집 CLI가 같은 목록을 따로 들고
+있으면 새 kind가 생겼을 때 사건은 나는데 요약 집계는 조용히 0으로 남습니다.
+
+마지막 `collection_window_truncated`는 이 리졸버가 아니라 목록을 페이지로 따라가는 수집기
+(patchwork·Gerrit)가 냅니다. 닫힌 어휘는 kind를 내는 모든 위치가 공유해야 하는 계약이라 정본을
+여기 함께 둡니다 (#1059).
 
 ## 지난주에 미뤄둔 후보 이어받기 (carry-forward)
 
@@ -270,6 +320,8 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 - [document-section-extractors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/document-section-extractors.js)
 - [document-section-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/document-section-parsing.js)
 - [followed-source-item-resolvers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/followed-source-item-resolvers.js)
+- [gerrit-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/gerrit-camera-changes.js)
+- [google-json.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/google-json.js)
 - [libcamera-release-announcements.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/libcamera-release-announcements.js)
 - [linked-release-note-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/linked-release-note-evidence.js)
 - [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)
@@ -288,4 +340,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-08-23*
+*마지막 갱신: 2026-09-03*

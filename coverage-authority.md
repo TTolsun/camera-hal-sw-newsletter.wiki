@@ -12,8 +12,8 @@ LLM에게 편집 권한을 줬습니다.
 
 editorial-plan 단계의 LLM이 후보마다 `coverage_decision`을 냅니다.
 
-값은 넷입니다.
-`main_article` / `short_mention` / `reference_only` / `exclude`.
+값은 셋입니다.
+`main_article` / `reference_only` / `exclude`.
 
 이 제안은 곧장 반영되지 않습니다.
 **결정론 재조정 단계**를 통과해야만 실제 main 기사 구성에 들어갑니다.
@@ -164,10 +164,14 @@ editor가 스스로 선언한 강등 목록에 합치지 않습니다.
 
 ## 아직 여기까지만입니다
 
-LLM이 내는 등급은 넷이지만, **이 기능은 `main_article`만 main으로 반영합니다.**
+LLM이 내는 등급은 셋이지만, **이 기능은 `main_article`만 main으로 반영합니다.**
 
-`short_mention`/`reference_only`/`exclude`는 모두 "main 아님"으로 합쳐집니다.
-셋을 구분한 정보는 diff 산출물에만 남습니다.
+`reference_only`와 `exclude`는 둘 다 "main 아님"으로 합쳐집니다.
+둘을 구분한 정보는 diff 산출물에만 남습니다.
+
+예전에는 `short_mention`도 있었습니다. 렌더 경로가 없어 `exclude`와 결과가 완전히 같았고,
+2026-08-24호에서는 커널 카메라 신호 4건이 이 등급으로 독자에게 한 줄도 닿지 못했습니다.
+그래서 등급 자체를 뺐습니다(#969).
 
 참고자료(reference) 섹션은 [[generator-render]]의 기존 결정론 로직이 그대로 씁니다.
 `reference_only`와 `exclude`의 진짜 구분은 아직 이 기능의 범위가 아닙니다. 별도 후속 과제입니다.

@@ -45,13 +45,25 @@ homepage headline 등에 무엇을 노출했는지 추적하는 forward-only sta
 한번 쌓인 기록을 되돌리지 않고 앞으로만 쌓는다는 뜻입니다. article별로 다음을 기록합니다.
 
 - `article_identity_key`
+- `series_identity_key`/`series_subject_key` — 시리즈 후보에만 붙습니다
 - source/newsletter URL
-- `exposure_type`
+- `exposure_type`과 누적 이력 `exposure_types`
 - `headline_score`
 - `reuse_reason`
 - `first_exposed_at`/`last_exposed_at`/`exposure_count`
+- `cooldown_until` — main 기사로 나간 기록에만 붙습니다
 
 그리고 `coverage`로 forward-only 모드와 coverage 시작일을 명시합니다.
+
+**시리즈 키 두 개가 URL 옆에 함께 붙는 이유**가 있습니다. 수집 단계는 한 패치 시리즈를 대표 1건으로
+줄이는데 그 대표 URL이 주마다 바뀝니다. 지난주에 조각 URL로 발행한 시리즈가 이번 주에 커버레터 URL로
+들어오면, URL만 보는 재게재 검사는 같은 시리즈를 못 알아보고 통과시킵니다. 그렇다고 identity 자체를
+시리즈 인지형으로 바꾸면 이미 쌓인 기록의 키가 전부 달라져 조회가 통째로 깨집니다. 그래서 바꾸지 않고
+옆에 병기합니다 (#1036·#1041).
+
+두 키는 **쓰는 시점에 후보에서 유도해 저장합니다.** 읽는 시점에 `title`에서 다시 만들면 안 됩니다 —
+`title`은 표시용 값이라 발행 단계의 홈페이지 헤드라인 갱신이 렌더된 한국어 헤드라인으로 덮어쓰고,
+그러면 매 호의 헤드라인 기사 1건만 조용히 판정에서 빠집니다.
 
 ## 정본과 검증
 
@@ -65,4 +77,4 @@ state JSON 계약이나 표시값을 바꾼 뒤에는 `npm.cmd run validate:conf
 
 ---
 **출처(repo 원본):** [state/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/) · [state/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/AGENTS.md) · [state/README.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/README.md) · [state/source-monitor-registry.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/source-monitor-registry.json) · [state/source-snapshots/aosp-camera-docs.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/source-snapshots/aosp-camera-docs.json) · [state/article-exposure-history.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/article-exposure-history.json)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-09-03*

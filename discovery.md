@@ -101,6 +101,7 @@ discovery 코드는 이를 직접 import해 씁니다. 예를 들어
 - [linked-evidence-candidate-expansion.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/collect/linked-evidence-candidate-expansion.test.js)
 - [source-discovery-handoff.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/collect/source-discovery-handoff.test.js)
 - [gemini-usage-budget.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/common/gemini-usage-budget.test.js)
+- [extract-source-facts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/extract-source-facts.test.js)
 - [impact-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/impact-classifier.test.js)
 - [linked-evidence-extractor.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/linked-evidence-extractor.test.js)
 - [linked-evidence-link-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/test/unit/evidence/linked-evidence-link-classifier.test.js)
@@ -112,4 +113,4 @@ discovery 코드는 이를 직접 import해 씁니다. 예를 들어
 
 ---
 **출처(repo 원본):** [src/discovery/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-08-30*
