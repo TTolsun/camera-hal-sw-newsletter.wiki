@@ -13,14 +13,20 @@ LLM이 끼지 않고 코드가 판정한다는 뜻입니다. 용어가 낯설면
 디렉터리에는 각각 따로 실행할 수 있는 validator 10개가 들어 있습니다.
 
 - `validate-site.js` — `articles/data/newsletters.json`, 필수 필드, 날짜 형식,
-  briefing/legacy section heading, subscription config를 점검합니다.
+  briefing/legacy section heading, subscription config를 점검합니다. 기사 그림의 출처 캡션
+  계약도 여기서 겁니다. 예전에는 날짜 폴더 호에만 걸려 있었지만, 지금은 독자가 실제로 여는
+  주간호 페이지에도 같은 검사를 겁니다 — 걸려 있지 않던 동안 주간호는 캡션 규칙을 하나도 받지
+  않았습니다.
 - `validate-quality.js` — quality gate report를 `qualityGatePolicy` 기준으로 검증합니다
   (→ [[newsletter-policy-json]]).
 - `validate-archive.js` — `historical-archive`를 통해 과거 발행 archive 상태(status)를 검증합니다.
 - `validate-url-parity.js` — `assembleSite()`를 임시 디렉터리에 조립해, 이동 전 공개 URL이 backing
   file로 해석되는지 봅니다. 404 회귀가 없는지 확인하는 것입니다. 순수 정적 검사입니다.
-- `validate-localization.js` — README/AGENTS/docs와 prompt host 파일에 raw English prose가
-  노출되는지 점검합니다.
+- `validate-localization.js` — 검사 함수 6개로 한국어 표시값과 raw English prose를 함께 봅니다.
+  README/AGENTS/docs와 prompt host 파일에 영어 prose가 노출되는지 보고, 발행 산출물의 issue title,
+  홈 헤드라인 데이터, 최신 공개 artifact, source registry의 usageHint에 한국어 표시값이 있는지도
+  봅니다. 제목 판정 규칙은 `src/shared/common/issue-title.js` 한곳에서 읽습니다. 실제로 2026-09-07
+  실행을 막은 것이 이 경로입니다 (#1106).
 - `validate-seo-metadata.js` — 정적 페이지의 필수 메타 태그(절대 URL)와 `sitemap.xml`,
   `robots.txt`를 검사합니다.
 - `validate-pr-body.js` — PR body의 한국어 heading과 editorial decision summary 구조를 검증합니다.
@@ -63,4 +69,4 @@ localization, ..."로만 요약하며(CLAUDE.md:52) validator를 일일이 나�
 
 ---
 **출처(repo 원본):** [src/generator/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-09-11*

@@ -10,10 +10,22 @@
 `newsletter-renderer.js`가 issue를 `buildHtml`/`buildMarkdown`으로 렌더링합니다.
 
 `weekly-newsletter-page.js`는 발행 가능한 editor draft 하나를 weekly issue 페이지로 조립합니다
-([[weekly-newsletter-model]] 참고). weekly 페이지는 두 가지를 더 합니다.
+([[weekly-newsletter-model]] 참고). **이 빌더는 중복을 다시 걸러내지 않습니다.** 받은 section을
+그대로 렌더합니다.
 
-- 같은 주제가 겹치면 `findWeeklyDuplicate`로 중복을 제거합니다.
-- 요약 문구를 실제 기사 headline에서 만들어 냅니다.
+중복 판정 권한은 [[generator-reporter]]의 `weekly-duplicate-merge.js`에 있는 `resolveWeeklyArticles`
+한 곳뿐입니다. `findWeeklyDuplicate`도 그 파일 안에서 정의되고 그 파일 안에서만 불립니다. 권한을
+한 곳에 모은 이유는 이렇습니다. 렌더 단계에서 비슷한 기사를 다시 떨구면, 편집 단계가 "둘 다 유지"로
+내린 결정이 `issue.json`에 남지 않습니다. 그러면 태그와 기사 수가 실제 발행 페이지와 어긋나고,
+다음 실행이 같은 기사를 LLM에 또 물어보게 됩니다. (#931)
+
+빌더가 따로 하는 일은 표시값을 계산해 렌더러에 넘기는 것입니다.
+
+- 주 경계(`weekly_key`·시작일·끝일)를 계산하고, 대상 주(coverage)가 있으면 제목만 그쪽으로 바꿉니다.
+- 히어로 부제(`summary`)를 그 주 기사 headline에서 만들어 냅니다. 부제가 본문과 어긋나지 않게
+  하려는 것입니다.
+- 제목 아래 3줄 briefing 자리에 그 주 기사 제목 목록을 넣습니다.
+- 이슈 index·markdown route를 정하고 `buildHtml`/`buildMarkdown`을 불러 결과를 함께 돌려줍니다.
 
 ## 대상 주 표시
 
@@ -75,8 +87,10 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 품질 게이트는 이 규칙을 **양방향으로** 검사합니다([[generator-quality]]의
 `rendered-issue-structure.js`). 출처에서 온 그림에는 캡션 출처 링크를 요구하고, fallback
 그림에 출처 캡션이 붙어 있으면 거꾸로 막습니다. 한쪽만 검사하면 가짜 출처가 다시 생겨도
-게이트가 통과시킵니다. 단 금지 방향은 발행 대상 호에만 적용합니다 — 이 규칙이 생기기 전에
-발행된 호에는 이미 그 캡션이 들어 있어, 전체에 적용하면 내용과 무관한 PR까지 막힙니다.
+게이트가 통과시킵니다. 금지 방향도 예외 없이 모든 호에 적용합니다. 예전에는 이 규칙이 생기기
+전에 발행된 호 53건이 이미 그 캡션을 달고 있어서 발행 대상 호에만 걸었지만, 그 53건을 지운
+뒤로 예외를 둘 이유가 사라졌습니다. 예외를 되살리면 과거 호에 가짜 출처 캡션이 다시 들어가도
+게이트가 통과시킵니다.
 
 ## 이미지 audit과 메타데이터
 
@@ -116,4 +130,4 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 
 ---
 **출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)  
-*마지막 갱신: 2026-08-23*
+*마지막 갱신: 2026-09-11*

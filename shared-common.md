@@ -11,6 +11,7 @@
 - [runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) — 이번 실행에서 쓸 설정을 해석합니다.
   어떤 provider와 model을 쓸지, 실패하면 어떤 fallback model로 넘어갈지, 단계별로 model을 어떻게
   배정할지(stage routing) 같은 값입니다.
+- [issue-title.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/issue-title.js)
 - [artifact-paths.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/artifact-paths.js) — 공개 파일과 산출물(사람이 검토하라고
   남기는 파일)이 디스크의 어느 경로에 놓이는지 매핑합니다. 산출물의 뜻은 [[glossary]]에 있습니다.
 

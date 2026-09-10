@@ -16,6 +16,38 @@
   이 리포트가 무엇을 재고 무엇을 막지 않는지는 [[hal-signal-quality]]에 있습니다.
 - **공통 헬퍼** — `diagnostics-helpers.js`와 `evidence-pack-summary.js`가 후보 텍스트와 근거 요약
   유틸을 제공합니다.
+- **되풀이되는 권고의 후속 이슈 초안** — [source-followup-issues.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/source-followup-issues.js)가
+  같은 출처에 같은 조치형 권고가 계속 붙는지 보고, 오래 끌어온 것만 이슈 초안으로 뽑습니다.
+  자세한 규칙은 아래 "되풀이되는 권고를 이슈 초안으로"에 있습니다. (#479, #1118, #1120)
+- **과거 진단 재구성** — [candidate-diagnostics-backfill.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/candidate-diagnostics-backfill.js)가
+  커밋된 후보 풀에 현재 선정 로직을 다시 돌려 과거 날짜의 후보별 진단을 만듭니다. 새로 진단하는
+  것이 아니라 앞으로의 run에만 생기는 값을 지난 주에 대해 재계산하는 도구입니다. 발행 아티팩트는
+  고치지 않고 별도 출력 디렉터리에만 씁니다.
+
+## 되풀이되는 권고를 이슈 초안으로
+
+기준은 **10회 연속**입니다(`FOLLOWUP_CONSECUTIVE_RUNS`). 같은 출처에 같은 조치형 권고가 10회 연속
+붙어야 초안이 하나 나옵니다. 한 번 끊기면 연속은 0부터 다시 셉니다.
+
+세는 단위는 **주가 아니라 실행**입니다. 지금 발행은 주 1회지만 저장소 역사에는 데일리 실행이 섞여
+있고, 재실행이나 복구 실행도 한 회로 셉니다. 정확히는 "진단 산출물을 남긴 실행"만 셉니다. 진단
+파일이 아예 없는 회차는 목록에 들어오지 않아 연속을 끊지도 않고 한 회로 세지도 않습니다. 반대로
+파일이 있는데 읽히지 않으면 연속을 끊고 경고를 남깁니다.
+
+대상 권고는 화이트리스트로 좁힙니다(`ACTIONABLE_SOURCE_ACTIONS`). 셋뿐입니다.
+
+- `KEEP_AND_FIX_PARSER`
+- `REVIEW_SOURCE_GAP`
+- `DOWNGRADE_GENERIC_SOURCE`
+
+`KEEP_AND_MONITOR`가 빠진 것은 의도입니다. 그 값은 진단이 아무 문제도 못 찾았을 때 떨어뜨리는
+기본값이라, 주워 담으면 멀쩡한 출처에 작업을 시키게 됩니다. 출처가 아니라 실행 전체를 가리키는
+진단 두 갈래(`duplicate_or_noop_source_discovery`, `taxonomy_missing`)도 일부러 뺐습니다. 커밋된
+진단 29회분에서 앞의 것은 29회 모두 참이라 매 실행 초안이 나오고, 뒤의 것도 21/29회 참입니다.
+연속이 아닌 다른 조건이 필요한 갈래라 별건으로 남겨 두었습니다.
+
+산출물은 **검토용 초안일 뿐입니다.** GitHub 이슈를 만들지 않고, 발행 판정에도 들어가지 않습니다.
+`source-followup-issues.json`과 같은 이름의 markdown 파일 두 개를 그 회차 뉴스룸 디렉터리에 씁니다.
 
 ## 관련 페이지
 
@@ -24,13 +56,15 @@
 
 ## 구성 파일
 
+- [candidate-diagnostics-backfill.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/candidate-diagnostics-backfill.js)
 - [diagnostics-helpers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/diagnostics-helpers.js)
 - [evidence-pack-summary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/evidence-pack-summary.js)
 - [hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/hal-signal-quality-report.js)
 - [source-effectiveness-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/source-effectiveness-report.js)
+- [source-followup-issues.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/source-followup-issues.js)
 - [source-quality-diagnosis-labels.ko.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/source-quality-diagnosis-labels.ko.js)
 - [source-quality-diagnosis.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/source-quality-diagnosis.js)
 
 ---
 **출처(repo 원본):** [src/generator/diagnostics/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/)  
-*마지막 갱신: 2026-07-31*
+*마지막 갱신: 2026-09-11*

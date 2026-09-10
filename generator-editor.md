@@ -18,6 +18,10 @@ section을 조립합니다.
 
 `validateEditorOutputContract`가 다음 항목을 **순서대로** 강제합니다.
 
+- issue title 보정 — 제목에 날짜가 들어 있고 한국어 표시값을 갖췄는지 봅니다. 하나라도 어긋나면
+  canonical title로 되돌립니다. 제목은 LLM이 매 실행 새로 쓰는 값이라, 이렇게 하지 않으면 발행 직전
+  localization 검사가 hard fail로 발행을 막습니다. (#1106)
+- `summary` 누락
 - briefing 3개
 - section 개수([[config-driven-policy]]의 `articlePolicy` 범위)
 - public_article
@@ -27,9 +31,12 @@ section을 조립합니다.
 - claim binding
 - article policy(primary bucket 최소 개수, 금지 bucket)
 - blocked context
+- 선택 밖 group 선언 제거 — `publish_mode`와 무관하게 항상 돌아야 해서 coverage 검증보다 앞입니다. (#918)
 - 선택 그룹 coverage
+- sources 없는 section 차단
 
-순서가 중요합니다. public_article 검증이 article_sections보다 먼저입니다.
+순서가 중요합니다. public_article 검증이 article_sections보다 먼저이고, title 보정과 `summary` 검사는
+briefing보다 앞입니다.
 
 `repairEditorOutputContract`는 `EditorSemanticValidationError`가 나면 수선을 시도합니다. 순서는 이렇습니다.
 
@@ -85,4 +92,4 @@ editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-code
 
 ---
 **출처(repo 원본):** [src/generator/editor/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-09-11*

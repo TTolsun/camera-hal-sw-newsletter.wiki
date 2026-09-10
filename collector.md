@@ -115,6 +115,15 @@ message-id를 발급하므로, 위 7번의 (source, seriesId) 묶기를 그냥 �
 - `articles/content/newsroom/YYYY-MM-DD/news-candidates.md` — 편집장이 볼 요약 표입니다.
 - linked-evidence diagnostics도 같이 기록합니다.
 
+산출물을 쓰는 코드가 하나 더 있습니다. 출처 페이지가 바뀌었는지 지켜보는
+[source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js)가
+`articles/content/source-events/YYYY-MM-DD/` 아래에 변경 이벤트 기록을 남깁니다.
+기계가 읽는 `source-change-events.json`과 사람이 읽는 `source-change-events.md` 두 개입니다.
+이 둘은 워크플로 01이 명시적으로 커밋하는 산출물입니다.
+그래서 `check:artifact-retention`이 이 폴더도 훑어, 보존 등급과 실제 Git 추적 상태가 어긋나지
+않는지 봅니다
+([artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js)). (#1103)
+
 후보가 0개면 throw합니다. 빈 artifact(검토용 산출물 파일)를 남기지 않으려는 것입니다.
 
 ## 리뷰용 PR 본문 만들기
@@ -132,5 +141,5 @@ message-id를 발급하므로, 위 7번의 (source, seriesId) 묶기를 그냥 �
 - [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js)
 
 ---
-**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js)  
-*마지막 갱신: 2026-08-23*
+**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js) · [src/shared/collect/source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js) · [src/shared/tooling/validate/artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js)  
+*마지막 갱신: 2026-09-11*

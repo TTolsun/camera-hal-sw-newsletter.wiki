@@ -40,6 +40,7 @@
 - [check-artifact-retention.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/check-artifact-retention.js)
 - [check-editor-schema-acceptance.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/check-editor-schema-acceptance.js)
 - [doctor-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/doctor-config.js)
+- [migrate-bucket-names.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/migrate-bucket-names.js)
 - [report-cleanup-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/report-cleanup-candidates.js)
 - [run-node-tests.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/run-node-tests.js)
 - [sync-policy-docs.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/sync-policy-docs.js)

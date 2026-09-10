@@ -55,11 +55,40 @@ libcamera v0.7.2로, 3주 연속 어느 선정 산출물에도 오르지 못했�
 
 레인이 아무것도 올리지 않은 주에도 흔적을 남깁니다. 선정 리포트의 `release_class_catch_up`에
 후보 수(`pool_size`), 승급 수(`admitted`), 막힌 사유(`blocked_reason`)를 적습니다. 사유는
-`lane_disabled`, `no_eligible_candidate`, `lineup_at_max`, `duplicate_release_page`, `unclassified`
-중 하나이고, 승급이 있었으면 빈 값입니다. 같은 값이 선정 진단 문서에도 함께 찍힙니다.
+아래 순서로 먼저 걸리는 하나이고, 승급이 있었으면 빈 값입니다. 같은 값이 선정 진단 문서에도
+함께 찍힙니다.
+
+- `lane_disabled` — 레인 자체가 꺼져 있습니다.
+- `no_eligible_candidate` — 볼 후보가 없었습니다.
+- `lineup_at_max` — 기사 최대치가 차서 후보를 평가조차 못 했습니다.
+- `release_class_cap_reached` — 자리도 자격도 있었는데 호당 상한을 이미 다 썼습니다.
+- `editorial_plan_not_main` — 편집 계획이 main이 아닌 등급을 매겼습니다.
+- `not_in_reporter_input` — 기사 본문이 쓰이지 않은 후보라 올릴 수 없습니다.
+- `reference_window_no_capsule` — shortlist 상한에 밀려 압축본이 만들어지지 않았습니다.
+- `duplicate_release_page` — 같은 릴리스 노트 페이지가 이미 실렸습니다.
+- `unclassified` — 어느 카운터도 오르지 않았습니다. 분류 실패를 그대로 드러냅니다.
+
+순서가 계약입니다. 상한에 막힌 것과 페이지가 겹친 것을 같은 주에 함께 겪을 수 있는데, 그때
+먼저 알아야 할 것은 용량 신호이기 때문입니다.
 덕분에 "자격 있는 릴리스가 없었다"와 "자리가 없었다"를 나중에 구분할 수 있습니다.
 승급 수는 레인 이름이 아니라 후보가 릴리스 채널에서 왔는지로 셉니다. 그래서 일반 레인이
 릴리스를 먼저 가져간 주에는 PR 본문의 레인별 건수와 이 값이 다를 수 있습니다.
+
+### 자리는 재조정 뒤에 비워집니다
+
+1차 판정은 결정론 선정 직후에 돕니다. 그때 라인업은 대개 최대치라 `lineup_at_max`로 끝납니다.
+그런데 라인업은 그 뒤에도 줄어듭니다 — coverage 등급 재조정이 편집 계획대로 그룹을 강등하기
+때문입니다. 실측 3주에서 판정 시점 5건이 실제로는 2·1·1건만 발행됐고, 자격 있는 릴리스가 매번
+후보 pool에 남아 있었습니다.
+
+그래서 재조정이 끝난 뒤 같은 pool에 같은 함수와 같은 상한을 한 번만 더 적용합니다. 일반 레인은
+열지 않습니다 — 재조정이 방금 강등한 자리를 되메우면 편집 계획의 판단을 뒤집게 됩니다. 2차
+pass가 올릴 수 있는 후보는 이미 기사 본문이 쓰인 것뿐입니다. 그렇지 않으면 선정 목록에는 있는데
+렌더 결과에는 없는 그룹이 생겨 커버리지 등식이 깨집니다.
+
+두 pass의 관측은 `release_class_catch_up`과 `release_class_catch_up_after_reconciliation`에 같은
+모양으로 나란히 남습니다. 1차가 `lineup_at_max`인데 2차가 승급했다면 그 주에는 자격이 아니라
+판정 시점이 문제였다는 뜻입니다.
 
 ## 게이트와 publish mode
 
@@ -109,6 +138,34 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 
 이 함수를 어디서 어떻게 불러 쓰는지는 [[generator-publish]]에, 개념 설명은 [[coverage-authority]]에 있습니다.
 
+## 후보별 판단을 커밋 기록에 남기기
+
+[selection-candidate-projection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-candidate-projection.js)가
+후보마다 "어디까지 갔고 몇 점이었나"를 `selection-report.json`에 실을 만한 크기로 줄입니다.
+선택에는 관여하지 않고 읽어서 기록만 합니다.
+
+이 투영이 필요한 이유는 전체 shortlist 산출물(`shortlisted-candidates.json`)이 커밋되지 않기
+때문입니다. run이 끝나면 후보별 점수와 탈락 사유가 사라집니다. 사유별 합계만으로는 후보 수를
+셀 수 없습니다. 한 후보가 사유를 여러 개 갖기 때문입니다.
+
+투영된 기록으로 답할 수 있는 질문은 셋입니다.
+
+- 통과선(`base_total`) 바로 아래에서 떨어진 후보가 몇 건인가
+- 자격은 통과했는데 자리에서 밀린 후보가 무엇인가
+- 특정 후보가 왜 떨어졌나
+
+둘째 질문에는 별도 필드도 함께 답합니다. 자격을 통과한 후보를 개수만이 아니라 목록으로도
+남깁니다(`eligible_candidate_urls`). 정규화 전 URL을 쓰는 이유는 발행 기사가 기록하는
+`source_candidate_url`이 같은 형태라 바로 이어 붙기 때문입니다.
+
+후보마다 `stage` 하나를 붙입니다. `selected`·`reserve`·`demoted`·`shortlisted`·`excluded` 순서로
+먼저 잡히는 것이 그 후보의 대표 단계입니다. 행은 최대 300개까지만 싣고, 넘치면 `truncated`
+플래그로 알립니다. 관측된 주간 후보 수가 44~72건이라 정상 범위에서는 걸리지 않습니다.
+
+행 수를 후보 총수로 읽으면 안 됩니다. 시리즈 대표 병합, 부모 roundup 제거, 재게재 쿨다운은
+자격 심사보다 **먼저** 후보를 걷어내므로 어느 배열에도 남지 않습니다. 그 격차는
+`input_count`와 대조해 알 수 있습니다(#1069).
+
 ## 앞뒤 단계
 
 이 layer의 산출물은 [[generator-reporter]]와 [[generator-editor]]로 흘러갑니다.
@@ -130,6 +187,7 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 - [newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js)
 - [publish-mode.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/publish-mode.js)
 - [selection-candidate-fields.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-candidate-fields.js)
+- [selection-candidate-projection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-candidate-projection.js)
 - [selection-candidate-scoring.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-candidate-scoring.js)
 - [selection-composition-gates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-composition-gates.js)
 - [selection-diagnostics.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-diagnostics.js)
@@ -139,4 +197,4 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 
 ---
 **출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
-*마지막 갱신: 2026-08-07*
+*마지막 갱신: 2026-09-06*

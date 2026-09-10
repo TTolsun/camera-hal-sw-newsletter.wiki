@@ -45,7 +45,7 @@ README와 docs에 적힌 정책 문장들이 있습니다.
 
 - `schemaVersion:2`
 - `sectionMap` — 카테고리를 뉴스레터 섹션으로 이어주는 표.
-- `sources` — 약 68개 출처 항목의 배열.
+- `sources` — 출처 항목 73개의 배열(2026-09-06 실측). 이 값은 계속 늘어납니다.
 
 각 출처는 수집·검증에 쓰는 정보를 가집니다. `priority`, `reliability`, `mainArticlePolicy`,
 `linkedEvidencePolicy` 등입니다.
@@ -80,4 +80,4 @@ README에도 docs에도 값은 여전히 적혀 있습니다. 사람은 그걸 �
 
 ---
 **출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-09-06*

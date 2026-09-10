@@ -11,7 +11,7 @@ orchestrator(여러 단계를 순서대로 실행하는 진입점 코드)입니�
 ## 진입점과 orchestrator 모듈들
 
 진입점 파일은 `gemini-newsroom-newsletter.js`입니다(`npm run generate`).
-reporter → editor → quality → repair 단계를 묶어 실행합니다(1,032줄, 2026-08-07 실측).
+reporter → editor → quality → repair 단계를 묶어 실행합니다(1,145줄, 2026-09-06 실측).
 
 곁가지 로직은 같은 디렉터리의 `orchestrator-*.js` 파일들로 빼놨습니다. 순수 helper 클러스터는
 다음과 같습니다.
@@ -110,6 +110,14 @@ coverage 권한(#724)은 **무조건** 적용됩니다. main()이 editorial-plan
   넣지 않습니다. 넣으면 좌변을 갱신한 뒤 우변이 다시 어긋납니다.
 - reporter 선택을 재조정된 main-set에 다시 맞춥니다(`syncReporterSelectionToMain`).
 - `coverage-reconciliation.json`을 기록합니다. 이 파일은 커밋되지 않습니다.
+- 재조정 자국은 품질 시도가 시작될 때마다 전부 비웁니다. 이 값들은 "이번 시도에 재조정이 무엇을
+  했나"라는 시도 단위 사실인데, 그것을 담는 리포트는 시도 사이에 살아남습니다. 어떤 시도가
+  재조정 전에 죽으면 직전 시도의 값이 그대로 커밋되어, 다른 편성의 사유를 이번 실행 것으로 읽게
+  됩니다. 필드마다 초기화 한 줄을 더하던 방식은 새 필드를 세 번 연속 빠뜨렸으므로, 이제 필드
+  목록을 한 표에 두고 초기화와 대입을 그 표에서 파생시킵니다. 표에 있는 한 초기화를 잊을 수
+  없습니다.
+- 재조정으로 라인업이 줄어든 뒤 release-class catch-up을 한 번 더 돌립니다. 왜 두 번 도는지는
+  [[generator-select]]에 있습니다.
 
 ## 발행 준비와 사람 검토는 서로 다른 스위치다
 
@@ -155,12 +163,13 @@ main()은 이 결과로 발행 가능 여부와 편집자 검토 필요 여부�
   quality threshold 같은 정책 값은 `qualityGatePolicy`에서 읽어 옵니다
   ([[config-driven-policy]], [[newsletter-policy-json]]).
 - artifact manifest는 `write-artifact-manifest.js`가 기록하고, 내용은
-  `review-artifact-inventory.js`의 `buildDateReviewManifest`가 만듭니다(schema version 4).
+  `review-artifact-inventory.js`의 `buildDateReviewManifest`가 만듭니다(schema version 5).
   배열마다 계약이 다릅니다.
   - `committed_artifacts[]` — Git에 커밋되는 파일. **`path`와 `retention_grade`만** 남깁니다.
     바이트의 정본은 Git tree이기 때문입니다. size·sha256 사본을 두면 두 번째 정본이 생기는데,
     manifest를 쓴 뒤에도 이미지 수리·상태 확정·공개 상태 reconcile이 같은 파일을 계속 고치므로
     그 사본은 커밋되는 순간부터 어긋납니다.
+  - `files[]`와 `review_artifacts[]` — 같은 이유로 size·sha256을 담지 않습니다.
   - `retained_heavy_artifacts[]` — Git 밖(GitHub Actions artifact 등)에 보존되는 무거운 파일.
     Git tree가 없으므로 파일 식별용 **`size`·`sha256`을 유지**합니다.
 
@@ -169,6 +178,15 @@ main()은 이 결과로 발행 가능 여부와 편집자 검토 필요 여부�
   커밋되는 `selection-report.json`에는 `orchestrator-report-builders.js`의 `buildSelectionReport`가
   추린 투영만 실립니다. 전체 shortlist 산출물은 커밋되지 않으므로, 이 두 곳을 통과하지 못한
   진단은 발행 뒤에 볼 수 없습니다. release-class catch-up 레인 기록이 최근 여기에 추가됐습니다.
+  자격을 통과한 후보 목록도 최근 이 두 곳을 함께 통과하게 됐습니다.
+  후보별 진단을 어떤 모양으로 줄여 싣는지는 [[generator-select]]에 있습니다.
+- 지난 날짜의 후보별 진단은
+  [dump-candidate-diagnostics.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/dump-candidate-diagnostics.js)가
+  다시 만듭니다(`npm run dump:candidate-diagnostics -- --all`). 후보별 진단은 앞으로의 run에만
+  생기므로, 지난 주를 분석하려면 주에 하나씩 쌓이기를 기다려야 하기 때문입니다.
+  **결과를 그때의 판단으로 읽으면 안 됩니다.** 커밋된 후보 풀에 **지금** 선정 로직을 다시 돌린
+  값이라, 그 사이 선정 코드가 바뀌었으면 그 주에 파이프라인이 실제로 남긴 판단과 다릅니다.
+  그래서 발행 아티팩트를 고치지 않고 `--out-dir`(기본 `.tmp/candidate-diagnostics`)에만 씁니다 (#1071).
 
 ## 발행 상태 분류의 단일 진실원
 
@@ -198,7 +216,13 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 - 진단 리포트 CLI — source-effectiveness, source-quality-diagnosis, evidence-pack, hal-signal-quality 등.
   hal-signal-quality 리포트는 generate 도중 `orchestrator-review-package-writer.js`가 리뷰 패키지
   인벤토리를 스캔하기 전에 만들어 둡니다 (#820). workflow의 사후 스텝은 `--skip-if-present`라서
-  이미 있으면 다시 만들지 않습니다. 다시 만들면 artifact manifest의 sha256과 어긋나기 때문입니다.
+  이미 있으면 다시 만들지 않습니다. 이미 있는 리포트를 다시 만들면 `generated_at`만 바뀐 사본이
+  커밋되어, 리뷰 패키지가 기록해 둔 리포트와 달라지기 때문입니다. manifest에는 그 파일의 sha256이
+  더는 없습니다(schema 5가 뺐습니다).
+- 후속 이슈 초안 CLI — [build-source-followup-issues.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-source-followup-issues.js)
+  (`npm run report:source-followup-issues`). 같은 출처에 같은 권고가 연속 10회 실행 붙으면 후속 이슈
+  초안을 검토용 산출물로 씁니다. GitHub 이슈를 만들지 않고 발행 판정에도 들어가지 않습니다.
+  `--dry-run`은 파일을 쓰지 않고 markdown 초안만 stdout으로 냅니다 (#479, #1118, #1120).
 - 추가 운영 CLI — newsletter 이미지 audit/repair, historical-newsletter audit.
 
 [package.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/package.json)을 참고하세요.
@@ -213,7 +237,9 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 - [build-hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-hal-signal-quality-report.js)
 - [build-newsroom-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-newsroom-pr-body.js)
 - [build-source-effectiveness-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-source-effectiveness-report.js)
+- [build-source-followup-issues.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-source-followup-issues.js)
 - [build-source-quality-diagnosis.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-source-quality-diagnosis.js)
+- [dump-candidate-diagnostics.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/dump-candidate-diagnostics.js)
 - [ensure-public-newsletter-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/ensure-public-newsletter-artifacts.js)
 - [fact-check-postprocess.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/fact-check-postprocess.js)
 - [gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js)
@@ -232,6 +258,7 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 - [orchestrator-public-article-judge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-public-article-judge.js)
 - [orchestrator-publish-decision.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-publish-decision.js)
 - [orchestrator-quality-gate-runner.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-quality-gate-runner.js)
+- [orchestrator-reconciliation-provenance.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-reconciliation-provenance.js)
 - [orchestrator-recovery-writers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-recovery-writers.js)
 - [orchestrator-repair-completion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-repair-completion.js)
 - [orchestrator-repair-failure-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-repair-failure-artifacts.js)
@@ -275,4 +302,4 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-08-23*
+*마지막 갱신: 2026-09-11*

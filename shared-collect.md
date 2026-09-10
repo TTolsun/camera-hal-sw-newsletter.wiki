@@ -24,7 +24,7 @@
 - **parser** — source 유형마다 파서가 다릅니다. `source-item-parsers.js`·
   `news-source-section-resolver.js`·`versioned-release-row.js`·
   [libcamera-release-announcements.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/libcamera-release-announcements.js) 등이 있습니다.
-- **보안 게시판** — 게시판 두 곳을 봅니다.
+- **보안 게시판** — 게시판 세 곳을 봅니다.
   [security-bulletin-cve.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-cve.js)는 Android Security
   Bulletin 월별 페이지를, [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)는
   MediaTek 제품 보안 게시판 월별 페이지를 따라가 카메라/이미징 CVE를 CVE별 후보로 만듭니다.
@@ -32,10 +32,29 @@
   각 행이 라벨/값 쌍입니다. 그래서 표 파서만 따로 두고,
   **"무엇을 카메라로 볼 것인가"와 "어느 심각도부터 실을 것인가"는**
   [security-bulletin-shared.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-shared.js) **한 곳에서만
-  정합니다.** 두 모듈에 각자 두면 한쪽만 고쳐도 다른 쪽 수집 결과가 말없이 달라지기 때문입니다.
+  정합니다.** 세 모듈에 각자 두면 한쪽만 고쳐도 나머지 수집 결과가 말없이 달라지기 때문입니다.
   단 어휘를 공유해도 패턴에 넣는 필드는 리졸버마다 다릅니다. Android는 section·component·type·
   References href를, MediaTek은 subcomponent·CWE·description을 넣습니다. 그래서 토큰을 하나 추가해도
   한쪽에서만 발동할 수 있습니다.
+
+  세 번째가 Qualcomm입니다.
+  [qualcomm-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/qualcomm-security-bulletin.js)는 앞의 둘과 달리
+  **인덱스 HTML을 아예 파싱하지 않습니다.** 등록된 인덱스 URL이 자바스크립트로 그려지는 껍데기라
+  서버가 주는 HTML에는 링크가 한 개도 없습니다. 그래서 이 사이트의 공개 검색 API를 직접 두드립니다.
+  경로는 세 홉입니다.
+
+  1. **검색 POST** — 수집 창이 걸친 연도별로 그 해 게시판 목록을 받습니다. 제목·발행일·URL과
+     문서 id(`dcn`)가 나옵니다. 한 번에 받는 행 수는 50입니다(`SEARCH_ROWS`).
+  2. **본문 GET** — 본문은 `dcn`으로 만든 주소에만 있고, `Referer`가 없으면 404입니다. 그래서 같은
+     사이트의 게시판 인덱스를 참조자로 보냅니다. 한 실행에서 본문을 여는 게시판은 최신 3건까지입니다
+     (`MAX_BULLETIN_BODIES`). 창 안 게시판이 그보다 많으면 오래된 쪽이 빠지고, 무엇이 빠졌는지 이름까지
+     경고로 남깁니다.
+  3. **표 파싱** — 본문의 5열 표(Public ID / Security Rating / CVSS Rating / Technology Area /
+     Date Reported)에서 Technology Area가 카메라 계열인 행만 골라 CVE별 후보로 만듭니다.
+
+  날짜의 정본은 본문이 스스로 적은 "Published"입니다. 검색 목록의 `publishedOn`은 재발행
+  타임스탬프라 창 사전 필터로만 쓰고, 본문에 발행일이 없으면 날짜를 추정하지 않고 그 게시판을
+  버립니다.
 
 ## 인덱스 페이지만 있는 소스 따라가기 (followed-source 리졸버)
 
@@ -46,10 +65,12 @@
 맡습니다. `source.id` 기준 레지스트리 테이블로 소스마다 맞는 리졸버를 디스패치한 뒤, 링크를 따라가
 날짜가 있는(dated) 후보를 만듭니다. 새 리졸버를 붙일 때는 테이블에 항목만 추가하면 됩니다(OCP).
 
-등록된 소스는 열입니다.
+등록된 소스는 열둘입니다.
 
 - `android-security-bulletin`
 - [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)
+- `qualcomm-security-bulletins`
+- [aosp-site-update-dates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-site-update-dates.js) (`aosp-site-updates`)
 - `libcamera-release-announcements`
 - [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)
 - [patchwork-libcamera-patches.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/patchwork-libcamera-patches.js)
@@ -66,7 +87,8 @@ raspberrypi·patchwork·aosp·Gerrit 넷은 사연이 있어서 따로 설명합
 `claude-blog`와 `anthropic-news`는 둘 다
 [dated-article-index-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-index-resolver.js)를 쓰고
 `pathPrefix`·`origin`만 다릅니다. 아래 "목록에 날짜가 함께 있는 기사 소스" 절에서 설명합니다.
-이 둘은 레지스트리 항목에 `requiresFetchClient: true` 표식이 붙습니다. 개별 기사를 따라가려면
+이 둘에는 레지스트리 항목에 `requiresFetchClient: true` 표식이 붙습니다. 같은 표식이 붙은 소스는
+지금 넷입니다 — 이 둘에 `qualcomm-security-bulletins`와 `aosp-site-updates`가 더 있습니다. 개별 기사를 따라가려면
 아래 bounded fetch client가 있어야 하는데, 이 표식이 곧 수집 CLI가 그 client를 만들어 넘기는
 조건입니다. 소스 id 목록을 다른 파일에 또 두면 등록만 하고 배선을 빠뜨려 조용히 0건이 됩니다.
 
@@ -77,6 +99,20 @@ Raspberry Pi 다운스트림 libcamera의 `releases.atom`을 파싱해 릴리스
 
 이 소스가 필요한 이유는 대조해 보면 드러납니다. upstream libcamera-devel 메일링에는 릴리스 공지가
 아예 없어서 구조적으로 0건입니다. 즉 메일링만 봐서는 릴리스를 알 수 없습니다.
+
+본문 없이 태그만 올린 릴리스에는 수집기가 `Released <태그> (Raspberry Pi downstream libcamera).`
+라는 문장을 대신 넣습니다. 이 문장은 출처가 말한 사실이 아니라 수집기가 지어낸 자기 참조입니다.
+그래서 수집기가 `collector_template_sentence` 필드로 그 문장을 표식하고, 수집 CLI가 동작 변경
+근거를 고를 때 그 문장을 건너뜁니다. 본문이 없는 릴리스는 이제 근거 미달로 main 자격을 얻지
+못합니다.
+
+표식을 필드 이름이 아니라 문장 자체로 둔 이유가 있습니다. 본문이 없으면 같은 문장이 동작 변경
+칸과 요약 칸 두 경로로 흘러와서, 칸 하나를 건너뛰는 방식으로는 다른 칸이 그대로 통과합니다.
+비교는 앞부분이 같은지로 합니다 — 하류가 요약을 500자에서 자르고 문장 단위로 쪼개는데, 둘 다
+앞 조각을 남기기 때문에 자르는 길이를 몰라도 됩니다.
+
+표식은 후보 JSON에도 남습니다. 남지 않으면 산출물만 보고는 왜 근거가 없다고 판정됐는지 알 수
+없습니다.
 
 ### upstream libcamera 릴리스는 GitLab에서 발표된다
 
@@ -103,6 +139,12 @@ dated 후보를 만들고, `project_mailing_list_source` cross-check 경로로 �
 또 하나. REST patch의 series id를 `seriesId`로 실어 보냅니다. 그러면 같은 patch 시리즈의 조각들을
 [[shared-common]] `article-groups.js`의 시리즈 dedup이 하나의 대표 기사로 묶습니다 (#795·#796).
 patchwork 후보는 URL이나 message-id로 시리즈를 묶을 수 없어서, REST series id가 유일한 신호입니다.
+
+시리즈 이름과 리비전도 함께 싣습니다(`seriesName`·`seriesVersion`, 스네이크 표기 `series_name`·
+`series_version`). 같은 목록 응답의 `series[0]`이 id 옆에 들고 오는 값입니다. 이 값을 싣는 이유는
+실패한 적이 있기 때문입니다. 조각 하나의 제목만 보면 시리즈 전체가 그 조각이 하는 일인 줄 알게
+되는데, 그 오인이 실제 발행본에 나갔습니다. 그래서 capsule이 이 두 값을 기자에게 함께 넘겨
+조각과 시리즈를 구분하게 합니다 (#1109·#1113).
 
 단 `seriesId`는 `normalizeCandidate`의 field whitelist를 통과해야 `candidates.json`에 남습니다.
 남아야 선정 단계의 dedup이 읽을 수 있습니다. 그래서 whitelist에 추가했습니다 (#797).
@@ -137,8 +179,11 @@ patchwork 후보는 URL이나 message-id로 시리즈를 묶을 수 없어서, R
   아래 파일 몇 개를 스쳐 가는 경우가 있어서, 실질 변경 파일의 절반 이상이 카메라 경로일 때만 후보로
   삼습니다.
 
-리뷰가 붙지 않은 NEW 변경은 후보 수준에서 `mainArticlePolicy`를 `watchlist_only`로 내립니다. 지금
-이 소스가 만드는 후보는 대부분 감시 목록이고 그게 의도한 결과입니다.
+`Code-Review`에 긍정 표가 없는 NEW 변경은 후보 수준에서 `mainArticlePolicy`를 `watchlist_only`로
+내립니다. 자동 검증 label(`Verified`, `Presubmit-Verified`)에만 긍정 표가 붙은 변경도 여기에
+들어갑니다. 검증을 통과했다는 것은 사람이 코드를 봤다는 뜻이 아니기 때문입니다. 부정 표는
+반대로 세 label을 함께 봅니다 — 리뷰어가 +1을 줬어도 검증이 깨진 제안은 올리지 않습니다.
+지금 이 소스가 만드는 후보는 대부분 감시 목록이고 그게 의도한 결과입니다.
 
 상세 조회에도 상한이 있습니다. 목록 한 페이지가 수집 창을 못 덮거나 창 안 변경이 상한을 넘으면
 patchwork와 같은 `collection_window_truncated` 진단을 냅니다 (#1059).
@@ -174,6 +219,40 @@ Gerrit에 반영 완료된 camera 변경이 없기 때문입니다 (#1033).
 릴리스 델타는 수천 커밋일 수 있어 전량 조회가 비쌉니다. 최신 쪽부터 정해진 분량만 읽고, 다 읽지 못했으면
 건수를 **하한**으로 낮춰 말합니다. 집계를 전체 건수인 척하지 않습니다. 수집 창은 파이프라인이 준
 `now`와 `lookbackDays`에서 파생하고, 창 밖이면 조회 자체를 하지 않습니다 (#836).
+
+### AOSP Site Updates 표의 월 정밀도 날짜 올리기
+
+[aosp-site-update-dates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-site-update-dates.js)의
+`resolveAospSiteUpdateItems`가 "2026년 7월"까지만 아는 후보의 날짜를 일 단위로 올립니다.
+
+사이트 업데이트 표는 월별 묶음 제목에만 날짜를 답니다. 그래서 표 파서가 만든 후보는
+`datePrecision: 'month'`가 되고, 선정은 월 정밀도를 참고 레인까지만 구제하고 catch-up
+승격에서 뺍니다. 모르는 날짜를 기사 날짜로 발행하지 않겠다는 규칙입니다.
+
+그런데 날짜를 모르는 것이 아닙니다. 표가 가리키는 페이지에는 일 단위 날짜가 적혀 있습니다.
+후보를 만드는 쪽(표 파서)은 그 페이지를 열지 않고, 페이지를 읽는 쪽(source-monitor)은
+`seed_urls`에 있는 페이지만 봅니다. 이 리졸버가 그 사이를 잇습니다.
+
+올리는 조건이 둘 있습니다.
+
+- **일 단위로 읽힌 날짜여야 합니다.** `explicitDayDate`로 좁힙니다. 기본 해석기는
+  "July 2026"을 2026-07-01로 만들어 주는데, 그 값을 받으면 아무도 모르는 "1일"을
+  발행일로 박게 됩니다.
+- **그 날짜가 행이 실린 달 안이어야 합니다**(`describesSameMonth`). 페이지의
+  "Last updated"는 그 페이지를 아무 이유로든 마지막으로 손댄 날이지, 그 행이 말하는
+  변경이 일어난 날이 아닙니다. 실측으로 183일까지 벌어집니다. 이 검사가 없으면 몇 달 지난
+  행이 이번 주 날짜를 얻어 수집 창 안으로 들어옵니다.
+
+조건을 못 맞추면 항목을 그대로 둡니다. 월 정밀도인 채 참고 레인에 머무는 것이 못 읽은
+날짜를 지어내는 것보다 낫습니다. 조회는 한 번에 최대 12건이고, 대상 페이지를 가져오지
+못해도 표 파서가 만든 후보는 그대로 나갑니다.
+
+URL에 `hl=en`을 붙여 가져옵니다. bounded fetch client는 `Accept-Language`를 보내지 않아서,
+붙이지 않으면 Google 문서 사이트가 기계 번역본을 줍니다. 번역본은 원문보다 두 달까지
+뒤처지고 "Last updated" 표기도 번역돼 날짜를 못 읽습니다.
+
+배경과 대안 비교는 선정 보조 저장소(`camera-hal-sw-newsletter-retrieval`)의
+`docs/aosp-site-updates-date-precision.md`에 있습니다.
 
 ## 목록에 날짜가 함께 있는 기사 소스 (dated-article 리졸버)
 
@@ -259,14 +338,22 @@ Claude Blog에는 JSON-LD가 있고 Anthropic News에는 없습니다. 한쪽 �
 **fetch가 실패한 기사는 목록 날짜로 대신 만들지 않습니다.** 목록 날짜만으로는 후보를 묶을 근거가
 없습니다.
 
-진단 어휘는 닫혀 있습니다. `skipped_index_budget`·`skipped_article_budget`·`article_fetch_failed`·
-`recent_window_budget_exhausted`·`fail_closed`·`index_collection_failed`·
-`collection_window_truncated` 일곱이고, 정본은 이 파일입니다. 수집 CLI가 같은 목록을 따로 들고
-있으면 새 kind가 생겼을 때 사건은 나는데 요약 집계는 조용히 0으로 남습니다.
+진단 어휘는 닫혀 있습니다. 지금 열한 가지이고, 정본은 이 파일입니다. 수집 CLI가 같은 목록을 따로
+들고 있으면 새 kind가 생겼을 때 사건은 나는데 요약 집계는 조용히 0으로 남습니다. 어휘에 없는
+이름은 요약에서 `unknown`으로 접히므로, 여기 적지 않으면 사건이 났다는 것만 알고 무슨 사건인지는
+모르게 됩니다.
 
-마지막 `collection_window_truncated`는 이 리졸버가 아니라 목록을 페이지로 따라가는 수집기
-(patchwork·Gerrit)가 냅니다. 닫힌 어휘는 kind를 내는 모든 위치가 공유해야 하는 계약이라 정본을
-여기 함께 둡니다 (#1059).
+**닫힌 어휘는 kind를 내는 모든 위치가 공유하는 계약입니다.** 그래서 이 리졸버가 내지 않는 kind도
+정본은 여기입니다. 내는 쪽은 넷으로 나뉩니다.
+
+- 이 리졸버가 내는 다섯 — `skipped_article_budget`·`article_fetch_failed`·`fail_closed`·
+  `recent_window_budget_exhausted`·`index_collection_failed`.
+- 수집 CLI가 내는 둘 — 인덱스를 받다 예산에 걸린 `skipped_index_budget`, 그리고 인덱스는 정상으로
+  받았는데 리졸버가 0건을 낸 `followed_resolver_yielded_nothing` (#1086).
+- 목록을 페이지로 따라가는 수집기(patchwork·Gerrit)가 내는 `collection_window_truncated` (#1059).
+- AOSP Site Updates 날짜 리졸버가 내는 셋 — `aosp_site_update_date_lookup_failed`·
+  `aosp_site_update_date_lookup_skipped`·`aosp_site_update_date_outside_row_month` (#1085).
+  이 리졸버도 같은 bounded client를 쓰기 때문에 사건이 같은 배열에 모이고 같은 요약이 셉니다.
 
 ## 지난주에 미뤄둔 후보 이어받기 (carry-forward)
 
@@ -299,14 +386,35 @@ Claude Blog에는 JSON-LD가 있고 Anthropic News에는 없습니다. 한쪽 �
 followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면, 그건 실패가 아니라 **"이번 window에
 신호 없음"**이라는 뜻입니다. 그러므로 `shouldSuppressGenericFallback`가 제너릭
 `parseRss`/`parseHtmlPage` 폴백을 막습니다
-([collect-news-candidates.js:1382](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js#L1382)).
+([followed-source-item-resolvers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/followed-source-item-resolvers.js)).
+
+막는 조건은 셋입니다.
+
+- followed-resolver가 등록된 소스입니다. 인덱스에 후보가 없으니 추출이 빈 것은 실패가 아닙니다.
+- 등록부가 참고 자료로 표기한 소스입니다(`sourceRole`이 `official_documentation_reference`이거나
+  `mainArticlePolicy`가 `reference_only`).
+- 등록부에 `suppressGenericCandidateFallback: true` 표식이 붙은 소스입니다. 참고 자료는 아니지만
+  지금 이 인덱스 페이지에서 쓸 만한 후보를 못 뽑는다고 실측으로 확인된 소스입니다. 역할 표기를
+  바꾸면 릴리스 소스를 참고 자료라 부르게 되므로 표기는 두고 폴백만 끕니다. 근거와 재개 조건은
+  그 등록부 항목의 `sourceQualityNotes`에 적습니다.
 
 이 계약은 인덱스 나비링크(pipermail 아카이브 목록, bulletin 목차 같은 것)를 후보로 만들던 origin을
 제거합니다.
 
+**단 "0건은 정상"이 모든 소스에 참은 아닙니다.** 레지스트리에 `expectsItemsEveryRun: true` 표식이
+붙은 소스가 예외이고, 지금은 `aosp-site-updates` 하나입니다. 그 인덱스는 사이트 업데이트 누적
+기록이라 카메라 행이 늘 남아 있습니다(실측 5건). 그래서 이 소스의 0건은 조용한 주가 아니라 표
+마크업이 바뀌었다는 뜻이고, 수집 CLI가 그때 `followed_resolver_yielded_nothing` 사건을 냅니다
+(#1086). 폴백은 그래도 켜지 않습니다 — 참고 인덱스에 폴백을 걸면 날짜 없는 후보가 매주 한 건씩
+생겨 파서 고장 신호를 상시로 켜 놓기 때문입니다. 폴백 대신 사건만 남깁니다.
+
+창으로 거르는 리졸버들은 이 표식을 달지 않습니다. 월간 게시판이나 릴리스 감시는 아무 일도 없던
+주에 0건이 정상이라, 거기에 사건을 붙이면 매주 울려 진짜 신호를 묻습니다.
+
 ## 구성 파일
 
 - [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
+- [aosp-site-update-dates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-site-update-dates.js)
 - [bounded-fetch-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/bounded-fetch-client.js)
 - [camera-its-release-note-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/camera-its-release-note-evidence.js)
 - [carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js)
@@ -328,6 +436,7 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 - [news-source-section-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/news-source-section-resolver.js)
 - [outgoing-links.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/outgoing-links.js)
 - [patchwork-libcamera-patches.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/patchwork-libcamera-patches.js)
+- [qualcomm-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/qualcomm-security-bulletin.js)
 - [raspberrypi-libcamera-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/raspberrypi-libcamera-releases.js)
 - [roundup-child-topic-extractor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/roundup-child-topic-extractor.js)
 - [security-bulletin-cve.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/security-bulletin-cve.js)
@@ -340,4 +449,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-09-03*
+*마지막 갱신: 2026-09-11*

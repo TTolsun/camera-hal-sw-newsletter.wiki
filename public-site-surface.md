@@ -9,7 +9,7 @@
 겉모습을 고치려면 테스트도 같이 고쳐야 합니다. 자세한 내용은 아래
 "프레젠테이션은 테스트로 잠긴 계약이다"에 있습니다.
 
-## 서빙되는 페이지 (3종)
+## 서빙되는 페이지 (4종)
 
 ### `index.html` (repo root)
 
@@ -39,10 +39,27 @@
 [[generator-render]]가 생성하는 개별 이슈 페이지입니다. 과거에 만들어진 생성 산출물([[glossary]])이라
 직접 대량 수정하지 않습니다([[review-pr-publish-flow]]).
 
-### 세 종류의 공통점
+### [articles/learning/ai-engineering/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/learning/ai-engineering/index.html)
+
+손으로 관리하는 학습 페이지(AI Engineering Lab)입니다. 앞의 셋과 같은 셸을 쓰지만 스타일시트를
+하나 더 얹습니다 — 공유 `css/styles.css` 위에 이 페이지 전용
+[css/learning.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/learning.css)입니다. 자체 레이아웃은 좌우로 스크롤되는
+목차 띠(`.learning-nav`)와 카드 그리드입니다.
+
+좁은 화면(640px 이하)에서 목차는 고정을 잃고 가로 스크롤 띠가 됩니다. 링크 여덟 개 중 서너
+개만 보이는데 스크롤 막대를 감춰 두어서 더 있다는 단서가 없습니다. 그래서 오른쪽 끝을 마스크로
+깎아 잘린 링크를 흐리게 만듭니다. 띠 높이는 그대로 둡니다 — 그 높이가 넓은 화면의 착지 여백
+계산을 유도하기 때문입니다.
+
+잠금은 [learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js)에 있고,
+디자인 방향의 정본은 repo 루트 `DESIGN.md`입니다.
+
+### 네 종류의 공통점
 
 모두 공유 스타일시트 하나(`css/styles.css`)를 링크합니다.
 그래서 CSS를 고치면 홈·아카이브·모든 이슈 페이지에 **구조 변경 없이 일관 반영**됩니다.
+단 학습 페이지는 그 위에 자기 시트를 하나 더 얹으므로, `styles.css` 하나만 고쳐서는 그 페이지의
+목차 띠와 카드 그리드가 따라오지 않습니다.
 
 ## 디자인 언어 — 지금 모습 (Camera SW Newsroom)
 
@@ -215,5 +232,5 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 - [homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)
 
 ---
-**출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-08-07*
+**출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/learning/ai-engineering/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/learning/ai-engineering/index.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/css/learning.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/learning.css) · [src/shared/test/workflow/learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
+*마지막 갱신: 2026-09-06*
