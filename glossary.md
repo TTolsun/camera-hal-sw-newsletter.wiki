@@ -36,7 +36,8 @@
 - **selection(선정)** — 후보 중에서 무엇을 기사로 낼지 코드가 고르는 단계입니다.
 - **shortlist** — 후보를 점수순으로 추린 1차 목록입니다(최대 12개).
 - **bucket** — 후보의 주제 분류입니다. 카메라 본류인 `direct_aosp_camera`,
-  `camera_driver_image_pipeline`, `android_platform_camera_adjacent`가 있고,
+  `camera_driver_image_pipeline`, `android`가 있고, `android_supporting`과
+  `cpp_ai_tooling_fallback`은 supporting bucket(한 호에 최대 1개만 main)이며,
   `generic_tech_watchlist`는 **forbidden bucket**이라 main 기사가 될 수 없습니다.
 - **coverage 등급** — 후보를 얼마나 크게 다룰지입니다. 세 단계입니다.
   `main_article`(제대로 다루는 기사) / `reference_only`(참고자료로만) / `exclude`(뺌).
@@ -121,4 +122,4 @@
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/validate/validate-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
-*마지막 갱신: 2026-08-23*
+*마지막 갱신: 2026-09-14*

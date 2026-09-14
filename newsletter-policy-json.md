@@ -17,7 +17,9 @@
 
 - main article 개수(`mainArticleCount`)는 최소 1개(min), 최대 5개(max)입니다.
 - `primaryCameraStack.buckets`는 카메라 본류 주제입니다.
-  `direct_aosp_camera`, `camera_driver_image_pipeline`, `android_platform_camera_adjacent` 셋입니다.
+  `direct_aosp_camera`, `camera_driver_image_pipeline`, `android` 셋입니다.
+- `supportingMainBuckets`는 main 기사가 될 수는 있지만 한 호에 최대 1개(`supportingMainMaxAllowed`)인
+  주제입니다. `android_supporting`, `cpp_ai_tooling_fallback` 둘입니다.
 - `forbiddenMainBuckets`는 main 기사가 될 수 없는 주제입니다. `generic_tech_watchlist`가 여기 해당합니다.
 
 ### `weeklyArticlePolicy` — 위클리 발행 한도
@@ -62,4 +64,4 @@ weekly/catch-up/headline/publish-mode 정책 키까지 함께 담고 있습니�
 
 ---
 **출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json)  
-*마지막 갱신: 2026-07-30*
+*마지막 갱신: 2026-09-14*
