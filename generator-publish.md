@@ -156,6 +156,12 @@ main()은 이 결과로 발행 가능 여부와 편집자 검토 필요 여부�
 (status/editorial-decision/readiness/diagnostic/candidate-trace 등).
 이어지는 흐름은 [[review-pr-publish-flow]]입니다.
 
+소스 후속 이슈 초안([[generator-diagnostics]])은 초안이 1건 이상일 때만 `## 소스 후속 이슈 초안`
+섹션으로 실립니다(`pr-body-diagnostic-sections.js`의 `renderSourceFollowupIssues`, 최대 10줄).
+0건인 주에는 PR 본문 어디에도 이 산출물이 언급되지 않고 파일만 PR diff에 커밋됩니다. 이 섹션은
+`## 생성 상태` 밖에 둡니다. PR 본문 검증기가 그 섹션 전체에서 `FAILED`·`NEEDS_FIX` 토큰을 훑으므로,
+소스 이름과 권고 코드가 실리는 줄을 그 안에 넣으면 그 주 PR 자체가 만들어지지 않을 수 있기 때문입니다.
+
 ## 상태와 manifest 출력
 
 - publish/generation status는 `publish-status.js`(`resolvePublishStatus`)와
@@ -302,4 +308,4 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-09-13*

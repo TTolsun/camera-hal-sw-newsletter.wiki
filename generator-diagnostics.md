@@ -49,6 +49,12 @@
 산출물은 **검토용 초안일 뿐입니다.** GitHub 이슈를 만들지 않고, 발행 판정에도 들어가지 않습니다.
 `source-followup-issues.json`과 같은 이름의 markdown 파일 두 개를 그 회차 뉴스룸 디렉터리에 씁니다.
 
+돌리는 쪽은 생성 워크플로(03)입니다. 소스 품질 진단 스텝 바로 뒤에 `Draft source follow-up issues`
+스텝이 매 실행 `npm run report:source-followup-issues`를 부릅니다. 이번 실행의 진단 파일과 `main`에
+커밋된 이전 실행분을 함께 읽어 연속을 세므로 그 뒤여야 합니다. 초안이 0건이어도 파일은 생기고,
+스텝이 실패해도 PR 생성과 발행 판정을 막지 않습니다(`continue-on-error`). 초안이 PR 본문에 어떻게
+실리는지는 [[generator-publish]]에 있습니다.
+
 ## 관련 페이지
 
 결정론적 선택은 [[generator-select]], 실패 분류와 코드는 [[reason-codes-and-failure-modes]],
@@ -67,4 +73,4 @@
 
 ---
 **출처(repo 원본):** [src/generator/diagnostics/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-09-13*
