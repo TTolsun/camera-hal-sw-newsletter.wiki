@@ -54,7 +54,9 @@ libcamera v0.7.2로, 3주 연속 어느 선정 산출물에도 오르지 못했�
 동시에 실리면 리뷰 산출물이 자기모순이 되기 때문입니다.
 
 레인이 아무것도 올리지 않은 주에도 흔적을 남깁니다. 선정 리포트의 `release_class_catch_up`에
-후보 수(`pool_size`), 승급 수(`admitted`), 막힌 사유(`blocked_reason`)를 적습니다. 사유는
+후보 수(`pool_size`), 승급 수(`admitted`), 막힌 사유(`blocked_reason`)를 적습니다. 1차 판정에는
+원문을 한 번도 받지 않아 main 슬롯 게이트에서 빠진 릴리스 수(`evidence_unchecked_skips`)도 함께
+실려, `pool_size`가 0이어도 "릴리스가 없었다"와 "게이트에 걸렸다"를 구분할 수 있습니다. 사유는
 아래 순서로 먼저 걸리는 하나이고, 승급이 있었으면 빈 값입니다. 같은 값이 선정 진단 문서에도
 함께 찍힙니다.
 
@@ -63,8 +65,8 @@ libcamera v0.7.2로, 3주 연속 어느 선정 산출물에도 오르지 못했�
 - `lineup_at_max` — 기사 최대치가 차서 후보를 평가조차 못 했습니다.
 - `release_class_cap_reached` — 자리도 자격도 있었는데 호당 상한을 이미 다 썼습니다.
 - `editorial_plan_not_main` — 편집 계획이 main이 아닌 등급을 매겼습니다.
-- `not_in_reporter_input` — 기사 본문이 쓰이지 않은 후보라 올릴 수 없습니다.
-- `reference_window_no_capsule` — shortlist 상한에 밀려 압축본이 만들어지지 않았습니다.
+- `not_in_reporter_output` — reporter 입력에는 있었는데 기사 본문이 쓰이지 않은 후보라 올릴 수 없습니다. 배선 결함 신호입니다.
+- `shortlist_cap_no_capsule` — shortlist 상한에 밀려 reporter 입력에 실리지 못해 압축본이 없습니다. 용량 사실입니다.
 - `duplicate_release_page` — 같은 릴리스 노트 페이지가 이미 실렸습니다.
 - `unclassified` — 어느 카운터도 오르지 않았습니다. 분류 실패를 그대로 드러냅니다.
 
@@ -197,4 +199,4 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 
 ---
 **출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
-*마지막 갱신: 2026-09-06*
+*마지막 갱신: 2026-09-16*
