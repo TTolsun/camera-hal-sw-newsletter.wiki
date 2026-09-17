@@ -30,10 +30,15 @@
 - `finalSelectionEligibility` — 최종 선정 자격입니다. main/short/watchlist/exclude 중 하나입니다.
 - `decision`
 
-lore.kernel.org 항목은 파싱 단계에서 두 가지를 더 합니다 (#822).
+lore.kernel.org 항목은 파싱 단계에서 세 가지를 더 합니다 (#822).
 
 - 제목이 `Re:`로 시작하는 답장은 후보로 만들지 않습니다. 답장이 상한 자리만 차지하기 때문입니다.
   원본 패치가 같은 제목으로 들어오므로 시리즈 신호는 남습니다.
+- 커널 테스트 로봇의 빌드 결과 통지도 같은 이유로 후보로 만들지 않습니다(`isLoreBotReportItem`).
+  message-id가 `-lkp@intel.com`으로 끝나거나, 제목이 `[tree:branch …]` 꼴 접두 뒤에
+  `BUILD SUCCESS`·`BUILD REGRESSION`·`warning:`·`error:`를 담으면 로봇 통지로 봅니다. 제목 검색
+  피드에는 이런 통지가 그대로 걸리기 때문입니다(2026-09-14 실측: IPU 피드 첫 주 raw 8건 중 4건).
+  패치 제목의 `[PATCH v2 1/3]`은 브래킷 안에 콜론이 없어 이 접두에 걸리지 않습니다.
 - message-id 규칙으로 시리즈 키(`seriesId`)를 만들어 붙입니다. 파서는 선정 단계와 같은 것을
   재사용합니다([[shared-common]]의 article-groups).
 
@@ -142,4 +147,4 @@ message-id를 발급하므로, 위 7번의 (source, seriesId) 묶기를 그냥 �
 
 ---
 **출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js) · [src/shared/collect/source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js) · [src/shared/tooling/validate/artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-09-17*

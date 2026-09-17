@@ -13,7 +13,7 @@ LLM이 끼지 않고 코드가 판정한다는 뜻입니다. 용어가 낯설면
 디렉터리에는 각각 따로 실행할 수 있는 validator 10개가 들어 있습니다.
 
 - `validate-site.js` — `articles/data/newsletters.json`, 필수 필드, 날짜 형식,
-  briefing/legacy section heading, subscription config를 점검합니다. 기사 그림의 출처 캡션
+  briefing/legacy section heading을 점검합니다. 기사 그림의 출처 캡션
   계약도 여기서 겁니다. 예전에는 날짜 폴더 호에만 걸려 있었지만, 지금은 독자가 실제로 여는
   주간호 페이지에도 같은 검사를 겁니다 — 걸려 있지 않던 동안 주간호는 캡션 규칙을 하나도 받지
   않았습니다.
@@ -69,4 +69,4 @@ localization, ..."로만 요약하며(CLAUDE.md:52) validator를 일일이 나�
 
 ---
 **출처(repo 원본):** [src/generator/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-09-17*

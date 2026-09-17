@@ -19,13 +19,11 @@
   데이터가 없으면 마크업에 있는 정적 브랜드 히어로가 H1을 유지합니다.
 - **"최신 소식" 그리드** — 모든 주간호를 이미지-포워드 카드로 늘어놓습니다.
   토픽 chip 필터와 정렬이 함께 붙습니다.
-- **subscription 섹션** — 기본은 hidden입니다.
 
-이 페이지는 인라인 `<script>`로 데이터를 fetch해서 클라이언트에서 렌더합니다. 읽는 파일은 셋입니다.
+이 페이지는 인라인 `<script>`로 데이터를 fetch해서 클라이언트에서 렌더합니다. 읽는 파일은 둘입니다.
 
 - `data/newsletters-weekly.json` — 홈과 아카이브의 진실원입니다.
 - `data/homepage-headline.json`
-- `config/subscription.json`
 
 ### [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html)
 
@@ -181,9 +179,8 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 [validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js)가 강제합니다.
 [[generator-validate]]가 이 검증기의 상위 layer입니다.
 
-- `index.html` — `data/newsletters-weekly.json`·`data/homepage-headline.json`·`config/subscription.json`을
+- `index.html` — `data/newsletters-weekly.json`·`data/homepage-headline.json`을
   repo-relative로 fetch해야 합니다.
-- subscription 섹션 — 기본 hidden이고, `data-subscription-action` 앵커를 쓰며, form/input/button은 금지입니다.
 - `archive.html` — `body.homepage` + `newsletter-archive.js` + 10개 `data-*` hook이 있어야 합니다.
 - nav 라벨 — 홈/아카이브/GitHub.
 - 이슈 페이지 — `issue-briefing`/`issue-section`/`source-list`/`reference-list` 클래스가 있어야 하고,
@@ -233,4 +230,4 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 
 ---
 **출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/learning/ai-engineering/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/learning/ai-engineering/index.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/css/learning.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/learning.css) · [src/shared/test/workflow/learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-09-06*
+*마지막 갱신: 2026-09-17*

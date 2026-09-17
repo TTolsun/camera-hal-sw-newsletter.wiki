@@ -39,11 +39,13 @@
 - [quality-source-and-overclaim.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/quality-source-and-overclaim.test.js)
 - [section-scope-fallback-priority.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/section-scope-fallback-priority.test.js)
 - [selection-eligible-candidate-urls.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-eligible-candidate-urls.test.js)
+- [selection-evidence-unchecked-main-gate.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-evidence-unchecked-main-gate.test.js)
 - [selection-fixture-regression.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-fixture-regression.test.js)
 - [selection-linked-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-linked-evidence.test.js)
 - [selection-prefilter-and-dedup.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-prefilter-and-dedup.test.js)
 - [selection-publish-ready-composition.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-publish-ready-composition.test.js)
 - [selection-republication-cooldown.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-republication-cooldown.test.js)
+- [selection-source-policy-main-slots.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-source-policy-main-slots.test.js)
 - [selection-window-and-fallback.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/selection-window-and-fallback.test.js)
 - [validation-targets.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/validation-targets.test.js)
 - [validator-strictness.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/validator-strictness.test.js)
@@ -59,7 +61,6 @@
 - [workflow-fixtures.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/helpers/workflow-fixtures.js)
 - [workflow-process.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/helpers/workflow-process.js)
 - [workflow-yaml.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/helpers/workflow-yaml.js)
-- [subscription-cta-dom.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/helpers/subscription-cta-dom.js)
 - [circular-dependency.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/circular-dependency.test.js)
 - [cleanup-regressions.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/cleanup-regressions.test.js)
 - [layer-direction.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/layer-direction.test.js)
@@ -94,6 +95,7 @@
 - [gemini-source-discovery.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/gemini-source-discovery.test.js)
 - [gerrit-camera-changes.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/gerrit-camera-changes.test.js)
 - [libcamera-release-announcements.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/libcamera-release-announcements.test.js)
+- [lore-bot-report.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-bot-report.test.js)
 - [lore-collection-window.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-collection-window.test.js)
 - [lore-series-collapse.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-series-collapse.test.js)
 - [lore-thread-inreplyto.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/lore-thread-inreplyto.test.js)
@@ -148,7 +150,6 @@
 - [ensure-public-artifacts-cli.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/ensure-public-artifacts-cli.test.js)
 - [generation-status.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/generation-status.test.js)
 - [homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)
-- [homepage-subscription.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-subscription.test.js)
 - [learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js)
 - [newsletter-policy-and-generation-status.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/newsletter-policy-and-generation-status.test.js)
 - [orchestrator-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/orchestrator-workflow.test.js)
@@ -162,8 +163,7 @@
 - [stage2-source-discovery-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/stage2-source-discovery-workflow.test.js)
 - [stage3-final-newsroom-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/stage3-final-newsroom-workflow.test.js)
 - [workflow-run-summary-step.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/workflow-run-summary-step.test.js)
-- [subscription-cta.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/subscription-cta.test.js)
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-09-06*
+*마지막 갱신: 2026-09-17*

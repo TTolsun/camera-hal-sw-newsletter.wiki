@@ -20,6 +20,15 @@ LLM에게 맡깁니다([[coverage-authority]], [[deterministic-selection-vs-llm]
 - main 기사를 `MIN_FINAL_ARTICLES`개 이상 `MAX_FINAL_ARTICLES`개 이하로 고릅니다.
 - reserve와 catch-up pool도 같이 만듭니다(아래 catch-up 절 참고).
 
+main 슬롯에는 점수 게이트(`main_article_score_eligible`) 말고도 main 전용 술어 둘이 더 걸립니다
+(`isMainSlotEligible`). 출처 정책이 main을 명시적으로 막은 후보(`main_article_source_allowed`가
+`false`)와, 원문을 한 번도 받지 않은 후보(`evidence_validation_status`가 `not_checked`)입니다.
+둘 다 명시적인 신호가 있을 때만 막습니다. 값이 없는 후보(로컬 실행·테스트 입력)를 프로덕션과
+다르게 다루지 않기 위해서입니다. 이 술어에 걸린 후보는 main에서만 빠지고 reserve와 참고
+레인에는 남습니다. 편집 계획이 reserve에서 main으로 올릴 때 쓰는 승급 가드도 같은 정의를
+씁니다(아래 coverage 등급 재조정 절). 원문 미수신 후보가 몇 건 막혔는지는 선정
+리포트의 `evidence_unchecked_main_blocked`(건수·URL)에 남습니다.
+
 같은 시리즈를 하나로 묶을지는 `candidatesAreDuplicate`와 `shouldPreferDuplicateCandidate`가 판단합니다.
 묶는 기준이 되는 그룹 키(`seriesKey`)는 이 layer가 아니라 [[shared-common]]의 `article-groups.js`에서 옵니다.
 이 키는 lore.kernel.org 시리즈와 patchwork.libcamera.org 시리즈를 모두 다룹니다.
@@ -150,11 +159,18 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 때문입니다. run이 끝나면 후보별 점수와 탈락 사유가 사라집니다. 사유별 합계만으로는 후보 수를
 셀 수 없습니다. 한 후보가 사유를 여러 개 갖기 때문입니다.
 
-투영된 기록으로 답할 수 있는 질문은 셋입니다.
+투영된 기록으로 답할 수 있는 질문은 넷입니다.
 
 - 통과선(`base_total`) 바로 아래에서 떨어진 후보가 몇 건인가
 - 자격은 통과했는데 자리에서 밀린 후보가 무엇인가
 - 특정 후보가 왜 떨어졌나
+- 점수는 통과선을 넘었는데 출처 정책이 main 슬롯을 막은 후보가 무엇인가
+
+넷째 질문에는 행 필드 `source_policy_blockers`가 답합니다. `main_article_source_allowed`가
+`false`인 후보에만 값이 실리고, 막혔는데 blocker 목록이 비어 있으면
+`main_article_source_allowed_false` 하나를 남겨 신호가 사라지지 않게 합니다. 점수와 `stage`만
+보면 이런 후보는 "점수에서 밀렸다"로 읽히기 때문입니다(2026-09-14 실측: `base_total` 1위가
+reserve였습니다).
 
 둘째 질문에는 별도 필드도 함께 답합니다. 자격을 통과한 후보를 개수만이 아니라 목록으로도
 남깁니다(`eligible_candidate_urls`). 정규화 전 URL을 쓰는 이유는 발행 기사가 기록하는
@@ -199,4 +215,4 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 
 ---
 **출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
-*마지막 갱신: 2026-09-16*
+*마지막 갱신: 2026-09-17*

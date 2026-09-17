@@ -77,19 +77,19 @@ committed site state만 보고 blocking으로 동작해, 발행상태가 어긋�
 
 ## 배포 워크플로 (site-02)
 
-[site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml)은 `main`에 아래 다섯 경로 중
+[site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml)은 `main`에 아래 네 경로 중
 하나가 바뀌어 push될 때 돕니다. `assemble-site.js`로 `_site`를 조립해 Pages Actions로 배포합니다.
 
 - `index.html`
 - `articles/**`
-- `config/subscription.json`
 - `src/generator/publish/assemble-site.js`
 - `.github/workflows/site-02-deploy.yml`
 
 뒤의 세 경로가 트리거에 있는 이유는 워크플로 주석이 밝혀 둡니다. 조립기가 `_site`로 복사하는
-서빙 파일과, 그 복사 목록을 정하는 조립기 스크립트 자체가 여기 들어 있어야 합니다. 빠지면
-그 파일만 바꾼 머지가 배포를 깨우지 못해 다음 `articles/**` 머지(사실상 다음 주 뉴스레터)까지
-라이브에 반영되지 않습니다. 이 목록과 조립기의 `EXTRA_SERVED_FILES`가 어긋나지 않는지는
+서빙 파일(`index.html`, `articles/**`)과, 그 복사를 정하는 조립기 스크립트 자체가 여기 들어
+있어야 합니다. 빠지면 그 파일만 바꾼 머지가 배포를 깨우지 못해 다음 `articles/**` 머지(사실상
+다음 주 뉴스레터)까지 라이브에 반영되지 않습니다. 조립기는 `articles/**` 밖에서 따로 복사하는
+파일이 없습니다(예전의 구독 설정 파일은 구독 기능과 함께 없어졌습니다). 이 경로 목록은
 `site-02-deploy-workflow.test.js`가 강제합니다.
 
 그래서 실제 GitHub Pages에 보이는 것은 **항상 merge된 `main` 기준**입니다.
@@ -116,4 +116,4 @@ Gemini는 응답 스키마의 상태 수가 많으면 호출 자체를 거부하
 
 ---
 **출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml) · [.github/workflows/schema-01-editor-acceptance.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/schema-01-editor-acceptance.yml)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-09-17*
