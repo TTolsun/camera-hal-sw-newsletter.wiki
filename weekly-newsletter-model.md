@@ -112,7 +112,10 @@ LLM 운용 세부는 [[generator-editor]], 코드와 LLM의 경계는 [[determin
 
 데일리에서 위클리로 전환하면서 이 모델이 생겼습니다(#485).
 발행 주와 대상 주를 나누고, upsert에 대상 주 계약을 더했습니다(#929, #933, #934).
+주간 페이지도 발행 게이트에 묶었습니다 — 주간 페이지 구조 상태가 `errors`나 `check_failed`면
+발행 준비(`public_newsletter_ready`)가 false가 되어 발행이 막히고, `not_written`은 통과합니다.
+주간 페이지의 콘텐츠 계약 검사도 변경된 주간 키만 hard fail인 strict 레인으로 들어갔습니다.
 
 ---
 **출처(repo 원본):** [src/generator/reporter/weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js) · [src/generator/editor/weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js) · [src/generator/render/weekly-newsletter-page.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-page.js) · [src/generator/render/weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js) · [src/generator/reporter/weekly-duplicate-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-duplicate-merge.js) · [src/shared/common/coverage-week.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/coverage-week.js)  
-*마지막 갱신: 2026-08-23*
+*마지막 갱신: 2026-09-20*

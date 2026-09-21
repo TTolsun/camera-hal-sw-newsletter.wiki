@@ -27,9 +27,12 @@ README와 docs에 적힌 정책 문장들이 있습니다.
 - **`articlePolicy.mainArticleCount`** = `{ "min": 1, "max": 5 }` — main 기사는 최소 1개, 최대 5개.
 - **bucket(주제 분류)** — 카메라 본류는 `primaryCameraStack.buckets`에 셋입니다.
   `direct_aosp_camera`, `camera_driver_image_pipeline`, `android`.
-  (Android 계열 세 분류는 `android` 하나로 합쳐졌습니다.) 그 밖에 `supportingMainBuckets`가
-  `android_supporting`, `cpp_ai_tooling_fallback` 둘이고, `forbiddenMainBuckets`에는
-  `generic_tech_watchlist`가 들어 있습니다(main 기사가 될 수 없는 분류).
+  (Android 계열 세 분류는 `android` 하나로 합쳐졌습니다.) 그 밖에 `supportingMainBuckets`는
+  `android_supporting` 하나이고, `cpp_ai_tooling_fallback`은 `independentMainBuckets`
+  (카메라 기사 수에도 보조 상한에도 세지 않는 독립 main)로 분리됐으며, `forbiddenMainBuckets`에는
+  `generic_tech_watchlist`가 들어 있습니다(main 기사가 될 수 없는 분류). bucket 전체의 편집
+  순서는 `editorialPriority`가 정하고, driver main 기사는 `driverMainMaxAllowed`(2)로
+  주간호당 상한이 걸립니다.
 - **`selectionWindowPolicy`(선정 기간)** — `primarySelectionDays:7`,
   `fallbackSelectionDays:21`, `referenceContextDays:35`.
 - **`qualityGatePolicy.threshold`** = `60`. `hardFailConditions`에는
@@ -81,4 +84,4 @@ README에도 docs에도 값은 여전히 적혀 있습니다. 사람은 그걸 �
 
 ---
 **출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)  
-*마지막 갱신: 2026-09-14*
+*마지막 갱신: 2026-09-20*

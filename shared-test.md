@@ -72,6 +72,7 @@
 - [editor-schema-acceptance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/editor-schema-acceptance.test.js)
 - [report-cleanup-candidates-unparseable.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/report-cleanup-candidates-unparseable.test.js)
 - [write-newsroom-workflow-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/write-newsroom-workflow-summary.test.js)
+- [ai-coding-releases.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/ai-coding-releases.test.js)
 - [aosp-camera-scope.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-camera-scope.test.js)
 - [aosp-release-camera-changes.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-release-camera-changes.test.js)
 - [aosp-site-update-dates.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-site-update-dates.test.js)
@@ -166,4 +167,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-09-17*
+*마지막 갱신: 2026-09-20*

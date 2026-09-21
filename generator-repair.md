@@ -8,11 +8,13 @@ LLM이 기사를 고칠 때 **선을 넘지 못하게 막는 곳**입니다.
 그래서 이 layer는 repair 결과를 **기사 정체성(article identity)을 그대로 두는 텍스트 편집으로만**
 제한하는 계약을 겁니다. 여기서 말하는 정체성은 "이 기사가 어느 후보에서 나온 어떤 기사인가"입니다.
 
-디렉터리에는 파일이 하나뿐입니다(#482).
-[repair-patch-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/repair/repair-patch-contract.js) 하나입니다.
-파일 읽기·쓰기도, LLM 호출도, 공유 상태도 없는 순수 변환 코드입니다.
+디렉터리에는 파일이 둘 있습니다.
+[repair-patch-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/repair/repair-patch-contract.js)가 계약의 본체이고,
+[body-markdown-block-patch.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/repair/body-markdown-block-patch.js)는
+Story Contract v2 본문의 블록 단위 수리를 위한 가상 포인터 리졸버입니다(T6, #1152).
+둘 다 파일 읽기·쓰기도, LLM 호출도, 공유 상태도 없는 순수 변환 코드입니다.
 
-## 핵심 동작 두 가지
+## 핵심 동작 세 가지
 
 ### 1. 위반 잡아내기
 
@@ -38,6 +40,18 @@ LLM이 기사를 고칠 때 **선을 넘지 못하게 막는 곳**입니다.
 적용 방식이 중요합니다. **패치를 모두 먼저 검증하고, 하나라도 규칙에 어긋나면 base를 그대로 돌려줍니다.**
 바꾸기 전에 실패하는 구조입니다. 그래서 계약을 어긴 패치가 결과물을 오염시킬 수 없습니다.
 
+### 3. v2 본문의 블록 단위 수리 (body-markdown-block-patch.js)
+
+repair LLM은 v2 본문을 `/public_article/body_markdown/blocks/{i}` **가상 포인터**로 블록 단위
+수리할 수 있습니다. 이 포인터는 실제 JSON 경로가 아니므로, `applyRepairPatches`에 넘기기 전에
+이 모듈이 해석합니다: 정본 파서 `parseBodyBlocks`로 본문을 블록 배열화하고 i번째 블록을 patch
+값으로 교체한 뒤, `/public_article/body_markdown` 전체 교체 patch로 변환합니다.
+
+실패 정책이 핵심입니다. 블록 patch가 해석에 실패하면(인덱스 범위 밖, 타입 불일치, 본문 부재)
+그 patch는 fail이고 **배치 전체가 거부됩니다.** 전체 필드 교체로 자동 폴백하지 않습니다 —
+자동 폴백은 targeted repair가 금지한 identity-drift 형상(전체 재작성)의 재진입이기 때문입니다.
+전체 필드 교체 후에는 lint 재실행(regression guard)이 새 위반을 만들면 전체 실패합니다.
+
 ## 왜 이렇게 만들었나
 
 예전에는 orchestrator가 repair 모델이 다시 쓴 editor-JSON 전체를 그대로 받았습니다.
@@ -52,12 +66,13 @@ LLM이 기사를 고칠 때 **선을 넘지 못하게 막는 곳**입니다.
 그 점에서 [[publish-safety-contract]]와 [[deterministic-selection-vs-llm]]의 코드 방어선과 같은 계열입니다.
 
 > 주의: CLAUDE.md는 repair를 layer로만 짧게 언급합니다. 실제 코드를 기준으로 보면 repair layer의
-> 구현 책임은 이 patch-contract 한 모듈에 한정됩니다.
+> 구현 책임은 patch-contract와 v2 블록 리졸버 두 모듈에 한정됩니다.
 
 ## 구성 파일
 
 - [repair-patch-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/repair/repair-patch-contract.js)
+- [body-markdown-block-patch.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/repair/body-markdown-block-patch.js)
 
 ---
 **출처(repo 원본):** [src/generator/repair/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/repair/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-09-21*

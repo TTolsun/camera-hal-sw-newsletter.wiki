@@ -1,7 +1,9 @@
 # AGENTS.md (root)
 
 [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md)는 저장소 전체에 적용되는 작업 지침입니다. 이 저장소에서 무엇을 하든
-바탕에 깔리는 규칙이라고 보면 됩니다.
+바탕에 깔리는 규칙이라고 보면 됩니다. 2026-09-21 재구성으로 [[claude-md]]에 있던 에이전트 공통
+내용(llm-wiki 활용, 명령어, 구현 컨벤션)도 이 파일로 옮겨 와서, 이제 **에이전트 공통 지침의
+단일 정본**입니다. CLAUDE.md는 이 파일을 참조만 합니다.
 
 폴더별로 따로 있는 `AGENTS.md`는 이 지침을 **상속**합니다. 즉 그 폴더에 필요한 제약을 더할 뿐,
 저장소 전체 규칙을 대체하지 않습니다.
@@ -26,6 +28,20 @@
   기존 `articles/newsletters/**`입니다.
 
 이 조항들은 [[publish-safety-contract]]의 정본입니다.
+
+## 저장소 파악·명령어·컨벤션 (2026-09-21 CLAUDE.md에서 이관)
+
+- **저장소 파악은 llm-wiki부터.** 구조·정책 값·모듈 위치가 궁금하면 코드 grep 전에
+  `llm-wiki/index.md`(로컬 전용, gitignored — 없는 환경에서는 건너뜁니다)를 먼저 확인합니다.
+  파생 문서이므로 정확한 수치와 경로는 코드로 재확인합니다.
+- **명령어.** Windows PowerShell에서는 `npm` 대신 `npm.cmd`를 씁니다. 스크립트는
+  `test`/`validate`/`ci`/`collect`/`generate`이고 `validate`가 full safety gate입니다.
+  단일 테스트는 `node src/shared/tooling/cli/run-node-tests.js src` 또는
+  `node --test <file>`로 실행합니다.
+- **구현 컨벤션.** CommonJS `require`, 2칸 들여쓰기, 세미콜론, Node 20 compatibility.
+- **검증.** 수정 후 기본 검증은 `npm.cmd run test` + `npm.cmd run validate`입니다. 로컬
+  `validate:quality` 실패는 코드 버그로 단정하기 전에 미커밋 `editor-draft.json` 잔재
+  거짓양성부터 의심합니다([[agents-articles-content]] 참고).
 
 ## Encoding / Shell 규칙
 
@@ -63,4 +79,4 @@ fixture는 test에 쓰는 표본 데이터입니다.
 
 ---
 **출처(repo 원본):** [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-07-31*
+*마지막 갱신: 2026-09-21*

@@ -65,7 +65,7 @@
 맡습니다. `source.id` 기준 레지스트리 테이블로 소스마다 맞는 리졸버를 디스패치한 뒤, 링크를 따라가
 날짜가 있는(dated) 후보를 만듭니다. 새 리졸버를 붙일 때는 테이블에 항목만 추가하면 됩니다(OCP).
 
-등록된 소스는 열둘입니다.
+등록된 소스는 열넷입니다.
 
 - `android-security-bulletin`
 - [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)
@@ -79,10 +79,18 @@
 - `chromeos-gerrit-camera-changes`
 - `claude-blog`
 - `anthropic-news`
+- [ai-coding-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/ai-coding-releases.js) (`codex-releases`, `claude-code-changelog`)
 
 raspberrypi·patchwork·aosp·Gerrit 넷은 사연이 있어서 따로 설명합니다. Gerrit 둘은 호스트만 다르고
 응답 계약이 같아서 [gerrit-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/gerrit-camera-changes.js)
 하나를 나눠 씁니다.
+
+`codex-releases`와 `claude-code-changelog` 둘도
+[ai-coding-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/ai-coding-releases.js) 하나를 나눠 씁니다.
+GitHub Releases API를 3건씩 최대 8페이지까지 정해진 예산 안에서 읽고, 정식 릴리스만 날짜 있는
+후보로 만듭니다 — draft·prerelease, `published_at`이 없는 태그, 변경 항목(bullet)이 없는 릴리스
+본문은 후보가 되지 않습니다. 예산 상한에 닿으면 "소식 없음"과 구분되는 진단
+(`release_scan_page_cap`)을 남깁니다.
 
 `claude-blog`와 `anthropic-news`는 둘 다
 [dated-article-index-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-index-resolver.js)를 쓰고
@@ -413,6 +421,7 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ## 구성 파일
 
+- [ai-coding-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/ai-coding-releases.js)
 - [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
 - [aosp-site-update-dates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-site-update-dates.js)
 - [bounded-fetch-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/bounded-fetch-client.js)
@@ -449,4 +458,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-09-20*

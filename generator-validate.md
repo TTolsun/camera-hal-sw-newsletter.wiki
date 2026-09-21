@@ -31,6 +31,11 @@ LLM이 끼지 않고 코드가 판정한다는 뜻입니다. 용어가 낯설면
   `robots.txt`를 검사합니다.
 - `validate-pr-body.js` — PR body의 한국어 heading과 editorial decision summary 구조를 검증합니다.
 - `validate-public-newsletter.js` — 공개 newsletter artifact와 article contract를 검사합니다.
+  주간호 페이지에도 같은 콘텐츠 계약 레인이 있습니다(`validateIndexedWeeklyNewsletters`).
+  색인된 주간호 전부를 검사하되, 이번에 변경된 주간 키(와 이번 발행 주 키)만 hard fail이고
+  나머지 과거 호는 경고로만 남습니다 — 과거 호 하나가 어긋났다고 이후 모든 발행 검증이 막히지
+  않게 하기 위해서입니다. issue.json 이미지 필드 같은 구조 검사는 이 레인이 아니라 발행 시점
+  게이트가 맡습니다.
 - `validate-llm-publication-quality.js` — 발행 품질을 판정합니다. **10개 중 유일하게 LLM
   (`callLlmJson`)을 호출하는 검사이며** P1/P2/P3 severity를 다룹니다.
 - `validate-external-images.js` — 외부 이미지 URL을 검증합니다.
@@ -69,4 +74,4 @@ localization, ..."로만 요약하며(CLAUDE.md:52) validator를 일일이 나�
 
 ---
 **출처(repo 원본):** [src/generator/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/)  
-*마지막 갱신: 2026-09-17*
+*마지막 갱신: 2026-09-20*
