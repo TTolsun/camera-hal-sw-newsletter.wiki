@@ -49,7 +49,9 @@ editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)�
 
 - `Generate newsletter with approved candidate artifact` 단계는 `continue-on-error: true`입니다.
   **LLM이 실패해도 job을 죽이지 않고** 진단용 자료를 남깁니다.
-- PR은 `review_pr_ready == 'true'`일 때만 `peter-evans/create-pull-request`로 만듭니다.
+- PR은 `review_pr_ready == 'true'`이고 재발행 차단(`republish_blocked`)에 걸리지 않을 때만
+  `peter-evans/create-pull-request`로 만듭니다. 재발행 차단은 그 호가 이미 발행돼 있을 때
+  걸립니다([[github-workflows]]).
 - 커밋할 파일은 `print-retention-commit-allowlist.js`가 정한 허용 목록만 담습니다.
 - PR 본문은 `build-newsroom-pr-body.js`가 만들고 `validate-pr-body.js`가 검증합니다.
 
@@ -102,4 +104,4 @@ editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)�
 
 ---
 **출처(repo 원본):** [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-08-08*
+*마지막 갱신: 2026-09-24*

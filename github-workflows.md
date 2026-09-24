@@ -29,8 +29,34 @@ generate는 `always() && needs.collect.result == 'success'`일 때 실행됩니�
   collect/discovery artifact(검토용 산출물)를 `main`에 직접 커밋합니다(`git push origin HEAD:main`).
 - 수동 `workflow_dispatch`로 단독 실행하면 — `peter-evans/create-pull-request`로 리뷰 PR을 만듭니다.
 
-03(editor)는 다릅니다. 항상 `newsroom-final/<date>` 브랜치로 PR을 만듭니다.
-생성된 newsletter를 `main`에 직접 push하지 않습니다. ([[review-pr-publish-flow]])
+03(editor)는 다릅니다. `newsroom-final/<date>` 브랜치로 PR을 만들고, 생성된 newsletter를
+`main`에 직접 push하지 않습니다. ([[review-pr-publish-flow]])
+
+## 이미 발행한 호는 다시 PR로 만들지 않는다
+
+03은 PR을 만들기 전에 **그 호가 이미 발행돼 있는지** 먼저 봅니다. 발행돼 있으면 PR을 만들지
+않고 그 실행을 실패로 끝냅니다(#1160).
+
+판정 기준은 작업 중인 파일이 아니라 **직전 커밋**입니다. 다시 만든 산출물은 LLM이 쓴 글이라
+매번 달라서, "파일이 바뀌었는가"만 보면 정상 실행과 중복 실행을 구분할 수 없기 때문입니다.
+그래서 직전 커밋에 아래 두 파일 중 하나라도 있으면 이미 발행된 것으로 봅니다.
+
+- `articles/newsletters/<date>/index.html` — 그 날짜의 페이지
+- `articles/newsletters/<weeklyKey>/index.html` — 그 주의 주간호 페이지
+
+주간호 경로를 함께 보는 이유가 있습니다. 독자가 여는 발행 단위는 주간호이고, PR이 커밋하는
+파일에도 주간호 3종이 들어 있습니다. 날짜만 보면 월요일에 발행한 뒤 화요일에 다시 돌리는
+흔한 복구 절차에서 날짜가 달라져 그대로 통과합니다.
+
+판정을 아예 못 한 경우(git을 쓸 수 없는 등)도 막습니다. 재 보지 못한 것을 통과로 다루지
+않습니다.
+
+일부러 다시 발행하려면 실행할 때 `allow_republish` 입력을 켭니다. 그때만 PR이 열리고,
+발행본을 만든 PR과 눈으로 구분되도록 브랜치가 `newsroom-final/<date>-republish-<run_number>`,
+제목이 `[Newsletter][republish] …`가 됩니다. 예약 실행에는 이 입력이 없으므로 항상 꺼져 있습니다.
+
+막는 자리는 워크플로의 PR 생성 조건 한 곳뿐입니다. 판정을 파이프라인 안쪽의 "검토할 만한
+산출물인가"에 섞으면 진단 기록과 발행 상태 정리까지 함께 바뀌기 때문입니다.
 
 ## secret은 어떻게 다루나
 
@@ -113,7 +139,8 @@ Gemini는 응답 스키마의 상태 수가 많으면 호출 자체를 거부하
 - daily에서 weekly로 전환됐습니다. 실제 cadence는 주 1회입니다. (#574)
 - 파일명이 domain-first numbering으로 바뀌었습니다(`newsletters-00-orchestrator.yml` 등). (#669)
 - 발행상태 검증기 3개가 site-01에 추가됐습니다. (#712)
+- 이미 발행한 호를 다시 PR로 만들지 못하게 막았습니다. (#1160)
 
 ---
 **출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml) · [.github/workflows/schema-01-editor-acceptance.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/schema-01-editor-acceptance.yml)  
-*마지막 갱신: 2026-09-17*
+*마지막 갱신: 2026-09-24*
