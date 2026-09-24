@@ -64,12 +64,40 @@ generate는 `always() && needs.collect.result == 'success'`일 때 실행됩니�
 - `LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS`는 `workflow_dispatch` 수동 입력일 때만
   `$GITHUB_ENV`로 전달됩니다. 개행이 든 입력은 fail-fast로 즉시 막습니다.
   스케줄 run은 이 값들을 무시하고 code default를 따릅니다.
-- 03은 newsletter PR을 만들 때 `secrets.NEWSROOM_PR_TOKEN`을 씁니다. 없으면 `github.token`으로 폴백합니다.
-  기본 `GITHUB_TOKEN`으로 만든 PR은 `on: pull_request` 검증 workflow가 자동 실행되지 않기 때문입니다.
+- 03은 newsletter PR을 만들 때 `secrets.NEWSROOM_PR_TOKEN`을 씁니다. secret이 **비어 있을 때만**
+  `github.token`으로 폴백합니다. 기본 `GITHUB_TOKEN`으로 만든 PR은 `on: pull_request` 검증
+  workflow가 자동 실행되지 않기 때문입니다.
   이 토큰도 GitHub Secrets에서만 읽습니다. log·artifact·PR body에 노출하지 않고,
   auto-merge나 `main` 직접 push에도 쓰지 않습니다.
 
 워크플로는 `npm run test`와 여러 `validate:*`를 gate(통과해야 넘어가는 검사)로 유지합니다.
+
+## 발행용 토큰이 죽었는지 먼저 잰다
+
+위 폴백에는 함정이 있습니다. 값이 **있는데 만료된** 경우에는 폴백이 일어나지 않고 그 값이
+그대로 쓰입니다. 그러면 job 맨 끝 PR 생성 단계가 `git exit 128`로 죽는데, 그 한 줄로는 원인을
+자격증명으로 읽기 어렵습니다. 실제로 2026-09-19에 주간 발행이 이 이유로 두 번 연속 멈췄습니다.
+
+그래서 03은 job 초반에 토큰이 살아 있는지 한 번 잽니다(#1161). GitHub API에 저장소 정보를
+한 번 물어보고 답이 401이면 그 자리에서 실패합니다. 비싼 LLM 단계 앞이라 비용도 아낍니다.
+
+무엇을 재고 무엇을 못 재는지가 분명합니다.
+
+- **401만 실패로 봅니다.** 토큰이 만료·폐기됐다는 뜻이라 재실행해도 결과가 같습니다.
+  실패 메시지가 "secret을 교체하라, 재실행은 소용없다"라고 알려 줍니다.
+- **403은 실패로 보지 않습니다.** GitHub은 호출 횟수 제한, SSO 미인가, IP 제한에도 403을 줍니다.
+  앞의 것들은 토큰이 멀쩡한 상태이므로, 무효로 단정하면 멀쩡한 토큰으로도 그 주 뉴스레터가
+  아예 만들어지지 않습니다. 답을 못 받은 경우도 같은 이유로 통과시킵니다.
+- **권한이 모자란 토큰은 못 잡습니다.** 저장소 정보 조회는 읽기 권한만 있어도 성공하기
+  때문입니다. 그 경우는 종전대로 PR 생성 단계에서 드러납니다.
+- secret이 아예 없으면 잴 것이 없습니다. `GITHUB_TOKEN`이 쓰이고 그것은 항상 유효합니다.
+
+토큰 값은 명령 인자로 넘기지 않습니다. 인자는 실행기의 프로세스 목록에 보이고, Actions의
+로그 가리기는 거기까지 덮지 않습니다.
+
+PR이 만들어지지 않았을 때 실행 요약이 사유를 셋으로 갈라 적습니다. 사람이 할 다음 행동이
+각각 다르기 때문입니다 — 자격증명(교체해야 함), 재발행 차단(다시 만들면 안 되는 호),
+검토할 만한 산출물 없음.
 
 ## publication-state label
 
@@ -140,6 +168,7 @@ Gemini는 응답 스키마의 상태 수가 많으면 호출 자체를 거부하
 - 파일명이 domain-first numbering으로 바뀌었습니다(`newsletters-00-orchestrator.yml` 등). (#669)
 - 발행상태 검증기 3개가 site-01에 추가됐습니다. (#712)
 - 이미 발행한 호를 다시 PR로 만들지 못하게 막았습니다. (#1160)
+- 발행용 토큰이 죽었는지 job 초반에 재도록 했습니다. (#1161)
 
 ---
 **출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml) · [.github/workflows/schema-01-editor-acceptance.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/schema-01-editor-acceptance.yml)  
