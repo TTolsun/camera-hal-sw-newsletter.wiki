@@ -74,6 +74,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [selection-lore-patch-series.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/selection-lore-patch-series.test.js)
 - [selection-playlist-main-exclusion.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/selection-playlist-main-exclusion.test.js)
 - [stale-claims.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/stale-claims.test.js)
+- [story-contract-v2-body-lint-repair-lane.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-body-lint-repair-lane.test.js)
 - [story-contract-v2-demote-over-fabricate.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-demote-over-fabricate.test.js)
 - [story-contract-v2-editor-acceptance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-editor-acceptance.test.js)
 - [story-contract-v2-index-version.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-index-version.test.js)
@@ -153,6 +154,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [weekly-duplicate-merge.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/weekly-duplicate-merge.test.js)
 - [build-request-thinking.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/llm-response/build-request-thinking.test.js)
 - [temperature-for-stage.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/llm-response/temperature-for-stage.test.js)
+- [intro-letter.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/llm/intro-letter.test.js)
 - [weekly-merge.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/llm/weekly-merge.test.js)
 - [assemble-site-url-parity.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/publish/assemble-site-url-parity.test.js)
 - [pr-body-catch-up-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/publish/pr-body-catch-up-summary.test.js)
@@ -197,4 +199,4 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-09-21*
+*마지막 갱신: 2026-09-24*

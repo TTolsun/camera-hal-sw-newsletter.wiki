@@ -64,6 +64,21 @@ briefing보다 앞입니다.
 `buildWeeklyMergeResolver`가 `callLlmJson`을 묶어 append, merge, reject 중 하나를 결정해 돌려줍니다.
 merge할 때는 source evidence를 보존합니다. [[weekly-newsletter-model]] 참조.
 
+## 주간 인트로 레터
+
+[intro-letter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/intro-letter.js)가 주간호 맨 앞에 붙는 에디터 레터를
+별도의 소형 LLM 호출로 받습니다(#853의 T10). `buildIntroLetterGenerator`가 호출을 묶고,
+`resolveIntroLetter`가 채택 여부를 정합니다.
+
+입력을 최종 기사의 headline과 lead로만 제한하는 것이 핵심입니다. 그래서 레터가 본문에 없는
+사실을 새로 만들 여지가 줄어듭니다.
+
+`lintIntroLetter`는 결정론 게이트입니다. 길이와 문장 수 범위, 기사 누락(`uncovered_article`),
+허용 어휘 밖 token(`ghost_token`), 내부 산문 누출(`prose_leakage`)을 검사하고
+`{ ok, issues }`를 돌려줍니다. 게이트가 막으면 기존 결정론 문장(`weeklySummaryText`)으로
+떨어지므로, 게이트 판정이 발행을 막지는 않습니다. 다만 LLM 호출 실패만 try/catch로 감싸여
+있어서, lint 자체가 예외를 던지면 그 예외는 주간 산출물을 쓰기 전에 전파됩니다.
+
 ## 공유 helper
 
 [editor-contract-helpers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-contract-helpers.js)에 공용 도구가 모여 있습니다.
@@ -88,6 +103,7 @@ editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-code
 - [editor-contract-helpers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-contract-helpers.js)
 - [editor-output-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-output-contract.js)
 - [editor-section-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-section-builders.js)
+- [intro-letter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/intro-letter.js)
 - [weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js)
 
 ---
