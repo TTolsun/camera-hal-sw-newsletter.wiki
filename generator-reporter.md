@@ -48,6 +48,23 @@ LLM 없이 하는 일이라 결과가 늘 같습니다.
 제약 문구를 담습니다. linked-evidence, source-extraction, section 계약이 여기에 들어갑니다.
 출처가 뒷받침하는 사실과 추론을 반드시 나눠 쓰게 강제합니다.
 
+patch 시리즈 규칙(`seriesContextPrompt`)도 여기 있습니다. capsule에 `series_context`가 있으면 그 후보는
+시리즈의 조각 하나이니, 확인된 범위는 그 조각으로 두고 어느 시리즈에 속했는지만 밝히라는 규칙입니다.
+시리즈 이름은 제출자가 붙인 문자열일 뿐이라 확인된 사실로 쓰지 못하게 합니다. 조각 하나를 시리즈
+전체로 소개한 기사가 실제로 발행된 적이 있어서 생겼습니다([[shared-collect]]).
+
+이 규칙은 네 단계의 system prompt에만 들어갑니다
+([orchestrator-stage-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-stage-prompts.js)).
+
+- editorial plan
+- reporter
+- editor
+- editor completion(빠진 기사를 채우는 단계)
+
+repair patch 프롬프트와 주간 병합(weekly-merge)에는 없습니다. Story Contract v2에서는 repair가 본문
+블록을 다시 쓸 수 있으므로, 조각을 시리즈 전체로 서술하는 증상이 다시 나오면 그 기사가 repair나 주간
+병합을 거쳤는지부터 확인합니다.
+
 public-article judge 프롬프트에는 desk-review 축 4개가 들어 있습니다.
 
 - `desk_target_explanation` — 대상 기술을 설명했는가
@@ -147,5 +164,5 @@ CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다
 - [weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)
 
 ---
-**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md)  
+**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [src/generator/publish/orchestrator-stage-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-stage-prompts.js) · [docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md)  
 *마지막 갱신: 2026-09-27*

@@ -151,8 +151,9 @@ patchwork 후보는 URL이나 message-id로 시리즈를 묶을 수 없어서, R
 시리즈 이름과 리비전도 함께 싣습니다(`seriesName`·`seriesVersion`, 스네이크 표기 `series_name`·
 `series_version`). 같은 목록 응답의 `series[0]`이 id 옆에 들고 오는 값입니다. 이 값을 싣는 이유는
 실패한 적이 있기 때문입니다. 조각 하나의 제목만 보면 시리즈 전체가 그 조각이 하는 일인 줄 알게
-되는데, 그 오인이 실제 발행본에 나갔습니다. 그래서 capsule이 이 두 값을 기자에게 함께 넘겨
-조각과 시리즈를 구분하게 합니다 (#1109·#1113).
+되는데, 그 오인이 실제 발행본에 나갔습니다. 그래서 capsule이 이 두 값을 `series_context`로 LLM에게
+함께 넘겨 조각과 시리즈를 구분하게 합니다 (#1109·#1113). 어느 단계가 이 규칙을 받는지는
+[[generator-reporter]]를 보세요.
 
 단 `seriesId`는 `normalizeCandidate`의 field whitelist를 통과해야 `candidates.json`에 남습니다.
 남아야 선정 단계의 dedup이 읽을 수 있습니다. 그래서 whitelist에 추가했습니다 (#797).
@@ -458,4 +459,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-09-20*
+*마지막 갱신: 2026-09-27*
