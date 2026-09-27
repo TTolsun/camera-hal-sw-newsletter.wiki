@@ -11,7 +11,8 @@
 [newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)이
 전체 순서를 잡습니다. KST 월요일 09:00에 도는 주 1회 스케줄입니다(cron `0 0 * * 1`).
 
-`workflow_call`로 아래를 순서대로 부릅니다.
+`workflow_call`로 아래를 순서대로 부릅니다. 그 앞에 대상 호가 이미 발행됐는지 보는
+`published-guard` job이 먼저 돕니다(아래 "이미 발행한 호는 다시 PR로 만들지 않는다").
 
 1. 01 — collect(수집)
 2. 02 — discover(출처 발굴)
@@ -34,8 +35,15 @@ generate는 `always() && needs.collect.result == 'success'`일 때 실행됩니�
 
 ## 이미 발행한 호는 다시 PR로 만들지 않는다
 
-03은 PR을 만들기 전에 **그 호가 이미 발행돼 있는지** 먼저 봅니다. 발행돼 있으면 PR을 만들지
-않고 그 실행을 실패로 끝냅니다(#1160).
+이미 발행한 호를 다시 만드는 실행은 **두 곳에서** 막힙니다. 두 곳의 판정 방법은 같습니다.
+
+1. **오케스트레이터 맨 앞의 `published-guard` job.** 00은 collect(01)를 돌리기 전에 대상 호가
+   이미 `main`에 발행돼 있는지 봅니다. 발행돼 있으면 이 job이 실패하고, collect·discover·generate가
+   하나도 돌지 않습니다. 01과 02는 자동 실행에서 입력 산출물을 `main`에 직접 커밋하므로, 03에서만
+   막으면 이미 발행된 호의 입력 파일이 덮이기 때문입니다. 이 job은 읽기 권한만 받고, 외부 패키지를
+   쓰지 않아 `npm ci` 없이 돕니다. 판정 결과는 run 요약에도 남깁니다.
+2. **03의 PR 생성 조건.** 03은 단독으로도 실행할 수 있어서, PR을 만들기 전에 같은 판정을 한 번
+   더 합니다. 발행돼 있으면 PR을 만들지 않고 그 실행을 실패로 끝냅니다.
 
 판정 기준은 작업 중인 파일이 아니라 **직전 커밋**입니다. 다시 만든 산출물은 LLM이 쓴 글이라
 매번 달라서, "파일이 바뀌었는가"만 보면 정상 실행과 중복 실행을 구분할 수 없기 때문입니다.
@@ -51,11 +59,11 @@ generate는 `always() && needs.collect.result == 'success'`일 때 실행됩니�
 판정을 아예 못 한 경우(git을 쓸 수 없는 등)도 막습니다. 측정하지 못한 것을 통과로 다루지
 않습니다.
 
-일부러 다시 발행하려면 실행할 때 `allow_republish` 입력을 켭니다. 그때만 PR이 열리고,
+일부러 다시 발행하려면 실행할 때 `allow_republish` 입력을 켭니다. 두 차단 모두 이 입력을 봅니다. 그때만 PR이 열리고,
 발행본을 만든 PR과 눈으로 구분되도록 브랜치가 `newsroom-final/<date>-republish-<run_number>`,
 제목이 `[Newsletter][republish] …`가 됩니다. 예약 실행에는 이 입력이 없으므로 항상 꺼져 있습니다.
 
-막는 자리는 워크플로의 PR 생성 조건 한 곳뿐입니다. 판정을 파이프라인 안쪽의 "검토할 만한
+03 안에서 막는 자리는 PR 생성 조건 한 곳뿐입니다. 판정을 파이프라인 안쪽의 "검토할 만한
 산출물인가"에 섞으면 진단 기록과 발행 상태 정리까지 함께 바뀌기 때문입니다.
 
 ## secret은 어떻게 다루나
@@ -172,4 +180,4 @@ Gemini는 응답 스키마의 상태 수가 많으면 호출 자체를 거부하
 
 ---
 **출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml) · [.github/workflows/schema-01-editor-acceptance.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/schema-01-editor-acceptance.yml)  
-*마지막 갱신: 2026-09-24*
+*마지막 갱신: 2026-09-27*

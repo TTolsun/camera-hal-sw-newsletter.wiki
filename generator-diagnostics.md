@@ -41,10 +41,21 @@
 - `DOWNGRADE_GENERIC_SOURCE`
 
 `KEEP_AND_MONITOR`가 빠진 것은 의도입니다. 그 값은 진단이 아무 문제도 못 찾았을 때 떨어뜨리는
-기본값이라, 주워 담으면 멀쩡한 출처에 작업을 시키게 됩니다. 출처가 아니라 실행 전체를 가리키는
-진단 두 갈래(`duplicate_or_noop_source_discovery`, `taxonomy_missing`)도 일부러 뺐습니다. 커밋된
-진단 29회분에서 앞의 것은 29회 모두 참이라 매 실행 초안이 나오고, 뒤의 것도 21/29회 참입니다.
-연속이 아닌 다른 조건이 필요한 갈래라 별건으로 남겨 두었습니다.
+기본값이라, 주워 담으면 멀쩡한 출처에 작업을 시키게 됩니다.
+
+출처가 아니라 실행 전체를 가리키는 진단 두 갈래는 따로 정했습니다(#479, PR #1182). 커밋된 진단
+31회분을 현재 코드로 다시 계산한 결과가 근거입니다. 초기 8회는 입력이 커밋되지 않아 재계산하지
+못했습니다.
+
+- `taxonomy_missing`은 **이번 실행에서 참이면 곧바로 초안 1건**을 냅니다. 연속을 기다리지 않습니다.
+  재계산 가능한 23회 중 0회 참인 드문 신호이기 때문입니다. 예전 기록의 21/29회는 bucket이 빈 후보까지
+  누락으로 세던 판정의 값이고, PR #1125가 그 판정을 `bucket && !KNOWN_CAMERA_BUCKETS.has(bucket)`로
+  고쳤습니다. 이 초안은 `scope: 'run'`, 빈 `source_ids`, 진단이 쓰는 권고 코드 `ADD_MULTIMEDIA_BUCKET`을
+  갖고 목록 맨 앞에 옵니다. 연속 횟수는 정보로만 싣고, 읽을 수 없는 회차는 이 연속도 끊습니다.
+  소스 초안에는 `scope: 'source'`가 붙습니다.
+- `duplicate_or_noop_source_discovery`는 **초안을 만들지 않습니다.** 켜지는 조건 중 하나(수동 후보와
+  겹치는 URL이 1건 이상)가 기록된 31회 모두 참이라, 연결하면 매 실행 같은 초안이 나옵니다. owner
+  결정으로 원인 쪽을 #1180에서 다룹니다.
 
 산출물은 **검토용 초안일 뿐입니다.** GitHub 이슈를 만들지 않고, 발행 판정에도 들어가지 않습니다.
 `source-followup-issues.json`과 같은 이름의 markdown 파일 두 개를 그 회차 뉴스룸 디렉터리에 씁니다.
@@ -74,4 +85,4 @@
 
 ---
 **출처(repo 원본):** [src/generator/diagnostics/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/)  
-*마지막 갱신: 2026-09-14*
+*마지막 갱신: 2026-09-27*

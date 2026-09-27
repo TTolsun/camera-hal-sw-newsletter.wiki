@@ -158,6 +158,7 @@ main()은 이 결과로 발행 가능 여부와 편집자 검토 필요 여부�
 
 소스 후속 이슈 초안([[generator-diagnostics]])은 초안이 1건 이상일 때만 `## 소스 후속 이슈 초안`
 섹션으로 실립니다(`pr-body-diagnostic-sections.js`의 `renderSourceFollowupIssues`, 최대 10줄).
+실행 단위 초안(`scope: 'run'`, 지금은 `taxonomy_missing` 하나)은 소스 대신 "범위 실행 전체"로 적힙니다.
 0건인 주에는 PR 본문 어디에도 이 산출물이 언급되지 않고 파일만 PR diff에 커밋됩니다. 이 섹션은
 `## 생성 상태` 밖에 둡니다. PR 본문 검증기가 그 섹션 전체에서 `FAILED`·`NEEDS_FIX` 토큰을 훑으므로,
 소스 이름과 권고 코드가 실리는 줄을 그 안에 넣으면 그 주 PR 자체가 만들어지지 않을 수 있기 때문입니다.
@@ -226,8 +227,8 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
   커밋되어, 리뷰 패키지가 기록해 둔 리포트와 달라지기 때문입니다. manifest에는 그 파일의 sha256이
   더는 없습니다(schema 5가 뺐습니다).
 - 후속 이슈 초안 CLI — [build-source-followup-issues.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-source-followup-issues.js)
-  (`npm run report:source-followup-issues`). 같은 출처에 같은 권고가 연속 10회 실행 붙으면 후속 이슈
-  초안을 검토용 산출물로 씁니다. GitHub 이슈를 만들지 않고 발행 판정에도 들어가지 않습니다.
+  (`npm run report:source-followup-issues`). 같은 출처에 같은 권고가 연속 10회 실행 붙었거나, 실행
+  전체 진단 `taxonomy_missing`이 이번 실행에서 참이면 후속 이슈 초안을 검토용 산출물로 씁니다. GitHub 이슈를 만들지 않고 발행 판정에도 들어가지 않습니다.
   `--dry-run`은 파일을 쓰지 않고 markdown 초안만 stdout으로 냅니다 (#479, #1118, #1120).
 - 추가 운영 CLI — newsletter 이미지 audit/repair, historical-newsletter audit.
 
@@ -309,4 +310,4 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-09-26*
+*마지막 갱신: 2026-09-27*
