@@ -63,6 +63,40 @@ claim과 출처를 묶는 일은 fail-closed가 원칙입니다. 확실하지 �
 반대로 지원 evidence가 아예 없거나, 다른 차단 사유가 있으면 그대로 막습니다.
 다른 차단 사유란 source mismatch, blocked evidence, 뒷받침 없는 fact, overclaim(과장된 주장)입니다.
 
+## 서사형 본문 위반을 감점으로 바꾸기
+
+Story Contract v2 기사 본문(`body_markdown`)이 lint에 걸려도, 텍스트 수정으로 고칠 수 있는 위반은
+발행을 곧바로 막지 않고 **감점**이 됩니다. repair가 그 감점을 보고 본문을 고칩니다. 고치지 못하면 그
+기사만 강등됩니다. lint 자체는 [[generator-reporter]]의 본문 검사기가 합니다.
+
+[quality-deduction-rules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/quality-deduction-rules.js)의
+`storyBodyDeductions`가 이 변환을 맡습니다.
+
+- **판정을 새로 하지 않습니다.** 발행 직전 검사와 같은 `validatePublicArticle`의 결과를 그대로 씁니다.
+  판정을 두 벌 두면 한쪽만 통과하는 기사가 생기기 때문입니다.
+- **고칠 수 있는 위반만 옮깁니다.** 어떤 위반이 그런지는
+  [public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)의
+  `REPAIRABLE_STORY_BODY_ISSUE_TYPES` 목록 하나가 정합니다. editor 계약 검증과 repair 정책도 같은 목록을
+  봅니다. 본문이 아예 없는 것 같은 구조 실패는 이 목록에 없습니다.
+- **감점 모양은** category `story-body`, 8점, 발행 차단(blocking)입니다. `reason_code`에는 위반 종류
+  (예: `body_markdown_duplicate_block`)가 들어갑니다. repair 정책은 이 코드를 보고 기사 교체가 아니라
+  본문 수리를 고릅니다. 사유 문장만으로 분류하면 중복 블록이 "중복 출처"로 잘못 읽히기 때문에 코드를
+  반드시 싣습니다.
+
+repair 모델은 감점의 사유 문장(reason)을 그대로 읽습니다. 그래서 사유에는 위치와 함께, 금지 구문
+위반이면 **어떤 구문에 걸렸는지**도 들어갑니다.
+
+```
+Story Contract v2 body check failed: body_markdown_forbidden_construct (markdown_active_character) at body block 1.
+```
+
+`body_markdown_forbidden_construct` 하나가 인용문, 표, 링크, markdown 활성 문자 같은 구문 16가지를
+묶습니다. 고치는 법이 구문마다 다른데, 모델에게 구문 이름이 전달되는 통로는 이 사유 문장뿐입니다.
+구문 이름은 사유에만 붙습니다. `reason_code`와 `dedupe_key`는 위반 종류와 위치만 담아 바뀌지 않습니다.
+
+한계가 하나 있습니다. 블록이나 줄마다 **처음 걸린 구문 하나**만 사유에 실립니다. 그래서 repair가 그
+구문만 고치고 같은 블록의 다른 활성 문자로 다시 걸릴 수 있습니다.
+
 ## 조용한 주에 살릴 수 있는 것만 살리기
 
 newsletter-quality 모듈은 thin-week salvage(`salvagePublishableSubset`)도 제공합니다.
@@ -94,5 +128,5 @@ composition, bucket, primary camera stack 정책 값은 [[config-driven-policy]]
 - [stale-claims.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/stale-claims.js)
 
 ---
-**출처(repo 원본):** [src/generator/quality/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/)  
-*마지막 갱신: 2026-07-16*
+**출처(repo 원본):** [src/generator/quality/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/) · [src/generator/reporter/public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)  
+*마지막 갱신: 2026-09-27*

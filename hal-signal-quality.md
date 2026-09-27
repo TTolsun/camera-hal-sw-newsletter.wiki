@@ -19,7 +19,11 @@
 
 기사마다 다음을 적게 합니다. 사람이 나중에 판단하는 게 아니라 기사에 딸린 값으로 남깁니다.
 
-- `hal_impact_axes` — HAL의 어느 축에 영향을 주는가.
+- `hal_impact_axes` — HAL의 어느 축에 영향을 주는가. 허용 어휘의 정본은
+  `hal-signal-quality.js`의 `HAL_IMPACT_AXES` 하나이며, editor 응답 스키마(`newsletter-schema.js`)의
+  `impact_axes`·`hal_impact_axes`가 이 목록의 enum으로 잠겨 있고 article section contract 프롬프트도
+  같은 목록을 말합니다(PR #1177). 그 전에는 자유 문자열이어서 모델이 `camera_framework_behavior`처럼
+  비슷한 말을 지어내면 결정론 repair가 옮기지 못해 editor 시도 전체가 실패했습니다.
 - `reader_owners` — 이 소식을 실제로 받아야 할 담당자가 누구인가(HAL·framework·driver·test).
 - `actionability_level` — 읽고 나서 할 수 있는 일이 얼마나 구체적인가.
   `none`부터 `owner_metric_log`까지 다섯 단계입니다.
@@ -89,4 +93,4 @@ HAL 신호 품질은 **점수가 아니라 질문**입니다. 재는 일과 막�
 
 ---
 **출처(repo 원본):** [docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md) · [src/generator/reporter/hal-signal-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/hal-signal-quality.js) · [src/generator/diagnostics/hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/hal-signal-quality-report.js) · [src/generator/publish/build-hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-hal-signal-quality-report.js) · [src/generator/editor/editor-output-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-output-contract.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/shared/tooling/cli/build-hal-signal-quality-scorecard.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/build-hal-signal-quality-scorecard.js)  
-*마지막 갱신: 2026-08-08*
+*마지막 갱신: 2026-09-26*

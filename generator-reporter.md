@@ -65,19 +65,31 @@ public-article judge 프롬프트에는 desk-review 축 4개가 들어 있습니
 한곳에 모아 둡니다.
 
 허용하는 문법이 아주 좁습니다. `### `로 시작하는 소제목 줄과 평문 문단 줄만 통과합니다.
-금지 패턴에 안 걸려도 markdown 특수문자(백틱, `*`, `[`, `]`, `<`, `>`, `~`, `|`)가 남아 있으면
+금지 패턴에 안 걸려도 markdown 활성 문자 7개(백틱, `*`, `[`, `]`, `<`, `~`, `|`)가 남아 있으면
 거부합니다. 이 마감 규칙이 있어야 미리 열거하지 못한 문법까지 자동으로 막힙니다.
+`>`는 이 7개에 들어 있지 않습니다. 줄 맨 앞의 `>`는 인용문(blockquote) 규칙이 따로 막고, 줄 중간의
+`>`는 `10->8` 같은 카메라 산문 표기라서 허용합니다. 7개 목록의 정본은 `BODY_MARKDOWN_ACTIVE_CHARACTERS`
+상수 하나이고, 프롬프트도 이 상수로 만든 규칙 문장을 그대로 인용합니다.
 `_`만은 허용합니다 — `__u32`, `v4l2_subdev_format` 같은 커널 uAPI 식별자에 쓰이기 때문입니다.
 
 정규화는 기존 경로(`compactText`/`normalizeStringArray`)를 절대 쓰지 않습니다. `compactText`는
 개행을 지워 문단 경계를 부수고, `normalizeStringArray`는 대소문자만 다른 같은 소제목을 조용히
 버립니다. 둘 다 이 방식에서는 내용을 왜곡합니다.
 
+정규화가 한 가지 모델 습성을 흡수합니다. JSON 모드의 editor 모델이 문자열 안의 줄바꿈을 역슬래시와
+`n` 두 글자로 이중 이스케이프해 돌려준 적이 있습니다(2026-09-26 첫 v2 실전 실행, PR #1176). 그러면
+본문 전체가 문단 하나로 세어져 `insufficient_public_body_paragraphs`로 발행이 막힙니다.
+`normalizeBodyMarkdown`은 **실제 개행이 하나도 없는 본문에서만** 그 두 글자 표기를 줄바꿈으로 읽습니다.
+실제 개행이 있는 본문에서는 `C:\new`처럼 산문일 수 있어 건드리지 않습니다. 같은 요구를 프롬프트도
+`BODY_MARKDOWN_LINE_BREAK_RULE` 상수 하나로 말합니다(editor 본문 규칙과 주간 병합 규칙이 공유).
+
 이 모듈은 지금 배선돼 있습니다. 두 곳이 씁니다.
 
 - 계약 검증 [public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)가
   `normalizeBodyMarkdown`으로 본문을 정본 값으로 정규화하고, `lintBodyMarkdown`이 낸 문제를 그대로
-  계약 위반 목록에 올립니다.
+  계약 위반 목록에 올립니다. 다만 editor 계약 검증은 그중 텍스트 수정으로 고칠 수 있는 위반 때문에
+  초안 전체를 실패시키지 않습니다. 그런 위반은 품질 리포트가 감점으로 바꿔 repair로 넘깁니다
+  ([[generator-quality]]).
 - 렌더 [newsletter-renderer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-renderer.js)가 `parseBodyBlocks`로
   본문을 소제목 블록과 문단 블록으로 갈라 HTML을 찍습니다([[generator-render]]).
 
@@ -136,4 +148,4 @@ CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다
 
 ---
 **출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-09-27*

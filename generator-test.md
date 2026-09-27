@@ -78,6 +78,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [story-contract-v2-demote-over-fabricate.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-demote-over-fabricate.test.js)
 - [story-contract-v2-editor-acceptance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-editor-acceptance.test.js)
 - [story-contract-v2-index-version.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-index-version.test.js)
+- [story-contract-v2-producer-flip.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-producer-flip.test.js) — T9 flip 불변식: 생산자 버전(STORY_CONTRACT_VERSION=2)과 마커 없는 입력의 기본 해석(DEFAULT_STORY_CONTRACT_VERSION=1)이 분리되어 과거 body_paragraphs 기사가 무음 drop되지 않음
 - [story-contract-v2-public-article.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-public-article.test.js)
 - [story-contract-v2-scanner-coverage.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-scanner-coverage.test.js)
 - [story-contract-v2-version-carry.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-version-carry.test.js)
@@ -189,6 +190,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [artifact-retention-tracked-check.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/artifact-retention-tracked-check.test.js)
 - [build-hal-signal-quality-report-cli.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/build-hal-signal-quality-report-cli.test.js)
 - [build-source-followup-issues-cli.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/build-source-followup-issues-cli.test.js)
+- [check-already-published-issue-cli.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/check-already-published-issue-cli.test.js) — `published-guard` CLI가 외부 패키지 없이 로드되고(npm ci 없이 도는 job), 발행된 호에서 exit 1, 미발행·`allow_republish`에서 exit 0인지 본다(PR #1170).
 - [evidence-pack-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/evidence-pack-summary.test.js)
 - [hal-signal-quality-report.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/hal-signal-quality-report.test.js)
 - [newsletter-image-audit.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/newsletter-image-audit.test.js)
@@ -199,4 +201,4 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-09-24*
+*마지막 갱신: 2026-09-26*

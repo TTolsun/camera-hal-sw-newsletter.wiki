@@ -256,6 +256,7 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 - [orchestrator-editor-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editor-stage.js)
 - [orchestrator-editor-validation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editor-validation.js)
 - [orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)
+- [check-already-published-issue.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/check-already-published-issue.js) — 오케스트레이터 `published-guard` job이 collect 앞에서 부르는 CLI. 대상 호(날짜 또는 주간 키)가 main HEAD에 이미 발행돼 있으면 exit 1로 실행 전체를 멈춘다(#1167, PR #1170). 판정 코드는 #1160의 `isRepublishBlocked`를 그대로 쓴다.
 - [orchestrator-finalize.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-finalize.js)
 - [orchestrator-generation-status.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-generation-status.js)
 - [orchestrator-image-warnings.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-image-warnings.js)
@@ -308,4 +309,4 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-09-13*
+*마지막 갱신: 2026-09-26*
