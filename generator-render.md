@@ -9,6 +9,19 @@
 
 `newsletter-renderer.js`가 issue를 `buildHtml`/`buildMarkdown`으로 렌더링합니다.
 
+두 함수의 `locale` 옵션은 기본값이 `ko`이며, `en`을 전달하면 영문 UI를 렌더합니다.
+공개 문구는 `locale/ko.js`와 `locale/en.js`에 있고, 내부 검토 보고서는 한국어를 유지합니다.
+
+`applyTranslation(issue, translation, { sourceText })`은 번역 문구만 원본 객체에 적용합니다.
+실제 파일을 읽는 호출부는 UTF-8 원문 문자열을 `sourceText`로 전달해야 합니다.
+`source_hash`는 그 문자열의 SHA-256 해시에 `sha256:`을 붙인 값입니다.
+기사 ID와 개수를 검사하고, 출처·이미지·날짜와 기사 순서는 원본에서 보존합니다.
+현재 계약은 `weekly_key`가 있는 주간호를 대상으로 합니다.
+
+이 모듈은 번역 모델을 호출하지 않습니다. 번역 PR 자동화는 후속 이슈의 계획이며,
+과거 호 번역도 자동으로 수행하지 않습니다. 공개 계약은
+[NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)의 영문 로케일 절을 참고하세요. (#1190, #1191, #1193)
+
 `weekly-newsletter-page.js`는 발행 가능한 editor draft 하나를 weekly issue 페이지로 조립합니다
 ([[weekly-newsletter-model]] 참고). **이 빌더는 중복을 다시 걸러내지 않습니다.** 받은 section을
 그대로 렌더합니다.
@@ -116,6 +129,11 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 
 ## 구성 파일
 
+- [apply-translation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/apply-translation.js) — 원본 해시와 기사 ID를 검사하고 번역 문구만 적용합니다.
+- [ko.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/locale/ko.js) — 한국어 공개 UI 문구입니다.
+- [en.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/locale/en.js) — 영어 공개 UI 문구입니다.
+- [review-report-renderer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/review-report-renderer.js) — 내부 검토 보고서를 한국어로 렌더합니다.
+
 - [article-image-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/article-image-resolver.js)
 - [generate-sitemap.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/generate-sitemap.js)
 - [newsletter-image-audit-labels.ko.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-image-audit-labels.ko.js)
@@ -130,4 +148,4 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 
 ---
 **출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-09-27*

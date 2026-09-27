@@ -35,6 +35,8 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ## 구성 파일
 
+- [english-locale.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/english-locale.test.js) — 번역 입력 제한, 영문 렌더 구조, 출처·이미지 보존과 언어 경로를 검증합니다.
+
 - [article-image-fallback-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/article-image-fallback-contract.test.js)
 - [published-article-urls.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/reporter/published-article-urls.test.js)
 - [issue-title-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/issue-title-contract.test.js)
@@ -201,4 +203,4 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-09-26*
+*마지막 갱신: 2026-09-27*

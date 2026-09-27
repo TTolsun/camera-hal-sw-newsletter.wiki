@@ -33,7 +33,7 @@
 - [[generator-editor]] — LLM이 쓴 초안을 검사하고 고치는 곳. 주간호 병합도 담당.
 - [[generator-quality]] — 발행해도 되는지 판정하는 결정론 안전 관문.
 - [[generator-repair]] — LLM의 수선을 "기사 정체성을 건드리지 않는 텍스트 편집"으로만 제한하는 계약.
-- [[generator-render]] — 정적 뉴스레터 페이지 생성, 이미지 fallback 계약, SEO·sitemap.
+- [[generator-render]] — 한국어·영문 뉴스레터 렌더링, 번역 문구 적용, 이미지 fallback 계약, SEO·sitemap.
 - [[generator-validate]] — 발행 직전 산출물을 검사하는 최종 방어선(validator 10개).
 - [[generator-publish]] — 파이프라인 실행 진입점(orchestrator). PR 본문·상태·복구까지 만든다.
 - [[generator-diagnostics]] — 출처와 신호의 품질을 들여다보는 진단 리포트.
@@ -49,7 +49,7 @@
 
 ### 바깥으로 보이는 것
 
-- [[public-site-surface]] — GitHub Pages가 서빙하는 정적 표면(홈·아카이브·이슈 페이지)과 공유 CSS·클라이언트 JS. 테스트로 잠긴 프레젠테이션 계약.
+- [[public-site-surface]] — GitHub Pages의 홈·아카이브·이슈 페이지, 한국어·영어 선택, 공유 CSS·클라이언트 JS와 프레젠테이션 계약.
 - [[github-workflows]] — GitHub Actions 워크플로. 예약 실행, secret 처리, PR 기반 발행, 상태 label.
 
 ### 테스트
@@ -86,4 +86,4 @@
 - [[newsletter-policy-json]] — newsletter-policy.json: 기사 개수, bucket, 선정 기간, quality 기준값, hard-fail 조건.
 
 ---
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-09-27*
