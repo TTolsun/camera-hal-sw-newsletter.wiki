@@ -29,6 +29,8 @@
 
 ## 구성 파일
 
+- [newsletters-04-translation-pr-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/newsletters-04-translation-pr-workflow.test.js)
+
 - [candidate-decision-model.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/candidate-decision-model.test.js)
 - [editor-article-policy.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/editor-article-policy.test.js)
 - [editor-prompt-guardrails.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/contract/editor-prompt-guardrails.test.js)
@@ -167,4 +169,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-09-20*
+*마지막 갱신: 2026-09-28*

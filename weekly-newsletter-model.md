@@ -46,11 +46,12 @@ daily editor draft의 섹션을 **그 주 이슈 안에 그대로 렌더링**합
 
 daily 뉴스레터로 나가는 링크는 만들지 않습니다.
 
-두 가지를 더 합니다.
+중복 판정은 저장 전에 `resolveWeeklyArticles`가 담당합니다. 빌더는 그 결과로 받은 섹션을
+다시 중복 제거하지 않고 렌더링합니다. 그래야 앞 단계가 유지하기로 한 기사가 표시 단계에서 사라지지 않습니다.
 
-- 같은 주 안에서 같은 주제가 겹치면 `dedupeWeeklySections`가 제거합니다.
-- 히어로 부제와 제목 아래 목록은 **실제 기사 헤드라인에서 만듭니다.**
-  그래야 목록과 본문이 항상 일치합니다.
+히어로 부제는 검증을 통과한 에디터 레터(`intro_letter`)를 먼저 사용합니다.
+레터가 없으면 실제 기사 헤드라인에서 요약을 만들고, 기사 제목도 없으면 `draft.summary`를 사용합니다.
+제목 아래 목록은 실제 기사 헤드라인에서 만듭니다.
 
 ## 같은 주에 새 기사가 또 들어오면
 
@@ -118,4 +119,4 @@ LLM 운용 세부는 [[generator-editor]], 코드와 LLM의 경계는 [[determin
 
 ---
 **출처(repo 원본):** [src/generator/reporter/weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js) · [src/generator/editor/weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js) · [src/generator/render/weekly-newsletter-page.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-page.js) · [src/generator/render/weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js) · [src/generator/reporter/weekly-duplicate-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-duplicate-merge.js) · [src/shared/common/coverage-week.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/coverage-week.js)  
-*마지막 갱신: 2026-09-20*
+*마지막 갱신: 2026-09-29*

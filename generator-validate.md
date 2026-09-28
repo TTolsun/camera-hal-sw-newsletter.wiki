@@ -61,6 +61,8 @@ localization, ..."로만 요약하며(CLAUDE.md:52) validator를 일일이 나�
 
 ## 구성 파일
 
+- [validate-translation-parity.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-translation-parity.js)
+
 - [english-locale.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/english-locale.js) — 선택 en 필드와 영문 파일을 검증하며 날짜 인덱스를 주간 인덱스와 대조합니다.
 
 - [validate-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-archive.js)
@@ -76,4 +78,4 @@ localization, ..."로만 요약하며(CLAUDE.md:52) validator를 일일이 나�
 
 ---
 **출처(repo 원본):** [src/generator/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/)  
-*마지막 갱신: 2026-09-27*
+*마지막 갱신: 2026-09-28*

@@ -18,8 +18,11 @@
 기사 ID와 개수를 검사하고, 출처·이미지·날짜와 기사 순서는 원본에서 보존합니다.
 현재 계약은 `weekly_key`가 있는 주간호를 대상으로 합니다.
 
-이 모듈은 번역 모델을 호출하지 않습니다. 번역 PR 자동화는 후속 이슈의 계획이며,
-과거 호 번역도 자동으로 수행하지 않습니다. 공개 계약은
+렌더 모듈은 번역 모델을 호출하지 않습니다. 번역 호출은
+[translate-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translate-newsletter.js)가 담당하고,
+[translation-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-schema.js)와
+[translation-checks.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-checks.js)가 입력과 응답을 제한합니다.
+한국어 호가 머지되면 별도의 번역 PR을 만들며 과거 호는 자동 백필하지 않습니다. 공개 계약은
 [NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)의 영문 로케일 절을 참고하세요. (#1190, #1191, #1193)
 
 `weekly-newsletter-page.js`는 발행 가능한 editor draft 하나를 weekly issue 페이지로 조립합니다
@@ -35,8 +38,8 @@
 빌더가 따로 하는 일은 표시값을 계산해 렌더러에 넘기는 것입니다.
 
 - 주 경계(`weekly_key`·시작일·끝일)를 계산하고, 대상 주(coverage)가 있으면 제목만 그쪽으로 바꿉니다.
-- 히어로 부제(`summary`)를 그 주 기사 headline에서 만들어 냅니다. 부제가 본문과 어긋나지 않게
-  하려는 것입니다.
+- 히어로 부제(`summary`)는 검증을 통과한 에디터 레터(`intro_letter`)를 먼저 사용합니다.
+  레터가 없으면 그 주 기사 headline에서 요약을 만들고, 기사 제목도 없으면 `draft.summary`를 사용합니다.
 - 제목 아래 3줄 briefing 자리에 그 주 기사 제목 목록을 넣습니다.
 - 이슈 index·markdown route를 정하고 `buildHtml`/`buildMarkdown`을 불러 결과를 함께 돌려줍니다.
 
@@ -123,13 +126,20 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 - `weekly-newsletter-page.js`는 자기 자신이 순수 빌더라고 밝힙니다. daily 파이프라인이 이 파일을
   직접 호출하지는 않습니다.
 
+## 주간호 영문판
+
+영문판은 커밋된 렌더 입력 `articles/newsletters/<key>/issue.json`과 같은 폴더의 번역 overlay `translation.en.json` 쌍으로 만듭니다. overlay의 `source_hash`는 `issue.json` 바이트에 묶이고, `english-edition.js`가 `applyTranslation` 결과를 `buildHtml(issue, { locale: 'en' })`로 렌더해 `articles/en/newsletters/<key>/`에 씁니다. 한국어 산출물은 읽기만 합니다. 검증기(`validate/english-locale.js`)는 `en`이 있는 주간호마다 overlay가 현재 `issue.json`에 적용되는지 확인합니다(PR #1195).
+
 ## 관련 페이지
 
 [[generator-publish]], [[generator-editor]], [[generator-quality]], [[pipeline]].
 
 ## 구성 파일
 
-- [apply-translation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/apply-translation.js) — 원본 해시와 기사 ID를 검사하고 번역 문구만 적용합니다.
+- [translation-state.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/translation-state.js)
+
+- [apply-translation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/apply-translation.js) — 원본 해시와 기사 키를 검사하고 번역 문구만 적용합니다. 기사 `id`가 없으면 `sectionIdentity`, 참고 기사는 URL이 키입니다.
+- [english-edition.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/english-edition.js) — `issue.json`과 `translation.en.json`으로 주간호 영문판을 렌더하고 두 인덱스의 `en` 필드와 sitemap을 갱신합니다.
 - [ko.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/locale/ko.js) — 한국어 공개 UI 문구입니다.
 - [en.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/locale/en.js) — 영어 공개 UI 문구입니다.
 - [review-report-renderer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/review-report-renderer.js) — 내부 검토 보고서를 한국어로 렌더합니다.
@@ -148,4 +158,4 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 
 ---
 **출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)  
-*마지막 갱신: 2026-09-27*
+*마지막 갱신: 2026-09-29*

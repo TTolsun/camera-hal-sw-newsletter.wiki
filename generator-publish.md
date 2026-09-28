@@ -126,16 +126,16 @@ coverage 권한(#724)은 **무조건** 적용됩니다. main()이 editorial-plan
 - `finalPublishReady` — 산출물이 발행 조건을 다 갖췄는가.
 - `editor_review_required` — 사람이 한 번 봐야 하는가.
 
-다음 두 신호는 `finalPublishReady`를 끄지 않습니다. 대신 **`editor_review_required`를
-무조건 켭니다**(finalPublishReady가 true여도).
+carry-forward status가 `missing_expected`·`invalid`·`overflow`이면 후보 풀이 완전하지
+않을 수 있으므로 `editor_review_required`를 켭니다. 이 신호만으로 발행을 차단하지는
+않습니다([[collector]]의 carry-forward).
 
-- carry-forward status가 `missing_expected`·`invalid`·`overflow` — 이번 주 선정이
-  완전한 후보 풀 위에서 나온 결과가 아닐 수 있습니다([[collector]]의 carry-forward).
-- `weekly_output_status`가 `failed` — weekly upsert가 대상 주 불일치로 거부됐습니다
-  ([[weekly-newsletter-model]]의 upsert 계약).
-
-산출물 자체는 멀쩡할 수 있어서 발행을 끄는 것은 코드보다 강한 서술입니다.
-대신 신호를 `finalPublishReady=true` 뒤에 조용히 숨기지 않고 사람 검토를 강제합니다.
+주간 출력 실패는 발행을 차단합니다. `weekly_output_status=failed`이면
+`finalPublishReady=false`, `validate_ok=false`로 기록하며 편집자 검토를 요구합니다.
+후속 산출물 resolver도 실패를 확인하므로 이전의 정상 주간 페이지가 남아 있어도 이번 실행을
+발행 가능으로 승격하지 않습니다. 검토 자료가 있으면 진단 전용 PR로 이어지고 일자별
+인덱스 노출을 제거합니다. 주간 출력은 성공하고 부가 리포트만 실패한 `written`과 구분합니다.
+(PR #1212, main `46bb2e26` 기준입니다.)
 
 주의: 여기서 말하는 coverage(대상 주 lineage, [[weekly-newsletter-model]])와
 LLM의 coverage 등급 권한([[coverage-authority]])은 이름만 같은 다른 개념입니다.
@@ -310,4 +310,4 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-09-27*
+*마지막 갱신: 2026-09-29*

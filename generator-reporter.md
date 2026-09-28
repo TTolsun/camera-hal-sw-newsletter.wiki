@@ -115,9 +115,9 @@ public-article judge 프롬프트에는 desk-review 축 4개가 들어 있습니
 버전 1 기사는 기존 `body_paragraphs` 개수 검사가 막습니다. 두 경로는 지금도 공존합니다.
 (#845, #848)
 
-전환 설계 정본은
-[2026-08-09-story-contract-v2-longblack-design.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md)
-입니다.
+새 기사 생산자는 `story-v2`와 숫자 버전 `2`를 사용합니다. v1 분기는 과거 발행본의
+재검증과 렌더링을 위해 유지합니다. 운영 계약은
+[NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)의 Story Contract v2 절에 있습니다.
 
 ### weekly 정체성
 
@@ -164,5 +164,5 @@ CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다
 - [weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)
 
 ---
-**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [src/generator/publish/orchestrator-stage-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-stage-prompts.js) · [docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/superpowers/specs/2026-08-09-story-contract-v2-longblack-design.md)  
-*마지막 갱신: 2026-09-27*
+**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [src/generator/publish/orchestrator-stage-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-stage-prompts.js) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
+*마지막 갱신: 2026-09-29*

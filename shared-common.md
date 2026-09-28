@@ -95,6 +95,8 @@ primary 구간(7일)은 ISO 주 구조 자체라 정책 값으로 바꿀 수 없
 
 ## 구성 파일
 
+- [korean-text.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/korean-text.js)
+
 - [article-groups.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/article-groups.js)
 - [article-identity.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/article-identity.js)
 - [artifact-paths.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/artifact-paths.js)
@@ -122,4 +124,4 @@ primary 구간(7일)은 ISO 주 구조 자체라 정책 값으로 바꿀 수 없
 
 ---
 **출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/)  
-*마지막 갱신: 2026-08-23*
+*마지막 갱신: 2026-09-28*

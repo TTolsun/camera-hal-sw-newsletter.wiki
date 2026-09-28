@@ -40,12 +40,15 @@ editorial-plan은 후자입니다. 글을 쓰는 단계가 아니라 **분류·�
 지금 editorial-plan은 자체 `editorialPlan` 그룹으로 라우팅됩니다.
 조절 손잡이도 따로 있습니다(`NEWSROOM_EDITORIALPLAN_MODEL`).
 
-분리한 방법은 단순합니다.
-`model-policy`·`temperatureForStage`·`thinkingBudgetForStage` 세 함수 모두
-`/editor/`보다 **먼저** 가로채도록 고쳤습니다(#700).
+처음에는 `model-policy`·`temperatureForStage`·`thinkingBudgetForStage` 세 함수에서
+`/editor/`보다 먼저 editorial-plan을 구분하도록 고쳤습니다. 당시에는 이름을 해석하는 자리가
+세 군데라서 모두 고쳐야 했습니다. (#700)
 
-한 곳만 고쳐서는 안 됐다는 게 이 이야기의 핵심입니다.
-이름으로 단계를 알아보는 자리가 세 군데였으니, 세 군데 다 막아야 했거든요.
+현재는 [stage-catalog.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/stage-catalog.js)가 단계별 정책을 명시합니다.
+`EDITORIAL_PLAN` 정의는 model group을 `editorialPlan`으로, temperature와 thinking profile을
+`judge`로 지정합니다. `model-policy`는 이미 정해진 group에 맞는 모델을 고르고,
+provider는 profile을 실제 호출 설정으로 바꿉니다. label 문자열의 정규식 순서로 단계를 추론하지 않습니다.
+현재 catalog 구조는 [[shared-llm]]에서 설명합니다.
 
 temperature 0.20과 thinking budget 1024는 judge 수준을 그대로 씁니다.
 분류·판단 단계니까요.
@@ -126,7 +129,7 @@ schema-01 절을 보세요.
 
 이 페이지의 세 장치는 결국 같은 자리를 지킵니다.
 
-editorial-plan을 세 함수에서 먼저 가로채는 것,
+단계별 model group과 sampling profile을 catalog에 명시하는 것,
 Pro 이름을 실행 시점에 거부하는 것,
 예약 실행이 바깥 변수를 읽지 않는 것.
 
@@ -137,5 +140,5 @@ Pro 이름을 실행 시점에 거부하는 것,
 될 리 없는 재시도는 하지 않고, 대신 무엇이 한계를 넘었는지를 말해줍니다.
 
 ---
-**출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-08-09*
+**출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/stage-catalog.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/stage-catalog.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
+*마지막 갱신: 2026-09-29*
