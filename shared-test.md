@@ -71,6 +71,7 @@
 - [text-encoding.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/hygiene/text-encoding.test.js)
 - [collect-date-authority.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/collect-date-authority.test.js)
 - [collect-dated-article-wiring.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/collect-dated-article-wiring.test.js)
+- [collection-stage-counts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/collection-stage-counts.test.js)
 - [editor-schema-acceptance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/editor-schema-acceptance.test.js)
 - [report-cleanup-candidates-unparseable.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/report-cleanup-candidates-unparseable.test.js)
 - [write-newsroom-workflow-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/cli/write-newsroom-workflow-summary.test.js)
@@ -78,6 +79,7 @@
 - [aosp-camera-scope.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-camera-scope.test.js)
 - [aosp-release-camera-changes.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-release-camera-changes.test.js)
 - [aosp-site-update-dates.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/aosp-site-update-dates.test.js)
+- [article-image-collection.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/article-image-collection.test.js)
 - [bounded-fetch-client.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/bounded-fetch-client.test.js)
 - [camera-its-release-note-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/camera-its-release-note-evidence.test.js)
 - [candidate-cap.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-cap.test.js)
@@ -118,6 +120,7 @@
 - [source-monitor-page-extracts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-monitor-page-extracts.test.js)
 - [source-monitor.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-monitor.test.js)
 - [source-quality-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-quality-classifier.test.js)
+- [summary-truncation-flag.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/summary-truncation-flag.test.js)
 - [candidate-markup-and-entity-normalization.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-markup-and-entity-normalization.test.js)
 - [article-groups.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/article-groups.test.js)
 - [coverage-authority-accounting.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/common/coverage-authority-accounting.test.js)
@@ -155,6 +158,7 @@
 - [homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)
 - [learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js)
 - [newsletter-policy-and-generation-status.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/newsletter-policy-and-generation-status.test.js)
+- [node-runtime-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/node-runtime-workflow.test.js)
 - [orchestrator-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/orchestrator-workflow.test.js)
 - [pr-body-rendering.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/pr-body-rendering.test.js)
 - [pr-body-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/pr-body-validation.test.js)
@@ -169,4 +173,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-09-28*
+*마지막 갱신: 2026-10-05*

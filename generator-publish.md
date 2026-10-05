@@ -258,6 +258,7 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 - [orchestrator-editor-validation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editor-validation.js)
 - [orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)
 - [check-already-published-issue.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/check-already-published-issue.js) — 오케스트레이터 `published-guard` job이 collect 앞에서 부르는 CLI. 대상 호(날짜 또는 주간 키)가 main HEAD에 이미 발행돼 있으면 exit 1로 실행 전체를 멈춘다(#1167, PR #1170). 판정 코드는 #1160의 `isRepublishBlocked`를 그대로 쓴다.
+- [cost-report-writer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/cost-report-writer.js) — newsroom cost report 파일(`.tmp/newsroom-cost-report.json`과 newsroom `cost-report.md`)을 쓰는 writer입니다. generate 프로세스와 post-generation judge 프로세스가 같은 경로·형식으로 쓰도록 한곳에 두었습니다(#1203).
 - [orchestrator-finalize.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-finalize.js)
 - [orchestrator-generation-status.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-generation-status.js)
 - [orchestrator-image-warnings.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-image-warnings.js)

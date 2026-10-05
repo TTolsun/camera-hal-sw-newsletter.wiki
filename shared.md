@@ -46,6 +46,7 @@ CLAUDE.md와 AGENTS.md는 `common/`을 "runtime config·artifact path·scope hel
 - [llm-response-adapter-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/llm-response-adapter-contract.js)
 - [openapi-newsletter-response-adapter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/openapi-newsletter-response-adapter.js)
 - [collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)
+- [article-image-collection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/render/article-image-collection.js) — 현재 기사 원문만 읽어 이미지 후보를 모으는 복구 원천입니다. 이전 발행본이나 다른 기사의 이미지는 복구 원천으로 쓰지 않습니다.
 - [image-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/render/image-candidates.js)
 - [android-developers-jetpack-release.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/sources/adapters/android-developers-jetpack-release.js)
 - [registry.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/sources/registry.js)

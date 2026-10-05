@@ -69,6 +69,26 @@ USB 웹캠과 V4L2 ioctl 제목을 놓치지 않으려는 것입니다(#739 reca
 `componentFromText`입니다 — 일반 component 패턴이 못 잡은 제목에서 이 어휘로 폴백하되,
 토큰 길이의 매치만 근거로 인정합니다 (#821).
 
+## 근거는 한 필드 안에서만 찾는다
+
+분류기는 후보의 여러 필드를 이어 붙인 글 하나에서 근거를 찾습니다. 이 글은 `candidateArticleText`가 만듭니다.
+필드는 **줄바꿈으로** 잇습니다. 공백으로 이으면 서로 다른 필드가 한 문장처럼 읽히기 때문입니다.
+
+- 이어 붙이는 필드는 title, summary, version_or_release, api_or_component, behavior_change, reason 계열입니다.
+- **근접 패턴**은 두 단어가 한 문장 안에서 가까이 나오는지 보는 패턴입니다(예: `Claude Code` 뒤 180자 안의 `build`).
+  "한 문장 안"은 `[^.\n]{0,N}`으로 씁니다. 그래서 줄바꿈으로 이으면 필드 경계를 넘지 못합니다.
+- `\s+`로 단어를 잇는 패턴(예: `\bAndroid\s+CLI\b`)은 `\s`가 줄바꿈과도 맞으므로 지금도 경계를 넘을 수 있습니다.
+
+공백 연결이 실제로 낸 오분류가 있습니다. 은행의 Claude 도입 보도자료에서 `api_or_component`의 "Claude Code"와
+`behavior_change` 인용문의 "build"가 이어져 `cpp_ai_tooling_fallback`이 됐고, 호의 첫 기사가 됐습니다 (#1233, PR #1235).
+
+반대로 손해도 하나 있습니다. 요약에 페이지 장식(`Copy link https://…`)이 섞인 기사는 URL의 점이 문장 끝으로 읽혀
+같은 필드 안 근거도 끊길 수 있습니다. 실제 도구 기사 한 건(2026-09-21 "Projects redesigned")이 이 이유로 watchlist로 내려갑니다.
+
+버킷은 수집기가 후보를 만들 때 **한 번** 정합니다. 선정·기사 단계는 저장된 `relevance_bucket`이 있으면 그 값을 씁니다.
+저장된 후보를 그대로 다시 분류하면 안 됩니다. `reason`·`collection_reason`에 버킷 정의 문장이 들어 있어
+분류기가 그 문장을 근거로 다시 읽기 때문입니다. 영향을 재려면 수집기 입력 필드만 골라 넣습니다.
+
 ## 도메인 모델
 
 - [newsletter-domain-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/newsletter-domain-schema.js) — issue와 article의 필수
@@ -87,4 +107,4 @@ USB 웹캠과 V4L2 ioctl 제목을 놓치지 않으려는 것입니다(#739 reca
 
 ---
 **출처(repo 원본):** [src/shared/domain/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/)  
-*마지막 갱신: 2026-07-29*
+*마지막 갱신: 2026-10-05*

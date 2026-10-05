@@ -40,6 +40,8 @@
   supporting bucket(한 호에 최대 1개만 main), `cpp_ai_tooling_fallback`은
   독립 main bucket(카메라 기사 수에도 보조 상한에도 세지 않음)이며,
   `generic_tech_watchlist`는 **forbidden bucket**이라 main 기사가 될 수 없습니다.
+- **근접 패턴** — 두 단어가 한 문장 안에서 가까이 나오는지 보는 분류 패턴입니다. 후보 필드는 줄바꿈으로
+  이어 붙이므로 필드 경계를 넘지 않습니다. ([[shared-domain]])
 - **coverage 등급** — 후보를 얼마나 크게 다룰지입니다. 세 단계입니다.
   `main_article`(제대로 다루는 기사) / `reference_only`(참고자료로만) / `exclude`(뺌).
   예전에는 `short_mention`(짧게 언급)도 있었지만 렌더 경로가 없어 `exclude`와 결과가
@@ -127,4 +129,4 @@
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/generator/reporter/public-body-markdown.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-body-markdown.js) · [src/generator/quality/quality-deduction-rules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/quality-deduction-rules.js) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/validate/validate-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
-*마지막 갱신: 2026-09-27*
+*마지막 갱신: 2026-10-05*

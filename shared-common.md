@@ -36,6 +36,10 @@
 `source-identity.js`·`article-identity.js`·`value-coercion.js`·`date-signals.js` 등이 있습니다. 다른 모듈이
 공유하는 순수 유틸입니다. 식별과 정규화를 어디서나 같은 방식으로 하려고 여기 모아둡니다.
 
+`summary-truncation.js`는 후보 요약이 수집 단계의 500자 상한에 걸려 잘렸는지 판정하는 단일 지점입니다(#1226).
+수집기와 capsule·근거 항목 빌더가 같은 기준을 쓰도록 여기에 둡니다. 수집기가 실어 둔 `summary_truncated` 값이 있으면
+그 값을 따르고, 없으면 요약 길이로 유도합니다.
+
 ## 대상 주(coverage week) 계산
 
 주간호가 "몇 주차를 다루는 호인가"를 정하는 계산은
@@ -119,9 +123,10 @@ primary 구간(7일)은 ISO 주 구조 자체라 정책 값으로 바꿀 수 없
 - [source-url-key.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/source-url-key.js)
 - [status-format.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/status-format.js)
 - [story-contract-version.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/story-contract-version.js)
+- [summary-truncation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/summary-truncation.js)
 - [text.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/text.js)
 - [value-coercion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/value-coercion.js)
 
 ---
 **출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/)  
-*마지막 갱신: 2026-09-28*
+*마지막 갱신: 2026-10-05*

@@ -62,7 +62,7 @@ fetch가 끝나면 후보 목록이 아래 순서의 체인을 통과합니다.
    (시리즈 개요를 담은 커버레터)으로 채웁니다. `seriesId`가 없는 후보는 그대로 통과합니다.
    이어서 같은 함수 안에서 `collapseSeriesRerolls`를 한 번 더 돌려 재제출 버전을 묶습니다(아래 참고).
 8. `capPerSource` — source 하나당 최대 8개로 자릅니다.
-9. 상위 40개(`MAX_FINAL_CANDIDATES`)만 남깁니다.
+9. 상위 50개(`MAX_FINAL_CANDIDATES`)만 남깁니다.
 
 마지막으로 image candidate를 보강합니다.
 
@@ -147,4 +147,4 @@ message-id를 발급하므로, 위 7번의 (source, seriesId) 묶기를 그냥 �
 
 ---
 **출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js) · [src/shared/collect/source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js) · [src/shared/tooling/validate/artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js)  
-*마지막 갱신: 2026-09-17*
+*마지막 갱신: 2026-10-01*
