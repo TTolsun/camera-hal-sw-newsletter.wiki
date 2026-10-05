@@ -347,6 +347,16 @@ Claude Blog에는 JSON-LD가 있고 Anthropic News에는 없습니다. 한쪽 �
 **fetch가 실패한 기사는 목록 날짜로 대신 만들지 않습니다.** 목록 날짜만으로는 후보를 묶을 근거가
 없습니다.
 
+**본문에서 게시 정보 목록을 뺍니다.** Claude Blog 기사는 제목 바로 뒤에 게시 정보 목록을 둡니다
+(`<ul class="hero_blog_post_details_list">`: 카테고리, 날짜, 읽기 시간, Copy link와 자기 URL, 작성자).
+`extractArticleBody`는 본문을 평문으로 바꾸기 전에 이 목록만 지웁니다. 지우지 않으면 세 가지가 어긋납니다.
+
+- 목록이 summary의 앞부분을 차지합니다.
+- 카테고리 라벨(예: "Claude Code")이 `api_or_component`로 잡힙니다.
+- 자기 URL의 점이 문장 끝으로 읽혀 분류 근접 패턴이 끊깁니다([[shared-domain]]).
+
+날짜는 이 목록이 아니라 원본 HTML에서 따로 읽으므로(`resolveDatedArticlePage`) 영향이 없습니다 (PR #1237).
+
 진단 어휘는 닫혀 있습니다. 지금 열한 가지이고, 정본은 이 파일입니다. 수집 CLI가 같은 목록을 따로
 들고 있으면 새 kind가 생겼을 때 사건은 나는데 요약 집계는 조용히 0으로 남습니다. 어휘에 없는
 이름은 요약에서 `unknown`으로 접히므로, 여기 적지 않으면 사건이 났다는 것만 알고 무슨 사건인지는
@@ -459,4 +469,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-09-27*
+*마지막 갱신: 2026-10-05*

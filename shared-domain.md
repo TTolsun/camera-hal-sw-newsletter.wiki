@@ -82,8 +82,9 @@ USB 웹캠과 V4L2 ioctl 제목을 놓치지 않으려는 것입니다(#739 reca
 공백 연결이 실제로 낸 오분류가 있습니다. 은행의 Claude 도입 보도자료에서 `api_or_component`의 "Claude Code"와
 `behavior_change` 인용문의 "build"가 이어져 `cpp_ai_tooling_fallback`이 됐고, 호의 첫 기사가 됐습니다 (#1233, PR #1235).
 
-반대로 손해도 하나 있습니다. 요약에 페이지 장식(`Copy link https://…`)이 섞인 기사는 URL의 점이 문장 끝으로 읽혀
-같은 필드 안 근거도 끊길 수 있습니다. 실제 도구 기사 한 건(2026-09-21 "Projects redesigned")이 이 이유로 watchlist로 내려갑니다.
+요약에 URL이 섞이면 그 점(`.`)도 문장 끝으로 읽혀, 같은 필드 안의 근거가 끊길 수 있습니다.
+Claude Blog 기사가 실제로 그랬습니다. 게시 정보 목록의 `Copy link https://…`가 요약에 들어가 진짜 도구 기사가 watchlist로 내려갔습니다.
+이 목록은 이제 수집 단계에서 걷어냅니다([[shared-collect]]) (PR #1237).
 
 버킷은 수집기가 후보를 만들 때 **한 번** 정합니다. 선정·기사 단계는 저장된 `relevance_bucket`이 있으면 그 값을 씁니다.
 저장된 후보를 그대로 다시 분류하면 안 됩니다. `reason`·`collection_reason`에 버킷 정의 문장이 들어 있어
