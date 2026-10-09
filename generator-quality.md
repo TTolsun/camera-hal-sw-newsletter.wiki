@@ -38,6 +38,23 @@ claim(주장)을 후보에 맞추고 섹션을 출처에 묶는 일은 두 파�
 
 바인딩이 실패하거나, 모호하거나, 증거가 안 맞으면 hard blocker가 됩니다. 곧 발행이 막힙니다.
 
+### 공유 URL 판정
+
+한 URL을 여러 후보가 함께 쓰면 URL만으로는 어느 후보인지 알 수 없습니다. 그래서 `isSharedWatchOrReleaseNoteUrl`이
+"공유 URL"로 판정하면, 본문에 그 후보의 버전이나 날짜가 있어야 바인딩합니다. 없으면 `evidence_mismatch`입니다.
+
+공유 URL로 보는 경우는 둘입니다.
+
+- 같은 URL에 **서로 다른 후보**가 둘 이상 있습니다. 후보는 (`source_id`, `title`, `published_date`) 조합으로 셉니다.
+- 후보의 수집 모드가 release-note·watch·문서 페이지 성격입니다.
+
+후보를 entry 수로 세던 때가 있었습니다. 같은 후보가 shortlist와 reporter 두 경로로 색인되므로, 선정 기사가 늘
+공유 URL로 오판됐습니다. 본문에 버전·날짜가 없는 패치 기사는 근거를 모두 거부당해 강등됐습니다(#1263, 회귀 테스트
+[quality-shared-url-binding.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/quality-shared-url-binding.test.js)).
+
+`evidence_mismatch`가 나면 claim 검증은 빈 후보로 돕니다. 확실하지 않으면 막는 방향이라, 그 기사의 근거가 연쇄로
+거부됩니다. 이 동작은 그대로 두었습니다.
+
 ## 낡은 주장 걷어내기
 
 [stale-claims.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/stale-claims.js)의 `scrubStaleClaims`가 처리합니다.
@@ -127,6 +144,8 @@ composition, bucket, primary camera stack 정책 값은 [[config-driven-policy]]
 - [section-scope-fallback-rules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/section-scope-fallback-rules.js)
 - [stale-claims.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/stale-claims.js)
 
+- [article-source-review.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/article-source-review.js) — 내부 요약을 제외한 공개 본문·원문 대조 후 기존 품질 판정을 하향만 합니다.
+
 ---
 **출처(repo 원본):** [src/generator/quality/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/) · [src/generator/reporter/public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)  
-*마지막 갱신: 2026-09-27*
+*마지막 갱신: 2026-10-09*

@@ -86,7 +86,8 @@
   글의 품질 판정은 코드가 아니라 이쪽 몫입니다. ([[quality-gate-llm-handoff]])
 - **judge** — 발행 직전 최종 결과물을 다시 검사합니다.
 - **repair** — 지적받은 부분을 고칩니다. 단 기사의 정체성(출처·제목 연결)은 못 바꿉니다. ([[generator-repair]])
-- **source discovery** — 새 출처를 찾아 제안합니다.
+- **candidate triage(1차 선별)** — 수집 후보 가운데 다음 단계로 넘길 50건을 LLM이 고릅니다. main 자격은 정하지 않습니다. ([[collector]])
+- **source discovery** — 수동 후보에 붙은 링크 가운데 기사 가치가 있는 것을 고릅니다. 새 출처 URL을 직접 제안하던 단계는 없어졌습니다. ([[discovery]])
 
 ## 발행 상태
 
@@ -129,4 +130,4 @@
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/generator/reporter/public-body-markdown.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-body-markdown.js) · [src/generator/quality/quality-deduction-rules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/quality-deduction-rules.js) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/validate/validate-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
-*마지막 갱신: 2026-10-05*
+*마지막 갱신: 2026-10-09*

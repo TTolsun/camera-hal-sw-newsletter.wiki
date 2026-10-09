@@ -27,6 +27,7 @@
 | repair | `gemini-3.5-flash` |
 | editorialPlan | `gemini-2.5-flash` |
 | judge, sourceDiscovery | `gemini-2.5-flash-lite` |
+| translate | `gemini-2.5-flash` |
 
 공용 fallback(대체 모델)은 `['gemini-2.5-flash', 'gemini-2.5-flash-lite']`입니다.
 
@@ -52,6 +53,25 @@ provider는 profile을 실제 호출 설정으로 바꿉니다. label 문자열�
 
 temperature 0.20과 thinking budget 1024는 judge 수준을 그대로 씁니다.
 분류·판단 단계니까요.
+
+## 단계는 그룹을 빌려 씁니다
+
+단계와 model group이 한 쌍으로 맞지는 않습니다.
+모델은 그룹에서 빌리고, sampling은 그 단계가 하는 일에 맞춥니다.
+
+- **수집 후보 1차 선별**(`candidate_triage`)은 editorialPlan 그룹 모델을 씁니다.
+  분류·판단이라 temperature는 judge 수준이고, 목록이 길어 thinking은 끕니다(#1258).
+- **주간 중복 병합**(`weekly_merge`)은 reporter 그룹 모델을 씁니다.
+  하지만 temperature는 judge 수준입니다. 덧붙일지·합칠지·버릴지를 판정하는 단계이기 때문입니다.
+- **누락 기사 보충**(`editor.completion`)은 editor 그룹 모델을 씁니다.
+  빠진 기사를 처음부터 쓰는 단계라 sampling은 이미 editor 쪽이었고, 그룹만 repair에 남아 있었습니다.
+  두 그룹 기본 모델이 같아 기본 실행은 그대로입니다. `NEWSROOM_REPAIR_MODEL` override만 더는 이 단계에 닿지 않습니다.
+
+주간 병합에는 교훈이 하나 있습니다.
+호출부가 `temperature: 0`을 넘기고 있었는데, provider는 temperature를 단계의 sampling profile에서만 읽습니다.
+그래서 실제로는 기본값 0.35로 돌고 있었습니다.
+옵션을 넘겨도 읽는 곳이 없으면 아무 일도 일어나지 않습니다.
+그래서 sampling은 호출부가 아니라 catalog 정의 한 곳에서만 정합니다(#979).
 
 ## Pro 모델은 아예 들어올 수 없습니다
 
@@ -141,4 +161,4 @@ Pro 이름을 실행 시점에 거부하는 것,
 
 ---
 **출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/stage-catalog.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/stage-catalog.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-09-29*
+*마지막 갱신: 2026-10-09*

@@ -25,6 +25,13 @@ section을 조립합니다.
 - briefing 3개
 - section 개수([[config-driven-policy]]의 `articlePolicy` 범위)
 - public_article
+- 원문 식별자 표기 — 같은 기사의 사실·출처 제목에 있는 모델명·버전의 하이픈·슬래시가
+  공개 산문에서 공백으로 바뀌면 `sections.identifier_notation` 오류로 제한된 LLM 수리를
+  시도합니다. 원문에도 공백 표기가 있거나 산문에 원문 표기가 남으면 차단하지 않습니다.
+  semantic repair와 public article judge 수리 결과는 수리 전 근거 표기로 다시 검사하며,
+  기사 순서가 바뀌어도 정체성으로 근거를 연결합니다. 정규화가 보충한 사실도 포함합니다.
+  공개 자막과 출처 라벨은 산문과 따로 검사하며 fact claim의 공백 표기는 예외 근거가 아닙니다.
+  검사기가 공개 문장을 직접 치환하지 않습니다.
 - article_sections
 - HAL Signal Capsule
 - field hygiene
@@ -104,8 +111,9 @@ editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-code
 - [editor-output-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-output-contract.js)
 - [editor-section-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-section-builders.js)
 - [intro-letter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/intro-letter.js)
+- [identifier-notation-validation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/identifier-notation-validation.js)
 - [weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js)
 
 ---
 **출처(repo 원본):** [src/generator/editor/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/)  
-*마지막 갱신: 2026-09-11*
+*마지막 갱신: 2026-10-06*

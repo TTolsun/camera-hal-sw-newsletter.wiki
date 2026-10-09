@@ -35,6 +35,8 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 
 ## 구성 파일
 
+- [selection-camera-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/selection-camera-evidence.test.js) — ITS source event의 관련성 점수 전달과 libcamera 제어 패치의 원문 근거 기반 승급을 검증한다.
+
 - [translation-pipeline.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/translation-pipeline.test.js)
 
 - [english-locale.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/english-locale.test.js) — 번역 입력 제한, 영문 렌더 구조, 출처·이미지 보존과 언어 경로를 검증합니다.
@@ -70,6 +72,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [publish-mode-group-coverage.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/publish-mode-group-coverage.test.js)
 - [publish-mode-selection.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/publish-mode-selection.test.js)
 - [quality-claim-binding.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/quality-claim-binding.test.js)
+- [quality-shared-url-binding.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/quality-shared-url-binding.test.js)
 - [quality-thin-week-salvage.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/quality-thin-week-salvage.test.js)
 - [reference-articles-wiring.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/reference-articles-wiring.test.js)
 - [rendered-issue-structure.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/rendered-issue-structure.test.js)
@@ -89,6 +92,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [story-contract-v2-version-carry.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-version-carry.test.js)
 - [story-contract-version-family.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-version-family.test.js)
 - [weekly-deep-dive-isolation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/weekly-deep-dive-isolation.test.js)
+- [weekly-index-topic-tags.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/weekly-index-topic-tags.test.js)
 - [weekly-page-structure.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/weekly-page-structure.test.js)
 - [pr-template.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/hygiene/pr-template.test.js)
 - [editorial-plan-stage.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/newsroom/editorial-plan-stage.test.js)
@@ -184,6 +188,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [weekly-deep-dive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/weekly-deep-dive.test.js)
 - [weekly-newsletter-output.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/weekly-newsletter-output.test.js)
 - [weekly-newsletter-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/weekly-newsletter-page.test.js)
+- [weekly-topic-tags.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/weekly-topic-tags.test.js)
 - [body-markdown-block-patch.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/body-markdown-block-patch.test.js)
 - [claim-source-binding.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/claim-source-binding.test.js)
 - [drop-non-fact-verified-facts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/validate/drop-non-fact-verified-facts.test.js)
@@ -206,6 +211,11 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [targeted-retry.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/targeted-retry.test.js)
 - [validate-public-newsletter-weekly-lane.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/validate-public-newsletter-weekly-lane.test.js)
 
+- [article-source-reader.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/article-source-reader.test.js) — 원문 본문·diff 보존, 출처 연결, 수집 제한과 실패 처리를 검증합니다.
+
+- [article-source-review.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/article-source-review.test.js) — 입력 격리와 판정 완전성·단조성을 검증합니다.
+- [identifier-notation-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/identifier-notation-validation.test.js) — 기사별 식별자 표기 손실 탐지와 원문 변형·일반 표현의 오탐 방지를 검증합니다.
+
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-09-28*
+*마지막 갱신: 2026-10-09*

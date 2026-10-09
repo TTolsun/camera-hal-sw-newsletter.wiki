@@ -83,6 +83,7 @@
 - [bounded-fetch-client.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/bounded-fetch-client.test.js)
 - [camera-its-release-note-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/camera-its-release-note-evidence.test.js)
 - [candidate-cap.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-cap.test.js)
+- [candidate-triage.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-triage.test.js)
 - [carry-forward.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/carry-forward.test.js)
 - [collect-artifact-write-order.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collect-artifact-write-order.test.js)
 - [collection-intent.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collection-intent.test.js)
@@ -173,4 +174,4 @@
 
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-10-05*
+*마지막 갱신: 2026-10-09*

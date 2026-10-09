@@ -35,7 +35,7 @@ newsroom 구현, tooling, 그리고 layer별 test가 그 대상입니다.
 
 ## 구현 규칙
 
-- CommonJS, 2칸 들여쓰기, 세미콜론, Node 20을 지킵니다.
+- CommonJS, 2칸 들여쓰기, 세미콜론, Node 24 compatibility를 지킵니다.
 - **prompt-only logic으로 safety deterministic validation을 대체하지 않습니다.** 즉 프롬프트로
   시켰다는 이유로 코드 검사를 빼면 안 됩니다. 대상은 source binding, must_fix,
   claim evidence_id, required fields, composition, stale claim, duplicate URL입니다.
@@ -146,4 +146,4 @@ source registry의 보수적 설정 규칙과, generated artifact 경로 변경 
 
 ---
 **출처(repo 원본):** [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-07-31*
+*마지막 갱신: 2026-10-06*

@@ -163,6 +163,8 @@ CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다
 - [weekly-duplicate-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-duplicate-merge.js)
 - [weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)
 
+- [article-source-reader.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-source-reader.js) — 선정 후 원문 본문과 연결된 패치 근거를 제한된 범위로 읽어 작성·검증 입력에 전달합니다.
+
 ---
 **출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [src/generator/publish/orchestrator-stage-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-stage-prompts.js) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
 *마지막 갱신: 2026-09-29*

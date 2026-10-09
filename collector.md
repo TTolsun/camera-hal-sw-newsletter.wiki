@@ -54,15 +54,30 @@ fetch가 끝나면 후보 목록이 아래 순서의 체인을 통과합니다.
    최신인 후보를 떼어냅니다. 떼어낸 것은 버리지 않고 `not_yet_eligible`로 보존해
    **다음 실행의 carry-forward 원천**이 됩니다.
 4. lookback window 필터 — 기간을 벗어난 것을 뺍니다.
-5. score≥30 또는 high priority인 것만 남깁니다.
-6. 정렬(`candidateRankOrder`) — 이 순서가 곧 "캡에 걸렸을 때 누가 살아남는가"입니다.
+5. 정렬(`candidateRankOrder`) — 이 순서가 곧 "캡에 걸렸을 때 누가 살아남는가"입니다.
    source priority → source reliability → **primary selection window 안에 있는가** → relevanceScore.
-7. `collapseSeriesRepresentatives` — (source, seriesId)가 같은 것들을 대표 1건으로 묶습니다.
+6. `collapseSeriesRepresentatives` — (source, seriesId)가 같은 것들을 대표 1건으로 묶습니다.
    대표의 자리는 순위가 가장 높은 조각의 자리를 쓰고, 내용은 patch 번호가 가장 낮은 조각
    (시리즈 개요를 담은 커버레터)으로 채웁니다. `seriesId`가 없는 후보는 그대로 통과합니다.
    이어서 같은 함수 안에서 `collapseSeriesRerolls`를 한 번 더 돌려 재제출 버전을 묶습니다(아래 참고).
-8. `capPerSource` — source 하나당 최대 8개로 자릅니다.
-9. 상위 50개(`MAX_FINAL_CANDIDATES`)만 남깁니다.
+7. `capPerSource` — source 하나당 최대 8개로 자릅니다.
+8. **LLM 1차 선별(triage)** — 남은 목록을 LLM(`candidate_triage` 단계)에게 보내 50개
+   (`MAX_FINAL_CANDIDATES`)를 고르게 합니다([candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js)). 판단 풀은 키워드 순서 상위 400건까지입니다.
+   LLM은 다음 단계로 넘길 후보만 고릅니다. main 자격은 정하지 않습니다.
+   50개보다 적게 고르면 남은 자리는 키워드 순서로 채웁니다.
+
+LLM을 못 쓰면(키 없음, 호출 실패, 응답 형식 오류) 예전 방식으로 돌아갑니다. score≥30 또는
+high priority인 것만 남기고, 같은 정렬·시리즈 묶기·source 상한을 거쳐 상위 50개를 자릅니다.
+예전에는 이 방식이 늘 쓰였고, 키워드 하한과 전역 상한에서 실무 가치가 큰 글까지 LLM 판단 전에
+사라졌습니다. 그래서 전역 상한 자리를 LLM 판단으로 바꿨습니다(#1258, #1259).
+
+어느 쪽으로 골랐는지는 후보 파일의 `candidate_triage` 리포트에 남습니다. `mode`는 셋입니다.
+
+- `llm` — LLM이 골랐습니다.
+- `all_fit` — 풀이 50개 이하라 고를 필요가 없었습니다.
+- `keyword_fallback` — LLM을 못 써서 키워드 순서로 잘랐습니다. `failure_reason`에 이유가 남습니다.
+
+수집 통계에서 triage가 뺀 후보는 상한에 잘린 것과 따로 셉니다(`triage` 대 `global_cap`, #1261).
 
 마지막으로 image candidate를 보강합니다.
 
@@ -146,5 +161,5 @@ message-id를 발급하므로, 위 7번의 (source, seriesId) 묶기를 그냥 �
 - [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js)
 
 ---
-**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js) · [src/shared/collect/source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js) · [src/shared/tooling/validate/artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js)  
-*마지막 갱신: 2026-10-01*
+**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/collect/candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js) · [src/shared/collect/source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js) · [src/shared/tooling/validate/artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js)  
+*마지막 갱신: 2026-10-09*

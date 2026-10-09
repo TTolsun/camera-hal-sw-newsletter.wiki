@@ -38,7 +38,7 @@
   `test`/`validate`/`ci`/`collect`/`generate`이고 `validate`가 full safety gate입니다.
   단일 테스트는 `node src/shared/tooling/cli/run-node-tests.js src` 또는
   `node --test <file>`로 실행합니다.
-- **구현 컨벤션.** CommonJS `require`, 2칸 들여쓰기, 세미콜론, Node 20 compatibility.
+- **구현 컨벤션.** CommonJS `require`, 2칸 들여쓰기, 세미콜론, Node 24 compatibility.
 - **검증.** 수정 후 기본 검증은 `npm.cmd run test` + `npm.cmd run validate`입니다. 로컬
   `validate:quality` 실패는 코드 버그로 단정하기 전에 미커밋 `editor-draft.json` 잔재
   거짓양성부터 의심합니다([[agents-articles-content]] 참고).
@@ -79,4 +79,4 @@ fixture는 test에 쓰는 표본 데이터입니다.
 
 ---
 **출처(repo 원본):** [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-09-21*
+*마지막 갱신: 2026-10-06*

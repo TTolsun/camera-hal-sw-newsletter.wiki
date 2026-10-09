@@ -40,7 +40,8 @@
 
 ([newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js))
 
-이 네 단계가 끝나야 LLM이 등장합니다.
+선정 안에서는 이 네 단계가 끝나야 LLM이 등장합니다.
+선정에 들어오기 전 단계의 예외는 아래에서 다룹니다.
 
 ## LLM은 원본을 보지 못합니다
 
@@ -102,6 +103,30 @@ capsule을 받아 내용을 보강하고 초안을 씁니다.
 
 이 권한은 켜고 끄는 설정도 없습니다. 항상 켜져 있습니다(PR #769로 무조건화).
 
+## 앞문에도 LLM이 섰습니다
+
+두 번째 움직임은 선정보다 앞, 수집 단계에서 일어났습니다.
+
+위의 네 단계가 받는 후보는 수집이 넘겨준 50건입니다.
+이 50건은 원래 키워드 점수로 골랐습니다.
+카메라 관련 낱말이 몇 개 들어 있는가로 줄을 세워 위에서 자르는 방식이었죠.
+
+그런데 키워드 개수는 실무 가치를 재지 못했습니다.
+2026-10-05 실행에서는 약 300건이 LLM이 보기도 전에 사라졌습니다.
+그 안에 Claude Sonnet 5.5 출시 글과 LWN·Collabora의 카메라 글이 있었습니다.
+반대로 대명사 "its"가 Camera ITS로 잡힌 고객 사례 글은 살아남았습니다.
+
+그래서 지금은 LLM이 이 50건을 고릅니다([[collector]], #1258).
+
+원칙은 무너지지 않았습니다. 이유는 셋입니다.
+
+- LLM은 "다음 단계로 넘길 후보"만 고릅니다. 여기서 고른 후보도 위의 코드 규칙을 똑같이 받습니다.
+- LLM을 못 쓰면 예전 키워드 순서 결과를 그대로 씁니다. 수집이 LLM 때문에 멈추지 않습니다.
+- LLM이 50건보다 적게 고르면 남은 자리는 키워드 순서로 채웁니다.
+
+바뀐 것은 **무엇이 책상에 올라오는가**입니다.
+**무엇이 실릴 자격이 있는가**는 그대로 코드 몫입니다.
+
 ## 남는 이야기
 
 이 설계가 답하는 질문은 "LLM을 믿을 수 있는가"가 아닙니다.
@@ -113,8 +138,8 @@ capsule을 받아 내용을 보강하고 초안을 씁니다.
 
 그래서 앞쪽은 LLM에게 열어주고, 뒤쪽은 코드가 잠갔습니다.
 
-관련: [[generator-select]](선정 코드), [[generator-validate]](결정론적 최종 방어선), [[coverage-authority]](무조건 경계 재정의), [[pipeline]], [[quality-gate-llm-handoff]].
+관련: [[generator-select]](선정 코드), [[collector]](수집 후보 LLM 1차 선별), [[generator-validate]](결정론적 최종 방어선), [[coverage-authority]](무조건 경계 재정의), [[pipeline]], [[quality-gate-llm-handoff]].
 
 ---
-**출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md)  
-*마지막 갱신: 2026-07-16*
+**출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/shared/collect/candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js) · [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md)  
+*마지막 갱신: 2026-10-09*

@@ -103,7 +103,7 @@ fact-check가 `must_fix`를 냈거나, 중복이거나, 링크가 깨졌으면 �
   `adapters/`, `cli/`, `collect/`, `common/`, `config/`, `data/`, `domain/`, `evidence/`,
   `llm/`, `render/`, `sources/`, `test/`, `validate/`, `tooling/`입니다. ([[shared]])
 - **`src/collector/**`** — 후보 수집. ([[collector]])
-- **`src/discovery/**`** — 새 출처 발굴(Gemini 사용). ([[discovery]])
+- **`src/discovery/**`** — 후보 보강(링크 파생 후보·seed 근거, Gemini 사용). ([[discovery]])
 - **`src/generator/**`** — 뉴스레터를 만드는 본체입니다. 실제 하위 디렉터리는
   `select/`, `reporter/`, `editor/`, `quality/`, `repair/`, `diagnostics/`, `render/`,
   `validate/`, `publish/`, `test/`입니다.
@@ -138,4 +138,4 @@ fact-check가 `must_fix`를 냈거나, 중복이거나, 링크가 깨졌으면 �
 
 ---
 **출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/) · [src/generator/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-10-09*

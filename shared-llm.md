@@ -13,7 +13,7 @@
 이미 정해진 group을 받아 model을 고릅니다.
 
 - **stage group** — 단계별 묶음입니다. reporter/editor/factcheck/repair/judge/editorialPlan/
-  sourceDiscovery가 있습니다.
+  sourceDiscovery/translate가 있습니다.
 - **Gemini Pro 차단** — Gemini Pro급 model은 쓰지 못하게 막습니다.
 - **fallback model 정규화** — 대신 쓸 model 목록의 형식을 맞춥니다.
 
@@ -33,7 +33,10 @@
 만들어 진단과 산출물 조회까지 같은 것을 씁니다.
 
 판정(public article judge) 단계는 부모별로 정의가 따로 있습니다. 같은 판정이라도 부모가 editor인지
-editor repair인지 editor completion인지에 따라 status role과 산출물 파일명이 달라지기 때문입니다.
+editor repair인지 editor completion인지에 따라 산출물 범위(artifact scope)와 파일명이 달라지기 때문입니다.
+status role은 부모와 무관하게 같습니다. 판정은 `judge`, 판정 뒤 수선은 `repair`입니다.
+예전에는 repair 부모 아래의 판정이 `repair`로 기록돼, 판정 호출이 실패하면 실행 요약에서 Repair가
+실패로 보였습니다(#979).
 
 예전에는 이 정보가 `editor completion attempt 1/3` 같은 문자열 하나에 압축돼 있었고, 여러 곳이
 그 문자열을 각자 정규식으로 다시 해석했습니다. 해석 순서가 서로 달라 같은 호출이 항목마다 다른 답을
@@ -89,4 +92,4 @@ editor repair인지 editor completion인지에 따라 status role과 산출물 �
 
 ---
 **출처(repo 원본):** [src/shared/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/)  
-*마지막 갱신: 2026-08-30*
+*마지막 갱신: 2026-10-09*

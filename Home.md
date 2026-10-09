@@ -21,8 +21,8 @@
 
 ### 뉴스를 모으는 쪽
 
-- [[collector]] — 후보 수집. 출처 목록을 읽어 후보를 모으고 검토용 파일을 남긴다. 선정은 하지 않는다.
-- [[discovery]] — 새 출처 찾기(Gemini 사용). 제안을 받아 검증한 뒤 후보로 승격한다.
+- [[collector]] — 후보 수집. 출처 목록을 읽어 후보를 모으고, LLM 1차 선별로 50건을 넘긴다. main 선정은 하지 않는다.
+- [[discovery]] — 후보 보강. 수동 후보에 붙은 링크를 Gemini가 골라 파생 후보를 만들고, seed 근거를 확장한다.
 - [[shared-collect]] — 출처 페이지·RSS 파싱과 수집 공통 로직.
 - [[state-stores]] — 파이프라인이 "무엇을 봤고 무엇을 내보냈는지" 기억하는 운영 상태 저장소.
 
@@ -86,4 +86,4 @@
 - [[newsletter-policy-json]] — newsletter-policy.json: 기사 개수, bucket, 선정 기간, quality 기준값, hard-fail 조건.
 
 ---
-*마지막 갱신: 2026-09-27*
+*마지막 갱신: 2026-10-09*

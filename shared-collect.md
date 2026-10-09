@@ -400,6 +400,16 @@ Claude Blog에는 JSON-LD가 있고 Anthropic News에는 없습니다. 한쪽 �
 파싱 실패를 `invalid`로 올리는 이유가 있습니다. 조용히 `not_applicable`로 흘려보내면, 실행 흔적조차
 없는 주에서는 실제 원천이 손상된 경우가 영영 묻힙니다.
 
+## 수집 후보 1차 선별 (candidate triage)
+
+[candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js)는 수집 체인의 마지막 상한 자리에서 LLM에게 50개를 고르게 합니다. 체인 안의 위치와 폴백 규칙은
+[[collector]]에 있습니다.
+
+- 판단 풀은 `MAX_TRIAGE_POOL`(400)건까지입니다. 프롬프트에는 후보마다 제목·출처·날짜와 요약 앞
+  280자만 넣습니다.
+- 응답에서 풀에 없는 id는 버립니다.
+- 모드는 `llm`·`all_fit`·`keyword_fallback` 셋입니다(`TRIAGE_MODES`).
+
 ## 폴백 억제 계약
 
 followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면, 그건 실패가 아니라 **"이번 window에
@@ -437,6 +447,7 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 - [aosp-site-update-dates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-site-update-dates.js)
 - [bounded-fetch-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/bounded-fetch-client.js)
 - [camera-its-release-note-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/camera-its-release-note-evidence.js)
+- [candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js)
 - [carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js)
 - [collection-intent.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/collection-intent.js)
 - [dated-article-card-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-card-parsing.js)
@@ -469,4 +480,4 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-10-05*
+*마지막 갱신: 2026-10-09*

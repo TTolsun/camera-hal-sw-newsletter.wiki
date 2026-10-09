@@ -1,28 +1,32 @@
 # src/discovery layer
 
-수집한 후보를 **보강하는** layer입니다. Gemini에게 새 출처를 물어 후보를 늘리고, 후보마다 근거를 붙이고
-점수를 매깁니다.
+수집한 후보를 **보강하는** layer입니다. 수동 후보에 이미 붙어 있는 링크를 따라가 후보를 늘리고,
+후보마다 근거를 붙이고 점수를 매깁니다.
 
 여기서 LLM이 하는 일에는 분명한 한계가 있습니다. LLM은 뉴스레터 기사를 쓰지 않습니다.
-**discovery intent(proposal), 즉 제안만** 냅니다. 출처 연결(source binding)과 근거(evidence)는
-결정론 코드(같은 입력이면 늘 같은 결과가 나오는, LLM이 끼지 않는 코드)가 책임집니다. ([[glossary]])
+**이미 수집된 링크 가운데 기사 가치가 있는 것을 고르기만** 합니다. 출처 연결(source binding)과
+근거(evidence)는 결정론 코드(같은 입력이면 늘 같은 결과가 나오는, LLM이 끼지 않는 코드)가
+책임집니다. ([[glossary]])
 
-## 새 출처 찾기
+## 링크를 따라 후보 넓히기
 
-[gemini-source-discovery.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-source-discovery.js)가 맡습니다.
-Gemini가 topic-gap proposal과 candidate URL을 제안합니다. 그 제안이 곧바로 후보가 되지는 않습니다.
-registry domain 허용(`isUrlAllowed`)·중복·fetch·parser 추출(`parseSourceSpecificItems`)을 거쳐야
-candidate로 승격합니다.
+[linked-evidence-candidate-expansion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/linked-evidence-candidate-expansion.js)가
+맡습니다. 수집 단계에서 보존해 둔 후보의 outgoing link를 분류·정규화하고, 중복과 이미 아는 URL을
+뺍니다. 남은 링크 목록을 Gemini(`sourceDiscovery` 단계)에게 보내 기사 가치가 있는 것만 고르게 합니다.
 
-승격하는 방식은 날짜가 확인되는 근거(dated evidence)가 있는지에 따라 갈립니다.
+- LLM은 URL과 링크 문맥만 봅니다. 이 선택 호출은 추가 fetch를 하지 않습니다.
+- 고른 링크는 `origin: 'gemini_linked_discovery'` 후보가 됩니다. 다른 후보와 똑같은 selection
+  게이트(출처 연결, 출처 없는 main 금지)를 받습니다.
+- 호출이 실패하거나 고른 것이 없어도 이 단계는 실패하지 않습니다.
 
-- dated evidence가 있는 URL — `short`/main 자격을 줍니다(`hasDatedEvidence`).
-- dated evidence가 없는 URL — 거부하지 않습니다. 대신 `finalSelectionEligibility:'watchlist'`,
-  `source_gap_risk:true`, `reference_only:true`로 표시해 승격합니다.
+[gemini-source-discovery-boundary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-source-discovery-boundary.js)가 이
+단계의 진입점입니다. seed 근거 확장과 linked 파생 결과를 수동 후보와 병합하고 리포트를 씁니다.
+이 단계가 새로 더하는 후보는 그 두 경로가 전부입니다.
 
-예외가 하나 있습니다. parser-backed release source는 concrete versioned 추출이 없으면 hard-reject합니다.
-
-proposal과 validation report는 artifact(사람이 검토하라고 남기는 파일)로 기록합니다.
+예전에는 Gemini에게 새 출처 URL을 직접 묻는 proposal 단계가 있었습니다. 검색 도구 없이 수동 후보
+목록을 보고 답하는 구조라, 13주 중 12주는 수동 후보에 이미 있는 것만 냈습니다. 그래서 단계 전체를
+지웠습니다. proposal 산출물(`proposal_validation_report` 등)도 더는 만들지 않습니다. 과거 호에 커밋된
+proposal 산출물은 그대로 둡니다. (#1256)
 
 ## 중복 출처 골라내기
 
@@ -93,7 +97,6 @@ discovery 코드는 이를 직접 import해 씁니다. 예를 들어
 - [extract-source-facts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/extract-source-facts.js)
 - [gemini-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-client.js)
 - [gemini-source-discovery-boundary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-source-discovery-boundary.js)
-- [gemini-source-discovery.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-source-discovery.js)
 - [gemini-usage-budget.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-usage-budget.js)
 - [linked-evidence-candidate-expansion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/linked-evidence-candidate-expansion.js)
 - [score-source-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/score-source-candidates.js)
@@ -113,4 +116,4 @@ discovery 코드는 이를 직접 import해 씁니다. 예를 들어
 
 ---
 **출처(repo 원본):** [src/discovery/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/)  
-*마지막 갱신: 2026-08-30*
+*마지막 갱신: 2026-10-09*
