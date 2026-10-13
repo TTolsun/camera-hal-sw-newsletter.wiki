@@ -214,8 +214,9 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [article-source-reader.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/article-source-reader.test.js) — 원문 본문·diff 보존, 출처 연결, 수집 제한과 실패 처리를 검증합니다.
 
 - [article-source-review.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/article-source-review.test.js) — 입력 격리와 판정 완전성·단조성을 검증합니다.
+- [gerrit-source-reader.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/gerrit-source-reader.test.js) — Gerrit patch가 revision에 묶여 근거로 전달되는지, 다른 patch를 후보에 붙이지 못하는지, 실패 시 HTML·요약으로 대체하지 않고 `unavailable`로 남는지를 검증합니다.
 - [identifier-notation-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/identifier-notation-validation.test.js) — 기사별 식별자 표기 손실 탐지와 원문 변형·일반 표현의 오탐 방지를 검증합니다.
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-10-09*
+*마지막 갱신: 2026-10-13*
