@@ -77,14 +77,31 @@ merge할 때는 source evidence를 보존합니다. [[weekly-newsletter-model]] 
 별도의 소형 LLM 호출로 받습니다(#853의 T10). `buildIntroLetterGenerator`가 호출을 묶고,
 `resolveIntroLetter`가 채택 여부를 정합니다.
 
-입력을 최종 기사의 headline과 lead로만 제한하는 것이 핵심입니다. 그래서 레터가 본문에 없는
-사실을 새로 만들 여지가 줄어듭니다.
+입력을 최종 기사의 공개 headline·lead·takeaway로만 제한하는 것이 핵심입니다. 내부 검토 필드나
+원시 근거는 넘기지 않습니다. 기사들을 묶어 소개하는 연결 문장은 써도 되지만, lead·takeaway 문장을
+그대로 옮기지 말라고 지시합니다. 같은 문장이 "이번 주 핵심" 상자와 본문에 이미 나오기 때문입니다.
 
-`lintIntroLetter`는 결정론 게이트입니다. 길이와 문장 수 범위, 기사 누락(`uncovered_article`),
-허용 어휘 밖 token(`ghost_token`), 내부 산문 누출(`prose_leakage`)을 검사하고
-`{ ok, issues }`를 돌려줍니다. 게이트가 막으면 기존 결정론 문장(`weeklySummaryText`)으로
-떨어지므로, 게이트 판정이 발행을 막지는 않습니다. 다만 LLM 호출 실패만 try/catch로 감싸여
-있어서, lint 자체가 예외를 던지면 그 예외는 주간 산출물을 쓰기 전에 전파됩니다.
+채택은 두 단계입니다.
+
+1. `lintIntroLetter`(결정론 게이트): 길이와 문장 수 범위, 기사 누락(`uncovered_article`),
+   공개 입력에 없는 기술 식별자(`ghost_token`), 내부 산문 누출(`prose_leakage`)을 검사합니다.
+   문장이 사실인지는 이 게이트가 판정하지 않습니다.
+2. 사실 확인(`intro_letter_review` 단계, factcheck model group): `buildIntroLetterReviewer`가 같은 공개
+   입력과 레터를 보내 문장마다 근거를 묻습니다. 기사에 없는 사실·수치, 상태를 바꾼 표현(제안을
+   병합·배포로), 조건을 뺀 확정 표현, 근거 없는 공통 추세, 사내 성과가 하나라도 있으면 거부합니다.
+   `supported`가 정확히 true이고 근거 없는 문장이 없을 때만 통과이고, 검토자가 없거나 오류·형식
+   위반이면 통과시키지 않습니다(확인하지 못한 문장은 내보내지 않음).
+
+생성 지시문은 게이트와 같은 상수에서 가져온 상한(2~5문장, 공백 포함 700자)을 명시하고, 기사가 많으면
+성격이 같은 기사를 한 문장에 묶도록 지시합니다. 상한을 알려 주지 않던 때에는 기사 8건인 W42 재생성에서
+모델이 기사마다 문장을 써 1230자·835자로 게이트를 넘었습니다(PR #1314).
+
+둘 중 하나라도 실패하면 1회 재생성하고, 그래도 실패하면 기존 결정론 문장(`weeklySummaryText`)으로
+떨어집니다. 재생성 호출에는 직전 응답이 버려진 이유(게이트 실패 항목이나 사실 확인이 거부한 문장)를
+`previous_attempt_problems`로 넘깁니다. 저장 레터의 무효화 사유는 기사 세트가 바뀌어 생긴 것이라 넘기지
+않습니다. 그래서 레터 판정이 발행을 막지는 않습니다. 저장된 레터는 공개 입력 지문
+(`intro_letter_source_hash`)이 같으면 사실 확인을 다시 부르지 않고 재사용합니다. 예전에는 공개 문장을
+글자 그대로 옮긴 문장만 허용해 소개 문장이 전부 막혔고, 레터가 거의 매주 fallback했습니다.
 
 ## 공유 helper
 
@@ -116,4 +133,4 @@ editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-code
 
 ---
 **출처(repo 원본):** [src/generator/editor/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/)  
-*마지막 갱신: 2026-10-06*
+*마지막 갱신: 2026-10-15*

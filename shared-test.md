@@ -85,14 +85,11 @@
 - [candidate-cap.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-cap.test.js)
 - [candidate-triage.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-triage.test.js)
 - [carry-forward.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/carry-forward.test.js)
-- [collect-artifact-write-order.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collect-artifact-write-order.test.js)
 - [collection-intent.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collection-intent.test.js)
 - [collector-relevance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/collector-relevance.test.js)
 - [dated-article-cards.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/dated-article-cards.test.js)
 - [dated-article-index-resolver.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/dated-article-index-resolver.test.js)
 - [dated-article-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/dated-article-page.test.js)
-- [deep-dive-topic-accrual.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/deep-dive-topic-accrual.test.js)
-- [deep-dive-topic-queue.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/deep-dive-topic-queue.test.js)
 - [devsite-feature-page-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/devsite-feature-page-evidence.test.js)
 - [evidence-revert-behavior-change.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/evidence-revert-behavior-change.test.js)
 - [evidence-source-key.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/evidence-source-key.test.js)
@@ -118,7 +115,6 @@
 - [security-bulletin-cve.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/security-bulletin-cve.test.js)
 - [series-reroll-collapse.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/series-reroll-collapse.test.js)
 - [source-item-parsers.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-item-parsers.test.js)
-- [source-monitor-page-extracts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-monitor-page-extracts.test.js)
 - [source-monitor.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-monitor.test.js)
 - [source-quality-classifier.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/source-quality-classifier.test.js)
 - [summary-truncation-flag.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/summary-truncation-flag.test.js)
@@ -147,6 +143,7 @@
 - [domain-boundary-guard.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/llm-response/domain-boundary-guard.test.js)
 - [newsletter-response-adapters.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/llm-response/newsletter-response-adapters.test.js)
 - [diagnostics-canonical-keys.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/llm/diagnostics-canonical-keys.test.js)
+- [gemini-38-pricing.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/llm/gemini-38-pricing.test.js) — Gemini 3.8 Standard 요금이 공식 UTC 경계에서 바뀌는지, thinking·캐시 입력이 이중 과금 없이 들어가는지, 목록에 없는 3.8 변형은 요금을 상속하지 않고 미산정으로 남는지를 검증합니다.
 - [llm-errors.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/llm/llm-errors.test.js)
 - [stage-catalog.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/llm/stage-catalog.test.js)
 - [seed-url-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/seed-url-evidence.test.js)
@@ -157,6 +154,8 @@
 - [ensure-public-artifacts-cli.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/ensure-public-artifacts-cli.test.js)
 - [generation-status.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/generation-status.test.js)
 - [homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)
+- [homepage-reader-brief.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-reader-brief.test.js) — 홈 카드가 같은 기사의 제목·이미지·분류만 쓰고, 잘못된 projection은 예전 표시로 돌아가는지 확인합니다.
+- [homepage-reader-brief-integration.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-reader-brief-integration.test.js) — 실제 reader brief 생산 경로와 홈 소비 경로를 이어서 확인합니다.
 - [learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js)
 - [newsletter-policy-and-generation-status.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/newsletter-policy-and-generation-status.test.js)
 - [node-runtime-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/node-runtime-workflow.test.js)
@@ -172,6 +171,9 @@
 - [stage3-final-newsroom-workflow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/stage3-final-newsroom-workflow.test.js)
 - [workflow-run-summary-step.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/workflow-run-summary-step.test.js)
 
+- [android-developer-articles.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/android-developer-articles.test.js) — Android Developers 기사 수집이 공식 본문으로만 승격하고, 날짜·주소 불일치와 fetch 실패에서 실패로 닫히는지 검증합니다.
+- [candidate-keyword-scoring.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-keyword-scoring.test.js) — 후보 키워드 점수가 단어 일부 일치로 오르지 않고, 기술 약어·복합어·API 이름은 계속 잡히는지 검증합니다(#1258).
+
 ---
 **출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-10-09*
+*마지막 갱신: 2026-10-26*

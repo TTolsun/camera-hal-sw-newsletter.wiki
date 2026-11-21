@@ -309,6 +309,10 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 - [write-generation-status-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/write-generation-status-output.js)
 - [write-publish-status-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/write-publish-status-output.js)
 
+- [migrate-public-newsletters.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/migrate-public-newsletters.js) — 과거 공개 뉴스레터 페이지(주간·날짜, 한·영)를 `publication-source.json` 기준으로 현재 렌더러 형식에 옮기는 일회성 전환 도구입니다. 공개 문장·앵커·출처 링크 보존을 `archive-publication.js`로 검사합니다(#1317).
+- [refresh-reader-briefs.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/refresh-reader-briefs.js) — `newsletters-weekly.json`의 주간호마다 "이번 주 핵심" projection(`reader_brief`)만 다시 계산합니다. 기본은 읽기 전용이고, 원문 문장·번역 해시·인덱스 순서는 건드리지 않습니다(#1317).
+- [weekly-publication-transaction.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/weekly-publication-transaction.js) — 주간 발행 직전 공개 파일과 두 인덱스를 snapshot으로 잡아 두고, 실패하면 실행 소유자 기준으로 되돌리는 transaction입니다. 잡은 뒤 저장소 revision이 바뀌었으면 진행하지 않습니다(#1343·#1344).
+
 ---
 **출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-09-29*
+*마지막 갱신: 2026-10-26*

@@ -453,8 +453,6 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 - [dated-article-card-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-card-parsing.js)
 - [dated-article-index-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-index-resolver.js)
 - [dated-article-page-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-page-parsing.js)
-- [deep-dive-topic-accrual.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/deep-dive-topic-accrual.js)
-- [deep-dive-topic-queue.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/deep-dive-topic-queue.js)
 - [devsite-feature-page-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/devsite-feature-page-evidence.js)
 - [document-section-extractors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/document-section-extractors.js)
 - [document-section-parsing.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/document-section-parsing.js)
@@ -478,6 +476,8 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 - [source-quality-classifier.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-quality-classifier.js)
 - [versioned-release-row.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/versioned-release-row.js)
 
+- [android-developer-articles.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/android-developer-articles.js) — Android Developers 블로그 기사는 RSS 소개문 대신 공식 상세 페이지의 머리글·본문만 근거로 읽습니다. 날짜·canonical 주소·본문 경계가 맞지 않거나 fetch가 실패하면 RSS 소개문으로 대체하지 않습니다(#1331).
+
 ---
 **출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-10-09*
+*마지막 갱신: 2026-10-26*

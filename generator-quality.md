@@ -80,6 +80,18 @@ claim과 출처를 묶는 일은 fail-closed가 원칙입니다. 확실하지 �
 반대로 지원 evidence가 아예 없거나, 다른 차단 사유가 있으면 그대로 막습니다.
 다른 차단 사유란 source mismatch, blocked evidence, 뒷받침 없는 fact, overclaim(과장된 주장)입니다.
 
+### Gerrit 1차 변경의 병합 상태는 linked evidence 확정 주장이 아니다
+
+`linked-evidence-overclaim`(8점 차단)은 "Gerrit … merged" 같은 문장을 확인하지 못한 링크 근거(버그 트래커
+등)를 확정 사실처럼 쓴 것으로 봅니다. 다만 기사가 읽은 Gerrit 메타데이터(변경 번호·제출일 UTC·프로젝트·
+브랜치·MERGED)로만 이루어진 구절은 1차 변경 자신의 상태이므로 지웁니다(`gerritMergedStatePattern`).
+
+- 예전에는 고정 문구 5개만 인정해, `Gerrit Change`처럼 대소문자·조사만 달라도 기사가 차단됐습니다
+  (2026-10-26 기사 3건, PR #1357). LLM 문구에 따라 매주 통과 여부가 갈리던 구조입니다.
+- 같은 문장(앞뒤 모두)에 IssueTracker·GitHub·CVE·linked evidence 주어가 있으면 지우지 않습니다. 문장
+  경계는 공백·끝이 뒤따르는 `.!?`와 줄바꿈입니다(v1.2·URL 마침표는 경계가 아님).
+- 필드 경계: 뒤 필드는 별개의 진술, 문장부호 없이 끝난 앞 필드(제목·라벨)는 같은 문장으로 봅니다.
+
 ## 서사형 본문 위반을 감점으로 바꾸기
 
 Story Contract v2 기사 본문(`body_markdown`)이 lint에 걸려도, 텍스트 수정으로 고칠 수 있는 위반은
@@ -148,4 +160,4 @@ composition, bucket, primary camera stack 정책 값은 [[config-driven-policy]]
 
 ---
 **출처(repo 원본):** [src/generator/quality/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/) · [src/generator/reporter/public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)  
-*마지막 갱신: 2026-10-09*
+*마지막 갱신: 2026-10-26*

@@ -21,7 +21,7 @@
 렌더 모듈은 번역 모델을 호출하지 않습니다. 번역 호출은
 [translate-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translate-newsletter.js)가 담당하고,
 [translation-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-schema.js)와
-[translation-checks.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-checks.js)가 입력과 응답을 제한합니다.
+[translation-checks.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-checks.js)가 입력과 응답을 제한합니다. 이 검사는 번역본을 `validate:public`과 같은 `validatePublicArticle`로도 확인해, 원문에 없던 위반(예: LLM이 식별자에 붙인 인라인 코드)을 기사별 위치와 함께 2차 시도의 `previous_check_error`로 넘깁니다(PR #1359). `validatePublicArticle`은 검사하면서 `public_article`을 정규화해 입력에 다시 넣는 것이 의도된 설계라, 원본을 지켜야 하는 호출자는 사본을 넘깁니다.
 한국어 호가 머지되면 별도의 번역 PR을 만들며 과거 호는 자동 백필하지 않습니다. 공개 계약은
 [NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)의 영문 로케일 절을 참고하세요. (#1190, #1191, #1193)
 
@@ -38,9 +38,16 @@
 빌더가 따로 하는 일은 표시값을 계산해 렌더러에 넘기는 것입니다.
 
 - 주 경계(`weekly_key`·시작일·끝일)를 계산하고, 대상 주(coverage)가 있으면 제목만 그쪽으로 바꿉니다.
-- 히어로 부제(`summary`)는 검증을 통과한 에디터 레터(`intro_letter`)를 먼저 사용합니다.
-  레터가 없으면 그 주 기사 headline에서 요약을 만들고, 기사 제목도 없으면 `draft.summary`를 사용합니다.
-- 제목 아래 3줄 briefing 자리에 그 주 기사 제목 목록을 넣습니다.
+- 히어로 부제(`summary`)는 에디터 레터(`intro_letter`)를 먼저 사용합니다. 저장된 레터는 공개 입력 지문
+  (`intro_letter_source_hash`)이 지금 기사와 같고 결정론 검사를 통과할 때만 씁니다(레터 채택 규칙은
+  [[generator-editor]]). 레터가 없으면 그 주 기사 headline에서 요약을 만들고, 기사 제목도 없으면
+  `draft.summary`를 사용합니다. 이미지 수리처럼 이미 발행된 호를 다시 그릴 때는
+  `preservePublishedProse`로 저장된 문장·순서를 그대로 둡니다.
+- 제목 아래에는 "이번 주 핵심" 상자가 들어갑니다. [reader-brief.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/reader-brief.js)가
+  최종 공개 기사에서 기사별 제목·리드·의미 문장과 anchor를 결정론으로 뽑고(새 LLM 호출 없음), 렌더러는
+  기사마다 제목과 한 문장만 보여 줍니다. 기사가 **정확히 1건**인 호는 상자가 본문 첫머리를 되풀이할
+  뿐이라 상자를 넣지 않고 소개 문장을 제목 아래에 둡니다. 기사 순서·anchor·태그·이미지는
+  [article-display.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/article-display.js) 하나가 정해 본문과 상자가 같은 값을 씁니다.
 - 이슈 index·markdown route를 정하고 `buildHtml`/`buildMarkdown`을 불러 결과를 함께 돌려줍니다.
 
 ## 대상 주 표시
@@ -144,18 +151,22 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 - [en.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/locale/en.js) — 영어 공개 UI 문구입니다.
 - [review-report-renderer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/review-report-renderer.js) — 내부 검토 보고서를 한국어로 렌더합니다.
 
+- [article-display.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/article-display.js) — 기사 순서·anchor·태그·최종 이미지를 정하는 순수 helper입니다. 본문 렌더러와 reader brief가 함께 씁니다.
 - [article-image-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/article-image-resolver.js)
 - [generate-sitemap.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/generate-sitemap.js)
 - [newsletter-image-audit-labels.ko.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-image-audit-labels.ko.js)
 - [newsletter-image-audit.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-image-audit.js)
 - [newsletter-renderer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-renderer.js)
 - [newsletter-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-schema.js)
+- [reader-brief.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/reader-brief.js) — 최종 공개 기사로 "이번 주 핵심"용 projection(`reader_brief`)을 만듭니다. 주간 목록 항목과 영문판에도 같은 값이 실립니다.
 - [reference-articles.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/reference-articles.js)
 - [seo-metadata.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/seo-metadata.js)
-- [weekly-deep-dive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-deep-dive.js)
 - [weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js)
 - [weekly-newsletter-page.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-page.js)
 
+- [archive-article-tags.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/archive-article-tags.js) — 과거 공개 페이지의 기사별 topic 태그를 계획·적용합니다. 근거가 모호한 옛 분류는 AOSP 같은 정밀 분류로 바꾸지 않고, 기존 category 범위 밖의 바이트는 그대로 둡니다(#1317).
+- [archive-publication.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/archive-publication.js) — 이미 공개된 파일만 읽는 아카이브 경계입니다. 공개 문장·출처·이미지·앵커 보존 검사와 옛 날짜 페이지 복원을 제공하며, 지원하지 않는 마크업은 실패로 닫습니다(#1317).
+
 ---
 **출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)  
-*마지막 갱신: 2026-09-29*
+*마지막 갱신: 2026-10-26*

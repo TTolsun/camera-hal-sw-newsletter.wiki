@@ -22,9 +22,9 @@
 | 단계 | 기본 모델 |
 | --- | --- |
 | reporter | `gemini-2.5-flash` |
-| editor | `gemini-3.5-flash` |
-| factcheck | `gemini-2.5-flash` |
-| repair | `gemini-3.5-flash` |
+| editor | `gemini-3.8-flash` |
+| factcheck | `gemini-3.8-flash` |
+| repair | `gemini-3.8-flash` |
 | editorialPlan | `gemini-2.5-flash` |
 | judge, sourceDiscovery | `gemini-2.5-flash-lite` |
 | translate | `gemini-2.5-flash` |
@@ -161,4 +161,4 @@ Pro 이름을 실행 시점에 거부하는 것,
 
 ---
 **출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/stage-catalog.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/stage-catalog.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-10-09*
+*마지막 갱신: 2026-10-15*

@@ -20,6 +20,10 @@
 - **"최신 소식" 그리드** — 모든 주간호를 이미지-포워드 카드로 늘어놓습니다.
   토픽 chip 필터와 정렬이 함께 붙습니다.
 
+처음 들어온 독자에게는 이 위에 **인트로 영상 배너**가 한 번 더 붙습니다. 영상은 본문 맨 앞,
+최신 주간호 바로 위에서 재생되고, 화면을 가리지 않습니다. 동작은 아래 "클라이언트 JS"의
+`site-intro.js` 항목에 있습니다.
+
 이 페이지는 인라인 `<script>`로 데이터를 fetch해서 클라이언트에서 렌더합니다. 읽는 파일은 둘입니다.
 
 - `data/newsletters-weekly.json` — 홈과 아카이브의 진실원입니다.
@@ -139,6 +143,20 @@ featured 히어로의 fallback은 풀블리드가 아니라 중앙 브랜드 그
   mount합니다(`mountSiteHeaders`). nav 항목은 홈/아카이브/GitHub입니다.
   다만 서빙 페이지는 헤더/푸터를 직접 마크업으로 하드코딩합니다.
   이슈 페이지의 헤더/푸터는 [[generator-render]]의 `homepageHeaderHtml`/`siteFooterHtml`가 렌더합니다.
+- [site-intro.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-intro.js) — 홈 진입 인트로 영상
+  (`assets/video/camera-hal-intro.mp4`, 16:9, 10초)을 배너로 붙입니다. 한국어 홈과 영문 홈이 이 파일과
+  [site-intro.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/site-intro.css)를 함께 씁니다.
+  - **어디에 붙나:** `#main-content`의 맨 앞, 최신 주간호 바로 위입니다. 재생 중에도 스크롤과 링크를
+    그대로 쓸 수 있습니다.
+  - **끝나면:** 마지막 장면("Camera HAL. Evolving with AI.")이 배너로 남고, 버튼이 건너뛰기/Skip에서
+    닫기/Close로 바뀝니다. 닫으면 배너가 접히며 제거됩니다.
+  - **언제 안 뜨나:** 같은 세션에서 이미 봤을 때(세션 쿠키 `camera_hal_intro_seen=1`)와 사용자가
+    움직임 줄이기(`prefers-reduced-motion`)를 켰을 때입니다. 영상을 4초 안에 재생하지 못하거나 오류가
+    나면 배너를 접고, 이때는 쿠키를 남기지 않습니다.
+  - **크기:** 배너 높이는 `clamp(180px, 30vw, 340px)`입니다. 영상 위아래가 조금 잘리므로
+    `object-position: center 40%`로 제목 문구가 보이게 맞췄습니다.
+  - 예전에는 화면 전체를 덮는 modal(`dialog.showModal()`)이었습니다. 매주 돌아오는 독자가 세션마다
+    최대 14초를 기다려야 해서, 화면을 막지 않는 배너로 바꿨습니다(#1394).
 
 ## 조립 (assemble)
 
@@ -240,10 +258,12 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 - [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)
 - [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)
 - [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js)
+- [articles/assets/js/site-intro.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-intro.js)
+- [articles/css/site-intro.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/site-intro.css)
 - [assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js)
 - [validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js)
 - [homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)
 
 ---
-**출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/learning/ai-engineering/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/learning/ai-engineering/index.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/css/learning.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/learning.css) · [src/shared/test/workflow/learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-09-27*
+**출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/assets/js/site-intro.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-intro.js) · [articles/css/site-intro.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/site-intro.css) · [articles/learning/ai-engineering/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/learning/ai-engineering/index.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/css/learning.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/learning.css) · [src/shared/test/workflow/learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
+*마지막 갱신: 2026-11-21*

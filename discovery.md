@@ -53,6 +53,27 @@ private으로 나오는 주소를 막고, redirect를 제한합니다.
 그다음 문서 안의 outgoing link를 따라가 primary/linked evidence pack을 만들고,
 이를 manual candidate와 병합합니다.
 
+Gerrit 변경 주소(android-review 등)는 HTML을 읽지 않습니다. 변경 페이지는 PolyGerrit이 브라우저에서
+그리는 화면이라 받아 온 HTML에 제목·날짜·본문이 없기 때문입니다. 대신 `resolveGerritChangeUrl`
+([[shared-collect]]의 gerrit-camera-changes)이 REST 상세를 읽어 목록 수집기와 같은 모양의 후보를
+만듭니다. 후보를 만들지 못한 seed는 pass로 숨지 않고 이유와 함께 실패로 남습니다.
+
+### seed 후보의 근거 점수
+
+seed 후보도 목록 수집 후보와 같은 정본으로 근거를 판정합니다. 파서 항목 그대로를
+`rawItemEvidenceMetadata`(collect-news-candidates.js)에 넘기고, 이 함수는 `normalizeCandidate`와 같은
+backfill·마크업 제거·길이 상한을 거쳐 `evidenceMetadata`를 부릅니다.
+
+- 이유: reporter 자격 검사는 `evidence_score >= 6`을 요구합니다. 예전 seed는 점수 없이 자체 규칙(날짜+사실
+  문장)으로 main 자격만 주장해서, 선정은 통과하고 reporter에서 강등되었습니다. 그러면 선정 그룹 누락
+  검사로 생성 전체가 진단 전용이 됩니다(2026-10-26 Gerrit 4375770 실측, PR #1355).
+- 파서 항목이 없는 seed 페이지는 `seed_page` 종류로 둡니다. 정본 추론은 등록부 감시 페이지를 보고
+  `rolling_page`로 판정해 모든 seed를 출처 공백으로 만들기 때문입니다. `seed_page`는 날짜 항목과 같이
+  날짜·컴포넌트·동작 변경을 모두 요구합니다.
+- seed 근거가 약해서 생긴 출처 공백은 seed 자신의 자격 필드에만 겁니다. `source_quality` blocker로
+  실으면 병합 때 같은 URL의 더 강한 수집 후보까지 강등됩니다.
+- 수집기가 출처당 8건 상한(`source_cap`)으로 놓친 기사를 사람이 seed로 살리는 것이 이 경로의 쓰임입니다.
+
 ## 근거 검증
 
 [validate-candidate-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/validate-candidate-evidence.js)가 맡습니다.
@@ -116,4 +137,4 @@ discovery 코드는 이를 직접 import해 씁니다. 예를 들어
 
 ---
 **출처(repo 원본):** [src/discovery/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/)  
-*마지막 갱신: 2026-10-09*
+*마지막 갱신: 2026-10-26*

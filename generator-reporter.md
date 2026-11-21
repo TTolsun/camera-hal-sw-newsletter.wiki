@@ -163,9 +163,13 @@ CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다
 - [weekly-duplicate-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-duplicate-merge.js)
 - [weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)
 
-- [article-source-reader.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-source-reader.js) — 선정 후 원문 본문과 연결된 패치 근거를 제한된 범위로 읽어 작성·검증 입력에 전달합니다. AOSP·ChromeOS Gerrit 변경 주소는 HTML 대신 아래 `gerrit-source-reader.js`로 읽습니다.
+- [article-source-reader.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-source-reader.js) — 선정 후 원문 본문과 연결된 패치 근거를 제한된 범위로 읽어 작성·검증 입력에 전달합니다. AOSP·ChromeOS Gerrit 변경 주소는 HTML 대신 아래 `gerrit-source-reader.js`로 읽습니다. seed 출처가 붙은 후보는 다시 읽지 않지만(#1246), `gerrit_commit_sha`로 리비전이 고정된 Gerrit 변경은 예외로 patch를 읽습니다. 같은 공식 REST의 같은 리비전이라 seed provenance가 바뀌지 않고, 막으면 seed로 들어온 변경만 diff 없이 기사가 쓰입니다(PR #1357).
+- [primary-reading-provenance.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/primary-reading-provenance.js) — 기사의 `source_verification_notes`에 적힌 1차 원문 참조를 실제로 끝까지 읽은 문서(`article_source_reading`)와 대조해, 같은 URL·evidence id일 때만 `Source URL`·`Evidence ID` 표기를 붙입니다. linked evidence는 여기서 확정하지 않습니다. reporter 정규화(`orchestrator-reporter-normalize.js`)가 씁니다.
+- [technical-briefing-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/technical-briefing-contract.js) — 버그 수정·설계 제안 기사의 공개 기술 브리핑 기준(발생 조건, 수정 원리, 적용 범위, 관찰 대상, 반영 상태)을 프롬프트 문단으로 제공합니다. 키워드 개수가 아니라 의미로 판정한다는 기준이며, 작성 프롬프트(`newsletter-prompts.js`)와 원문 검수가 같은 문단을 씁니다.
 - [gerrit-source-reader.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/gerrit-source-reader.js) — Gerrit 변경의 공식 REST metadata와 revision별 patch를 읽습니다. change 번호·project·수집 당시 commit sha가 맞지 않으면 읽지 않고 `unavailable`로 남깁니다. metadata와 patch 합계가 64,000자를 넘을 때도 `unavailable`이며, 일부만 잘라 근거로 쓰지 않습니다.
+
+- [readable-prose-prompt.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/readable-prose-prompt.js) — 한국어 작성·수선과 영어 번역 프롬프트가 함께 쓰는 가독성 지침 문단입니다. 핵심 변경을 앞에 두고, 짧은 문단과 첫 등장 용어 풀이를 요구합니다(#1332).
 
 ---
 **출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [src/generator/publish/orchestrator-stage-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-stage-prompts.js) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-10-13*
+*마지막 갱신: 2026-10-26*

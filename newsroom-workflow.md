@@ -8,7 +8,7 @@
 단계 순서는 이렇습니다. 후보 수집 → 코드가 기사감 선정 → LLM reporter/editor/fact-checker → 산출물 작성 → 검토용 PR.
 
 이 문서는 오랫동안 값 일부가 코드와 어긋나 있었습니다. **2026-07-16에 원본을 코드에 맞춰 정정했습니다.**
-지금은 알려진 어긋남이 없습니다. 다만 이 문서는 정책 블록을 빼면 자동 생성물이 아니라서
+그 뒤 fact-checker 기본 모델 표기만 다시 어긋났고(아래 "어떤 모델을 쓰는가" 절), 정정은 아직 반영되지 않았습니다. 이 문서는 정책 블록을 빼면 자동 생성물이 아니라서
 코드가 바뀌면 다시 어긋날 수 있습니다. **값이 다르면 언제나 코드가 정본입니다.**
 자세한 내용은 맨 아래 "코드가 정본이다" 절을 보세요.
 
@@ -57,10 +57,14 @@ stage별 code default는 다음과 같습니다.
 
 | stage | 기본 모델 |
 | --- | --- |
-| reporter / fact-check | `gemini-2.5-flash` |
-| editor / repair | `gemini-3.5-flash` |
+| reporter | `gemini-2.5-flash` |
+| fact-check / article source review | `gemini-3.8-flash` |
+| editor / repair | `gemini-3.8-flash` |
 | judge / source-discovery | `gemini-2.5-flash-lite` |
 | editorial-plan | `gemini-2.5-flash` (env override는 `NEWSROOM_EDITORIALPLAN_MODEL`) |
+
+원본 문서의 일부 줄(모델 조합 표, fact-checker 설명, 코드 기본값 요약 문장)은 아직 fact-checker를
+`gemini-2.5-flash`로 적고 있습니다. 위 표는 코드(`runtime-config.js`)의 값을 따랐습니다.
 
 primary 모델이 실패하면 fallback chain으로 넘어갑니다. 코드의 fallback chain은
 `gemini-2.5-flash` → `gemini-2.5-flash-lite`입니다(`DEFAULT_LLM_FALLBACK_MODELS`, runtime-config.js:18).
@@ -167,4 +171,4 @@ article count, bucket, selection window, hard-fail 같은 **정책 수치의 정
 
 ---
 **출처(repo 원본):** [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)  
-*마지막 갱신: 2026-08-01*
+*마지막 갱신: 2026-10-15*

@@ -42,6 +42,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [english-locale.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/english-locale.test.js) — 번역 입력 제한, 영문 렌더 구조, 출처·이미지 보존과 언어 경로를 검증합니다.
 
 - [article-image-fallback-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/article-image-fallback-contract.test.js)
+- [article-lock-safety.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/article-lock-safety.test.js) — 의미 판정이 거부한 기사는 숫자 결과가 통과해도 잠그지 않고, 결정론 출처 차단이 있는 의미 PASS 기사는 수선 대상으로 남는지를 검증합니다.
 - [published-article-urls.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/reporter/published-article-urls.test.js)
 - [issue-title-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/issue-title-contract.test.js)
 - [article-quality-confidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/article-quality-confidence.test.js)
@@ -91,7 +92,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [story-contract-v2-scanner-coverage.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-scanner-coverage.test.js)
 - [story-contract-v2-version-carry.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-v2-version-carry.test.js)
 - [story-contract-version-family.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/story-contract-version-family.test.js)
-- [weekly-deep-dive-isolation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/weekly-deep-dive-isolation.test.js)
+- [article-interpretation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/article-interpretation.test.js) — 기사 유형별 작성 지침(적용 대상·변경 상태·미검증 범위 구분, 도구·제안 기사에 HAL 점검 강요 금지)이 생성·검수 프롬프트에 들어 있는지 확인합니다.
 - [weekly-index-topic-tags.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/weekly-index-topic-tags.test.js)
 - [weekly-page-structure.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/weekly-page-structure.test.js)
 - [pr-template.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/hygiene/pr-template.test.js)
@@ -176,16 +177,18 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [write-artifact-manifest-status-summary.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/publish/write-artifact-manifest-status-summary.test.js)
 - [background-context-selection.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/reporter/background-context-selection.test.js)
 - [source-fact-bundle.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/reporter/source-fact-bundle.test.js)
+- [article-display.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/article-display.test.js) — 기사 표시 helper의 순서·중복 제목 anchor·태그·이미지가 기존 렌더와 같은지 확인합니다.
 - [article-image-recovery.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/article-image-recovery.test.js)
 - [article-image-resolver.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/article-image-resolver.test.js)
 - [article-seo-metadata.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/article-seo-metadata.test.js)
 - [catch-up-render.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/catch-up-render.test.js)
+- [newsletter-navigation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/newsletter-navigation.test.js) — 주간호 읽기 순서(리드→의미→이미지→상세), "이번 주 핵심" 상자와 목차·기사 이동, 단일 기사 호의 상자 생략을 확인합니다.
 - [publish-mode-render.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/publish-mode-render.test.js)
+- [reader-brief.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/reader-brief.test.js) — reader brief projection의 형식과 locale·주소 검사를 확인합니다.
 - [reference-articles-render.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/reference-articles-render.test.js)
 - [reference-articles.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/reference-articles.test.js)
 - [section-image-provenance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/section-image-provenance.test.js)
 - [seo-metadata.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/seo-metadata.test.js)
-- [weekly-deep-dive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/weekly-deep-dive.test.js)
 - [weekly-newsletter-output.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/weekly-newsletter-output.test.js)
 - [weekly-newsletter-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/weekly-newsletter-page.test.js)
 - [weekly-topic-tags.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/weekly-topic-tags.test.js)
@@ -214,9 +217,25 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [article-source-reader.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/article-source-reader.test.js) — 원문 본문·diff 보존, 출처 연결, 수집 제한과 실패 처리를 검증합니다.
 
 - [article-source-review.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/article-source-review.test.js) — 입력 격리와 판정 완전성·단조성을 검증합니다.
+- [editorial-retry-feedback.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/editorial-retry-feedback.test.js) — 전체 편집 재시도가 거부된 공개 문장과 출처에 묶인 누락 항목을 받는지, 재작성 대상 밖의 잠긴 기사도 출처 근거를 유지하는지를 검증합니다.
 - [gerrit-source-reader.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/gerrit-source-reader.test.js) — Gerrit patch가 revision에 묶여 근거로 전달되는지, 다른 patch를 후보에 붙이지 못하는지, 실패 시 HTML·요약으로 대체하지 않고 `unavailable`로 남는지를 검증합니다.
+- [primary-reading-provenance.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/primary-reading-provenance.test.js) — 끝까지 읽은 같은 원문에 결속될 때만 표준 출처 표기를 붙이고, 읽지 못했거나 잘렸거나 맞지 않는 근거에는 붙이지 않는지를 검증합니다.
 - [identifier-notation-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/identifier-notation-validation.test.js) — 기사별 식별자 표기 손실 탐지와 원문 변형·일반 표현의 오탐 방지를 검증합니다.
+
+- [newsletter-layout.browser.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/browser/newsletter-layout.browser.js) — 공개된 주간·과거 날짜 페이지에서 이미지가 원래 크기로 보이고 언어 메뉴에 닿을 수 있는지 브라우저로 확인합니다.
+- [weekly-only-producer.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/newsroom/weekly-only-producer.test.js) — 새 주 producer가 날짜 공개 폴더 없이 주간 파일과 인덱스만 만들고, 실패 rollback이 기존 날짜·영문 산출물을 보존하는지 검증합니다.
+- [weekly-publication-quality-targets.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/newsroom/weekly-publication-quality-targets.test.js) — 주간 전용 품질 annotation이 대상 주 시작일이 아니라 실제 실행일을 가리키고, 결함 입력에서 실패로 닫히는지 검증합니다.
+- [weekly-readiness-contract.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/newsroom/weekly-readiness-contract.test.js) — 생성 상태가 항상 weekly lane을 선언하고, 주간 전용 발행 준비 판정이 오래된 ready 표시나 이전 주간호에 가려지지 않는지 검증합니다.
+- [archive-article-tags.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/archive-article-tags.test.js) — 과거 페이지 태그 정리가 category 범위만 고치고, 근거 없는 옛 분류에 AOSP 분류를 지어내지 않는지 검증합니다.
+- [archive-publication.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/archive-publication.test.js) — 아카이브 보존 검사가 문장·출처·이미지·앵커 손실을 막고, 날짜 페이지 복원이 원본 해시를 지키는지 검증합니다.
+- [reader-brief-refresh.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/reader-brief-refresh.test.js) — reader brief 갱신이 기본 읽기 전용·멱등이고, 영문 번역이 오래됐거나 기사 앵커가 없으면 쓰지 않는지 검증합니다.
+- [weekly-global-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-global-validation.test.js) — 날짜 인덱스가 비어 있어도 주간 인덱스와 한국어 문장 검사가 생략되지 않는지 검증합니다.
+- [weekly-image-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-image-validation.test.js) — 날짜 인덱스 항목 없이도 주간호 이미지 파일·lineage 보고서·외부 이미지 live 검사가 적용되는지 검증합니다.
+- [weekly-publication-transaction.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-publication-transaction.test.js) — 주간 발행 transaction의 실패 복구가 이전 공개 바이트·인덱스 항목·노출 상태를 되돌리고, 다른 주의 변경은 보존하는지 검증합니다.
+- [weekly-publication-transition.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-publication-transition.test.js) — 주간 콘텐츠 검사가 날짜 인덱스 없이 동작하고, 실행일 파일이 엄격한 발행 주를 고르는지 검증합니다(#1315 준비).
+- [weekly-quality-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-quality-validation.test.js) — 실행일 품질 보고서가 날짜 공개 인덱스 없이 검사되고, 보고서가 없으면 hard failure가 되는지 검증합니다.
+- [weekly-site-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-site-validation.test.js) — 날짜 산출물 없는 주간호가 사이트 검사를 통과하되, 이미지 binding과 출처 URL 계약은 그대로 집행되는지 검증합니다.
 
 ---
 **출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-10-13*
+*마지막 갱신: 2026-10-26*
