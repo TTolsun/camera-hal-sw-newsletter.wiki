@@ -18,13 +18,12 @@
 - **newsroom(뉴스룸)** — 기사를 만들어 내는 자동화 전체를 사람 편집국에 빗대 부르는 이름입니다.
   아래 "LLM이 맡는 역할"의 이름들(reporter·editor 등)도 같은 비유에서 왔습니다.
 - **candidate(후보)** — 수집한 뉴스 항목 하나입니다. 아직 기사가 아니라 기사가 될 수도 있는 재료입니다.
-- **source(출처)** — 뉴스를 긁어오는 곳입니다. 어디를 볼지는 `src/shared/data/news-sources.json`
-  (source registry)에 69개가 적혀 있습니다. 그중 3개는 꺼져 있어 실제로 수집하는 곳은 66개입니다.
+- **source(출처)** — 뉴스를 긁어오는 곳입니다. [출처 목록](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)에서 활성화된 항목을 읽습니다. ([[collector]])
 - **artifact(산출물)** — 각 단계가 남기는 파일입니다. **사람이 검토하라고** 남기는 것이 핵심입니다.
   기사 본문뿐 아니라 "왜 이렇게 골랐는지" 같은 리포트도 포함합니다.
 - **결정론적(deterministic)** — 같은 입력이면 늘 같은 결과가 나온다는 뜻입니다.
   이 저장소에서는 사실상 **"LLM이 끼지 않고 코드가 정한다"**는 뜻으로 씁니다.
-  중요한 판단(무엇을 발행해도 되는가)은 전부 이쪽입니다. ([[deterministic-selection-vs-llm]])
+  코드가 자격과 안전 조건을 강제하고, 사실 검토자가 내린 판정도 입력으로 받습니다. ([[deterministic-selection-vs-llm]])
 - **fail-closed** — 확실하지 않으면 통과시키지 않고 막는다는 뜻입니다. 안전을 기본값으로 둡니다.
 - **gate(게이트·관문)** — 통과해야 다음으로 넘어가는 검사입니다. 못 넘으면 발행이 멈춥니다.
 - **blocker(차단 사유)** — 발행을 막는 이유입니다. **hard blocker**는 그중 협상 불가능한 것입니다
@@ -42,18 +41,18 @@
   `generic_tech_watchlist`는 **forbidden bucket**이라 main 기사가 될 수 없습니다.
 - **근접 패턴** — 두 단어가 한 문장 안에서 가까이 나오는지 보는 분류 패턴입니다. 후보 필드는 줄바꿈으로
   이어 붙이므로 필드 경계를 넘지 않습니다. ([[shared-domain]])
-- **coverage 등급** — 후보를 얼마나 크게 다룰지입니다. 세 단계입니다.
-  `main_article`(제대로 다루는 기사) / `reference_only`(참고자료로만) / `exclude`(뺌).
-  예전에는 `short_mention`(짧게 언급)도 있었지만 렌더 경로가 없어 `exclude`와 결과가
-  같았기 때문에 뺐습니다(#969).
+- **coverage 등급** — [편집 계획의 두 제안](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)은
+  `main_article`(본문으로 제안), `exclude`(본문에서 제외)입니다. 참고자료는 별도로 고릅니다.
+  폐기된 `reference_only`와 `short_mention`의 배경은 [[coverage-authority]]에서 확인하세요.
+- **이벤트(event)** — 관련 후보를 하나의 사건으로 묶는 단위입니다. 실험 설정은 [[generator-select]]에서 확인하세요.
+- **비교 실행(shadow)** — 같은 입력으로 두 선정 결과를 비교합니다. 이번 발행 목록을 바꾸지 않습니다. ([[generator-diagnostics]])
 - **selection window(선정 기간)** — 후보가 얼마나 최근이어야 하는지입니다.
-  primary 7일, fallback 21일, reference 35일입니다.
+  단계별 기간은 [[newsletter-policy-json]]에서 확인하세요.
 - **catch-up(뒤늦게 채우기)** — 신선도 창을 벗어난 지난 후보 중 아직 한 번도 내보내지 않은 것을
   뒤늦게 main 기사로 올리는 단계입니다. **레인(lane)**은 그 승급이 어떤 자격으로 일어났는지입니다.
   기사 수가 모자란 주에만 열리는 `fill_open_slots`와, 릴리스 채널 후보만 쓰는 `release_class`
   둘이 있습니다. ([[generator-select]])
-- **cap(상한) / floor(하한)** — main 기사 수의 위아래 한계입니다(최소 1개, 최대 5개).
-  하한이 있는 이유는 LLM이 기사를 다 빼버려 빈 뉴스레터가 나오는 것을 막기 위해서입니다.
+- **cap(상한) / floor(하한)** — 기사 수에 적용하는 최대·최소 기준입니다. ([[newsletter-policy-json]])
 - **capsule** — 후보를 LLM에게 넘기려고 압축한 요약본입니다(`article-capsules.json`).
   본문 전체 대신 이것만 넘겨서 비용을 줄이고, 동시에 "이건 주장하면 안 된다"는
   제약(`do_not_claim`)도 같이 실어 보냅니다.
@@ -77,7 +76,7 @@
 
 ## LLM이 맡는 역할
 
-각 역할은 별도의 LLM 호출이고, 역할마다 쓰는 모델이 다릅니다([[llm-provider-operation]]).
+여러 역할이 같은 모델을 쓸 수 있습니다. 단계별 기본값과 예외를 확인하세요 ([[llm-provider-operation]]).
 
 - **reporter** — capsule을 받아 기사 재료를 채웁니다.
 - **editorial-plan** — 후보마다 어떻게 다룰지 계획과 coverage 등급을 **제안**합니다.
@@ -86,7 +85,7 @@
   글의 품질 판정은 코드가 아니라 이쪽 몫입니다. ([[quality-gate-llm-handoff]])
 - **judge** — 발행 직전 최종 결과물을 다시 검사합니다.
 - **repair** — 지적받은 부분을 고칩니다. 단 기사의 정체성(출처·제목 연결)은 못 바꿉니다. ([[generator-repair]])
-- **candidate triage(1차 선별)** — 수집 후보 가운데 다음 단계로 넘길 50건을 LLM이 고릅니다. main 자격은 정하지 않습니다. ([[collector]])
+- **candidate triage(1차 선별)** — 수집 후보 가운데 다음 단계로 넘길 후보를 추립니다. main 자격은 정하지 않습니다. ([[collector]])
 - **source discovery** — 수동 후보에 붙은 링크 가운데 기사 가치가 있는 것을 고릅니다. 새 출처 URL을 직접 제안하던 단계는 없어졌습니다. ([[discovery]])
 
 ## 발행 상태
@@ -97,9 +96,12 @@
     dated evidence 누락 등). 글이 쓸 만한지는 fact-checker가 판정하고 숫자 임계를 쓰지 않습니다.
     ([[quality-gate-llm-handoff]])
   - **발행된 결과를 다시 검사하는 `validate:quality`는 점수도 봅니다.**
-    `qualityGatePolicy.threshold`(현재 60)보다 낮거나 `status`가 `PASS`가 아니면 실패입니다.
+    현재 엄격 검증에서 보고서 기준 미달 또는 `PASS` 이외의 상태는 실패입니다. 과거 호의 예외는 [[publish-safety-contract]]에 있습니다.
     "점수를 안 쓴다"는 말은 앞의 층에만 해당합니다.
-- **publish_ready / final_publish_ready** — 발행 가능 판정입니다. 뒤엣것이 최종입니다.
+- **publish_ready / final_publish_ready** — 선정 단계의 발행 가능 여부와 [최종 판정](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-publish-decision.js)입니다.
+  최종 판정 하나로 홈 노출을 판단할 수 없습니다. `review_publication_ready`와 실제 주간 파일을 함께 봅니다.
+- **기기 우회 장부(quirk ledger)** — 특정 기기에서 문제를 피하는 코드 변경을 모은 기록입니다.
+  [표에 넣는 조건](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/device-workarounds.js)은 장부에 기록하는 조건보다 좁습니다.
 - **PUBLISH_READY / REVIEW_ONLY_PUBLIC_CREATED / DIAGNOSTICS_ONLY /
   DIAGNOSTICS_ONLY_BUT_KEEP_EXISTING_PUBLIC** — 공개 상태 분류값입니다.
 - **diagnostics-only** — **발행이 막힌 상태**입니다. 왜 막혔는지 알려주는 진단 자료만 남습니다.
@@ -129,5 +131,5 @@
 관련: [[overview]], [[pipeline]], [[deterministic-selection-vs-llm]], [[publish-safety-contract]], [[config-driven-policy]].
 
 ---
-**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/generator/reporter/public-body-markdown.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-body-markdown.js) · [src/generator/quality/quality-deduction-rules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/quality-deduction-rules.js) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/validate/validate-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
-*마지막 갱신: 2026-10-09*
+**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [src/generator/reporter/public-body-markdown.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-body-markdown.js) · [src/generator/quality/quality-deduction-rules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/quality-deduction-rules.js) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/domain/aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/generator/validate/validate-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-quality.js) · [src/generator/publish/publication-state-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publication-state-schema.js) · [src/generator/reporter/source-binding-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/source-binding-policy.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/generator/select/selection-policy-constants.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-policy-constants.js) · [src/generator/publish/orchestrator-publish-decision.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-publish-decision.js) · [src/generator/render/device-workarounds.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/device-workarounds.js) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)  
+*마지막 갱신: 2026-12-15*

@@ -11,10 +11,9 @@ orchestrator(여러 단계를 순서대로 실행하는 진입점 코드)입니�
 ## 진입점과 orchestrator 모듈들
 
 진입점 파일은 `gemini-newsroom-newsletter.js`입니다(`npm run generate`).
-reporter → editor → quality → repair 단계를 묶어 실행합니다(1,145줄, 2026-09-06 실측).
+후보 선정과 편집 계획, 원고 작성, 검증·수선, 주간 출력까지 연결합니다.
 
-곁가지 로직은 같은 디렉터리의 `orchestrator-*.js` 파일들로 빼놨습니다. 순수 helper 클러스터는
-다음과 같습니다.
+이 흐름을 나눠 맡는 `orchestrator-*.js` 모듈은 다음과 같습니다.
 
 reporter-match · reporter-normalize · judge-helpers · repair-plan · report-builders ·
 selection-preflight · section-locking · editor-retry-contract · completion · generation-status ·
@@ -28,10 +27,7 @@ editorial-plan-stage · repair-completion · shared-helpers
 `orchestrator-run-state.js`에는 `generationRunState`가 들어 있습니다. reporter·editor·fact-check·quality
 시도 전반에서 함께 쓰는 **가변 실행 상태** 싱글톤입니다.
 
-이것을 god-file에서 떼어낸 일이 발판이 됐습니다. 상태에 얽혀 있던 로직을 추가로 뽑아낼 수 있게
-해주는 enabler였습니다(#655).
-
-그 발판 위에서 두 모듈이 main()에서 분리됐습니다(#655).
+실행 상태를 한곳에서 관리하면서 다음 두 모듈을 분리했습니다(#655).
 
 - `orchestrator-quality-gate-runner.js` — 품질 게이트 실행을 맡습니다(`runQualityGateAndPersist`).
   순서는 게이트 빌드 → generationRunState 반영 → last-known-valid editor 기록 → 시도별 산출물
@@ -70,12 +66,10 @@ desk advisory만 걸려서 repair에 들어간 경우(desk-only)에는, repair�
 
 ## editorial plan 단계 (필수)
 
-`orchestrator-editorial-plan-stage.js`의 `buildEditorialPlanReport`가 shortlisted capsule마다 내부
-editorial plan을 만듭니다. 이 plan이 editor의 글쓰기를 안내합니다.
-
-**이 단계는 toggle 없이 항상 실행됩니다.** LLM 호출이 실패하거나 결과가 비면 throw해서 파이프라인을
-멈춥니다. editor·fact-check·quality 같은 비싼 뒤 단계에 들어가기 전에 멈추자는 뜻입니다.
-best-effort로 넘어가던 방식은 버렸고 비용을 우선했습니다(#728).
+[편집 계획 단계](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)는 압축본을 보고 기사별 방향을 제안합니다.
+쓸 수 있는 계획이 하나도 없거나 호출이 실패하면 뒤 단계로 가지 않습니다(#728).
+주요 기사로 제안한 항목이 있으면 별도 호출로 원문과 편집 정책을 대조합니다.
+각 제안의 ID마다 유지 또는 제외 결정을 한 번씩 받아야 합니다. 사건 단위 편성 실험을 꺼도 이 검토는 적용됩니다.
 
 plan이 editor에 도달했다는 것은 plan이 항상 있다는 뜻입니다. 그래서 voice 프롬프트가 갈립니다.
 
@@ -86,11 +80,10 @@ coverage_decision·impact_level 같은 coverage 권한 신호는 `editorFacingEd
 editor에는 framing 필드만 전달합니다. editor는 이 신호를 직접 보지 않습니다.
 
 `buildEditorialPlanReport`는 `capsuleInputFromReport(articleCapsuleReport, 'shortlisted')`로 항상
-shortlisted(selected+reserve) view를 받습니다([[generator-select]]의 article-capsules.js).
+shortlisted view를 받습니다. 최초 선정과 예비 후보 외에도 압축본이 있는 후보를 포함합니다.
 그래서 승급 후보까지 등급을 매깁니다. 개념 설명은 [[coverage-authority]]에 있습니다.
 
-이 단계는 전용 `editorialPlan` 모델 그룹(gemini-2.5-flash)으로 라우팅됩니다(#700).
-자세한 내용은 [[llm-provider-operation]]을 보세요.
+단계별 기본 모델은 [[llm-provider-operation]]의 `editorialPlan` 항목에서 확인합니다(#700).
 
 ## coverage 재조정 배선
 
@@ -119,6 +112,22 @@ coverage 권한(#724)은 **무조건** 적용됩니다. main()이 editorial-plan
 - 재조정으로 라인업이 줄어든 뒤 release-class catch-up을 한 번 더 돌립니다. 왜 두 번 도는지는
   [[generator-select]]에 있습니다.
 
+## 편집 검토가 실패했을 때
+
+그룹 누락을 추적하는 순서와 W48 재현 기록은 [[editor-retry-investigation]]에서 확인하세요.
+
+[원문 대조](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/article-source-review.js)는 첫 품질 판정 전에 수행하고 수선 뒤에도 확인합니다.
+한 실행에서 원문·공개 문단·검토 규칙이 같은 요청만 재사용합니다. 새 원고는 다시 확인합니다.
+
+[편집 재시도](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editor-stage.js)는 이전 원고의 주 출처 URL과 수정 후보·잠금 기사 구성이
+정확히 맞고, 수정할 기사마다 검토한 근거 ID가 있으며 수정 지시가 해당 기사 범위 안에 있으면 한 건씩 요청합니다.
+잠근 기사는 그대로 유지합니다. 조건이 맞지 않으면 전체 편집 경로를 사용합니다.
+기사별 응답은 원래 출처의 기사 한 건 또는 같은 그룹의 강등·차단 한 건으로 설명돼야 합니다.
+
+출력 계약 검사에서 의미 오류가 발생하면 마지막으로 검증된 초안이 있는지 확인합니다.
+있으면 검토용 수선 실패 자료를 남깁니다. 이전 초안 자체로 발행을 허가하지 않습니다.
+선정 그룹과 수선 범위가 맞는지는 [[generator-repair]]에서 확인합니다.
+
 ## 발행 준비와 사람 검토는 서로 다른 스위치다
 
 `orchestrator-publish-decision.js`는 발행 판정에서 스위치 두 개를 따로 계산합니다.
@@ -133,9 +142,8 @@ carry-forward status가 `missing_expected`·`invalid`·`overflow`이면 후보 �
 주간 출력 실패는 발행을 차단합니다. `weekly_output_status=failed`이면
 `finalPublishReady=false`, `validate_ok=false`로 기록하며 편집자 검토를 요구합니다.
 후속 산출물 resolver도 실패를 확인하므로 이전의 정상 주간 페이지가 남아 있어도 이번 실행을
-발행 가능으로 승격하지 않습니다. 검토 자료가 있으면 진단 전용 PR로 이어지고 일자별
-인덱스 노출을 제거합니다. 주간 출력은 성공하고 부가 리포트만 실패한 `written`과 구분합니다.
-(PR #1212, main `46bb2e26` 기준입니다.)
+발행 가능으로 승격하지 않습니다. 공개 파일 복구와 과거 일간호 보존의 차이는
+[[reason-codes-and-failure-modes]]에 있습니다. 주간 출력이 성공하고 부가 리포트만 실패하면 `written`입니다(#1212).
 
 주의: 여기서 말하는 coverage(대상 주 lineage, [[weekly-newsletter-model]])와
 LLM의 coverage 등급 권한([[coverage-authority]])은 이름만 같은 다른 개념입니다.
@@ -215,10 +223,7 @@ retention 해석·index 제거·archive sidecar/ledger 동기화가 여기에 �
 failure_class 값은 provider_failure / adapter_failure / domain_validation_failure입니다.
 [[reason-codes-and-failure-modes]]를 참고하세요.
 
-## 주의: CLAUDE.md 서술보다 실제가 넓다
-
-CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest, validator"로 서술합니다.
-하지만 실제 디렉터리에는 다음 CLI도 함께 들어 있습니다.
+## 그 밖의 운영 명령
 
 - 진단 리포트 CLI — source-effectiveness, source-quality-diagnosis, evidence-pack, hal-signal-quality 등.
   hal-signal-quality 리포트는 generate 도중 `orchestrator-review-package-writer.js`가 리뷰 패키지
@@ -312,7 +317,9 @@ CLAUDE.md는 이 layer를 "CLI entrypoint: generation, PR body, status, manifest
 - [migrate-public-newsletters.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/migrate-public-newsletters.js) — 과거 공개 뉴스레터 페이지(주간·날짜, 한·영)를 `publication-source.json` 기준으로 현재 렌더러 형식에 옮기는 일회성 전환 도구입니다. 공개 문장·앵커·출처 링크 보존을 `archive-publication.js`로 검사합니다(#1317).
 - [refresh-reader-briefs.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/refresh-reader-briefs.js) — `newsletters-weekly.json`의 주간호마다 "이번 주 핵심" projection(`reader_brief`)만 다시 계산합니다. 기본은 읽기 전용이고, 원문 문장·번역 해시·인덱스 순서는 건드리지 않습니다(#1317).
 - [weekly-publication-transaction.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/weekly-publication-transaction.js) — 주간 발행 직전 공개 파일과 두 인덱스를 snapshot으로 잡아 두고, 실패하면 실행 소유자 기준으로 되돌리는 transaction입니다. 잡은 뒤 저장소 revision이 바뀌었으면 진행하지 않습니다(#1343·#1344).
+- [build-quirk-ledger-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-quirk-ledger-report.js) — 워크플로 03의 장부 스텝이 부르는 CLI입니다. 주간 창의 장부 보고서(`quirk-ledger-report.json`·`.md`)를 newsroom 산출물 폴더에 쓰고, 조회가 성공했을 때만 누적 상태를 갱신합니다. 실패해도 종료 코드는 0입니다.
+- [report-prose-style-baseline.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/report-prose-style-baseline.js) — 과거 주간호의 문체 참고 지표를 한 번에 계산해 표준 출력으로만 내는 읽기 전용 도구입니다(`npm run report:prose-style`, #1380).
 
 ---
-**출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-10-26*
+**출처(repo 원본):** [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/publish/) · [src/generator/quality/article-source-review.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/article-source-review.js)  
+*마지막 갱신: 2026-12-15*

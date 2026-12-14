@@ -11,10 +11,24 @@
 
 [aosp-camera-scope.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/aosp-camera-scope.js)가 candidate를 bucket으로 분류합니다.
 bucket은 후보의 주제 분류입니다(`direct_aosp_camera`·`camera_driver_image_pipeline` 등). 이 파일이
-bucket의 정의와 우선순위를 정합니다. bucket이 무엇인지는 [[glossary]]에 있습니다.
+bucket을 분류하고 [정책 파일](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json)의 `editorialPriority` 순서를 읽습니다. bucket이 무엇인지는 [[glossary]]에 있습니다.
 
-분류가 중요한 이유는 간단합니다. 카메라 본류로 분류돼야 main 기사가 될 수 있기 때문입니다.
-`generic_tech_watchlist`로 떨어지면 그냥 지켜보는 항목이 됩니다.
+주제 분류에 따라 main 자격과 기사 수 제한이 달라집니다.
+`generic_tech_watchlist`는 main으로 올릴 수 없습니다.
+`cpp_ai_tooling_fallback`은 카메라 본류 수와 보조 기사 상한에 포함하지 않는 독립 주제입니다.
+카메라 본류가 없는 호도 허용됩니다. 출처와 날짜 근거는 독립 주제에도 필요합니다.
+
+## 독자 의견이 후보 검토에 반영되는 조건
+
+[editorial-feedback.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/editorial-feedback.js)는
+[검토 기록](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/editorial-feedback.json)과 추가 입력에서 형식과 범위를 확인합니다.
+`issue` 의견은 검토일에, `ongoing` 의견은 검토일부터 적용합니다.
+정규화한 URL과 지정한 버전을 대조해 마지막으로 일치하는 의견을 씁니다.
+의견만으로 새 출처를 만들 수 없습니다.
+
+[release-signals.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/release-signals.js)는 릴리스의 버전과 URL, 동작 변경을 함께 검사합니다.
+Codex·Claude Code의 테스트 실패 감지나 중단된 작업 재개, GKI의 최초 정식 빌드를 구별합니다.
+[[collector]]는 이 신호를 검토 순서에 반영합니다. GKI 행의 발행 범위는 [[shared-collect]]에서 확인합니다.
 
 ## 드라이버 이름 자체가 카메라 근거다
 
@@ -105,7 +119,10 @@ Claude Blog 기사가 실제로 그랬습니다. 게시 정보 목록의 `Copy l
 - [newsletter-domain-normalize.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/newsletter-domain-normalize.js)
 - [newsletter-domain-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/newsletter-domain-schema.js)
 - [newsletter-domain-validate.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/newsletter-domain-validate.js)
+- [camera-change-layer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/camera-change-layer.js) — Gerrit 변경의 project와 바뀐 파일 경로로 카메라 변경 계층(CameraX, Camera2 framework, CameraService, HAL 인터페이스·구현, 플랫폼 테스트)을 판정합니다. 커밋 메시지의 증상 서술은 보지 않습니다.
+- [editorial-feedback.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/editorial-feedback.js) — 검토 의견을 검증하고 대상 후보와 처리 결과를 연결합니다.
+- [release-signals.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/release-signals.js) — 동작 변경이 확인된 개발 도구·커널 릴리스를 구분합니다.
 
 ---
-**출처(repo 원본):** [src/shared/domain/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/)  
-*마지막 갱신: 2026-10-05*
+**출처(repo 원본):** [src/shared/domain/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/domain/) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/editorial-feedback.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/editorial-feedback.json)  
+*마지막 갱신: 2026-12-15*

@@ -9,7 +9,7 @@
 ## 스케줄 오케스트레이터 (00)
 
 [newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)이
-전체 순서를 잡습니다. KST 월요일 09:00에 도는 주 1회 스케줄입니다(cron `0 0 * * 1`).
+전체 순서를 잡습니다. 예약 시각은 KST 월요일 09:17입니다(UTC cron `17 0 * * 1`, #1334).
 
 `workflow_call`로 아래를 순서대로 부릅니다. 그 앞에 대상 호가 이미 발행됐는지 보는
 `published-guard` job이 먼저 돕니다(아래 "이미 발행한 호는 다시 PR로 만들지 않는다").
@@ -26,27 +26,33 @@ generate는 `always() && needs.collect.result == 'success'`일 때 실행됩니�
 
 부르는 방식에 따라 다릅니다.
 
-- daily auto 경로에서 `auto_mode: true`로 호출되면 — PR을 만들지 않습니다.
+- 00에서 `auto_mode: true`로 호출되면 PR을 만들지 않습니다.
   collect/discovery artifact(검토용 산출물)를 `main`에 직접 커밋합니다(`git push origin HEAD:main`).
 - 수동 `workflow_dispatch`로 단독 실행하면 — `peter-evans/create-pull-request`로 리뷰 PR을 만듭니다.
 
-03(editor)는 다릅니다. `newsroom-final/<date>` 브랜치로 PR을 만들고, 생성된 newsletter를
-`main`에 직접 push하지 않습니다. ([[review-pr-publish-flow]])
+## 03이 발행 PR을 만드는 순서
+
+[03 워크플로](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)는 생성 전에 두 가지를 추가로 실행합니다.
+
+- `npm run newsroom:shadow`는 모델을 호출하거나 공개 파일을 쓰지 않고 주간 선정 결과를 비교합니다.
+  `.tmp/weekly-shadow.json`이 있으면 검토용으로 보존합니다.
+- `npm run report:quirk-ledger`가 기기 우회 장부를 갱신합니다. 주간 페이지가 이를 읽으므로
+  생성보다 먼저 실행합니다. 두 단계 모두 실패해도 생성을 계속합니다. ([[state-stores]])
+
+발행 가능한 파일이 준비되면 `validate:post-generation`을 실행합니다. 이미지 계보 감사는 뒤에 따로
+실행하므로 중간 상태만 보고 발행 여부를 결정하지 않습니다. 검토 조건을 충족하고 아래 재발행 차단을
+통과하면 `newsroom-final/<date>` 브랜치로 PR을 만듭니다. 자동으로 merge하지 않습니다.
+([[review-pr-publish-flow]])
 
 ## 한국어 호가 머지되면 영문 번역 PR을 만든다 (04)
 
 [newsletters-04-translation-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-04-translation-pr.yml)은
 한국어 호의 `index.html` 또는 `issue.json`이 `main`에 반영되면 최신 주간호 한 개를 확인합니다.
-번역할 필요가 있으면 Gemini로 번역하고 `newsroom-translation/<weekly_key>` 브랜치에 PR을 만듭니다.
-자동으로 merge하지 않으며, 사람이 번역 PR을 merge하면 Pages가 영문판을 배포합니다.
+번역이 필요하면 `newsroom-translation/<weekly_key>` 브랜치에서 별도 PR을 엽니다.
+수동 `translate_model`만 모델을 바꿀 수 있습니다. 자동 실행은 코드 기본값을 사용합니다.
 
-같은 원본 해시의 열린 번역 PR이 있으면 모델을 다시 호출하지 않습니다.
-번역 뒤에는 `npm run test && npm run validate`를 실행하고 `main` 커밋과 원본 해시를 다시 확인합니다.
-그사이 원본이 바뀌었으면 PR 생성을 중단합니다. 실패 시 진단 파일은 Actions artifact로 보존합니다.
-
-과거 미번역 호는 자동으로 채우지 않습니다. 특정 호를 번역하려면 수동 실행의 `weekly_key`를 지정합니다.
-모델 변경도 수동 실행의 `translate_model` 입력으로만 허용하며, 자동 실행은 코드 기본값을 사용합니다.
-번역 계약은 [[generator-render]]와 [NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)를 참고하세요.
+[[generator-translate]]에서 같은 해시의 PR을 재사용하는 조건, 수동 재번역, 한영 대조와
+생성 후 원본 확인 절차를 설명합니다. 실행 자료는 Actions의 `translation-debug-<run_id>`에서 확인합니다.
 
 ## 이미 발행한 호는 다시 PR로 만들지 않는다
 
@@ -83,10 +89,12 @@ generate는 `always() && needs.collect.result == 'success'`일 때 실행됩니�
 
 ## secret은 어떻게 다루나
 
-- `GEMINI_API_KEY`는 02·03에서 `secrets.GEMINI_API_KEY`로만 읽습니다. workflow input으로 받지 않습니다.
+- `GEMINI_API_KEY`는 01~04와 schema-01에서 GitHub Secrets로만 읽습니다. workflow input으로 받지 않습니다.
 - `LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS`는 `workflow_dispatch` 수동 입력일 때만
   `$GITHUB_ENV`로 전달됩니다. 개행이 든 입력은 fail-fast로 즉시 막습니다.
-  스케줄 run은 이 값들을 무시하고 code default를 따릅니다.
+  예약 실행은 이 세 값을 저장소 변수에서 읽지 않습니다. 단, 03의 단계별 설정은 별개입니다.
+  `NEWSROOM_REPORTER_MODEL`, `NEWSROOM_EDITOR_MODEL`, `NEWSROOM_FACTCHECK_MODEL`,
+  `NEWSROOM_REPAIR_MODEL`, `NEWSROOM_JUDGE_MODEL`은 저장소 변수로 지정할 수 있습니다.
 - 03은 newsletter PR을 만들 때 `secrets.NEWSROOM_PR_TOKEN`을 씁니다. secret이 **비어 있을 때만**
   `github.token`으로 폴백합니다. 기본 `GITHUB_TOKEN`으로 만든 PR은 `on: pull_request` 검증
   workflow가 자동 실행되지 않기 때문입니다.
@@ -113,7 +121,7 @@ generate는 `always() && needs.collect.result == 'success'`일 때 실행됩니�
   아예 만들어지지 않습니다. 답을 못 받은 경우도 같은 이유로 통과시킵니다.
 - **권한이 모자란 토큰은 못 잡습니다.** 저장소 정보 조회는 읽기 권한만 있어도 성공하기
   때문입니다. 그 경우는 종전대로 PR 생성 단계에서 드러납니다.
-- secret이 아예 없으면 잴 것이 없습니다. `GITHUB_TOKEN`이 쓰이고 그것은 항상 유효합니다.
+- secret이 비어 있으면 이 검사를 생략하고 `GITHUB_TOKEN`으로 PR을 만듭니다.
 
 토큰 값은 명령 인자로 넘기지 않습니다. 인자는 실행기의 프로세스 목록에 보이고, Actions의
 로그 가리기는 거기까지 덮지 않습니다.
@@ -124,22 +132,22 @@ PR이 만들어지지 않았을 때 실행 요약이 사유를 셋으로 갈라 
 
 ## publication-state label
 
-03이 PR을 만든 뒤, 결정론적 출력(`has_ai_publish_ready`, `diagnostics_only`,
-`review_publication_ready` 등)을 보고 label을 붙입니다. 규칙은 이렇습니다.
+03이 PR을 만든 뒤 아래 순서대로 처음 해당하는 분기를 적용합니다.
 
-- `publish-ready` — AI 자동 발행 gate를 통과한 PR에만 붙입니다.
-- `review-only-publication` — public newsletter 파일이 있는 PR에만 붙입니다.
-- `diagnostics-only` — 파일이 없는 PR에만 붙입니다.
+1. `has_ai_publish_ready`가 참이고 `audit-images`가 명시적으로 `success`이면 `publish-ready`.
+2. 위 조건을 충족하지 못했지만 `public_newsletter_ready`가 참이면 `review-only-publication`.
+3. `diagnostics_only`가 참이면 `diagnostics-only`. 이때 `FAILED_REPAIR_REVIEWABLE`이면
+   `failed-repair-reviewable`도 붙입니다.
+4. 나머지는 `needs-fix`와 `editor-review`입니다.
 
-뒤의 두 label은 상호배타입니다. 한 PR에 같이 붙을 수 없습니다
-([.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md)).
-코드 확인 결과 03 워크플로는 이 두 label을 같은 PR에 동시에 추가하지 않도록 `if/else if` 분기로
-작성돼 있어 AGENTS.md 규칙과 일치합니다.
+2와 3에는 `needs-fix`, `editor-review`, `review-only`가 함께 붙습니다. 공개 여부는
+[[agents-workflows]]에 정리한 주간 파일과 인덱스로 확인합니다.
 
 ## 검증 워크플로 (site-01)
 
 [site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml)은 `main` push와 PR에서 돕니다.
-`npm run test`와 구조 검증을 돌립니다. 구조 검증은 한 스텝에서 아래 열여섯 개를 이 순서로 돌립니다.
+`npm run test`를 실행하고 Chromium을 설치해 `npm run test:browser`로 이미지와 언어 메뉴를 확인합니다.
+이어서 한 단계에서 아래 열여섯 가지 구조 검증을 순서대로 실행합니다.
 `check:encoding`, `check:repo-hygiene`, `check:artifact-retention`, `check:artifact-path-convention`,
 `check:domain-model-boundary`, `validate:policy`, `check:policy-docs`, `validate:config`,
 `validate:site`, `validate:images`, `validate:localization`, `validate:seo`, `validate:archive`,
@@ -169,7 +177,9 @@ committed site state만 보고 blocking으로 동작해, 발행상태가 어긋�
 파일이 없습니다(예전의 구독 설정 파일은 구독 기능과 함께 없어졌습니다). 이 경로 목록은
 `site-02-deploy-workflow.test.js`가 강제합니다.
 
-그래서 실제 GitHub Pages에 보이는 것은 **항상 merge된 `main` 기준**입니다.
+수동 실행도 지원합니다. 배포 후 `verify-deployed-layout`이 실제 배포 주소에서
+`npm run test:browser`로 과거 호와 영문판을 320px 폭에서 검사합니다.
+결과와 실패 화면은 `deployed-layout-320px` 실행 자료로 남습니다.
 
 ## 스키마 수용 실측 워크플로 (schema-01)
 
@@ -194,5 +204,5 @@ Gemini는 응답 스키마의 상태 수가 많으면 호출 자체를 거부하
 - 발행용 토큰이 죽었는지 job 초반에 재도록 했습니다. (#1161)
 
 ---
-**출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/newsletters-04-translation-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-04-translation-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml) · [.github/workflows/schema-01-editor-acceptance.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/schema-01-editor-acceptance.yml)  
-*마지막 갱신: 2026-09-29*
+**출처(repo 원본):** [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/.github/workflows/) · [.github/workflows/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/AGENTS.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-01-source-collect-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-01-source-collect-pr.yml) · [.github/workflows/newsletters-02-source-discovery-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-02-source-discovery-pr.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/newsletters-04-translation-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-04-translation-pr.yml) · [.github/workflows/site-01-validate.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-01-validate.yml) · [.github/workflows/site-02-deploy.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/site-02-deploy.yml) · [.github/workflows/schema-01-editor-acceptance.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/schema-01-editor-acceptance.yml)  
+*마지막 갱신: 2026-12-15*

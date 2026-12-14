@@ -10,7 +10,9 @@
 
 - [runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) — 이번 실행에서 쓸 설정을 해석합니다.
   어떤 provider와 model을 쓸지, 실패하면 어떤 fallback model로 넘어갈지, 단계별로 model을 어떻게
-  배정할지(stage routing) 같은 값입니다.
+  배정할지(stage routing) 같은 값입니다. 우선순위는 [[llm-provider-operation]]에 있습니다.
+  `NEWSROOM_ISSUE_PLANNING`은 `issuePlanning`으로 해석하며 기본값은 `false`입니다.
+  [[generator-select]]의 이벤트별 정렬 실험을 켜는 설정입니다.
 - [issue-title.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/issue-title.js)
 - [artifact-paths.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/artifact-paths.js) — 공개 파일과 산출물(사람이 검토하라고
   남기는 파일)이 디스크의 어느 경로에 놓이는지 매핑합니다. 산출물의 뜻은 [[glossary]]에 있습니다.
@@ -21,9 +23,8 @@
 
 - [newsletter-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/newsletter-policy.js) — 선택 window와 bucket을 로드합니다.
   거기에 더해 **quality gate threshold(기준값)까지 이 파일이 로드합니다.**
-  바깥으로 내보내는(export) 것은 `qualityGatePolicy` 하나입니다. 내부 함수
-  `getQualityGatePolicy()`를 호출하는 getter이고, 그 함수 자체는 export되지 않습니다
-  (2026-07-16 코드로 확인).
+  기사·선정 기간·주간 정책 등은 각각의 속성으로 읽습니다. 품질 정책은 `qualityGatePolicy`로 읽습니다.
+  내부 함수 `getQualityGatePolicy()`를 직접 내보내지는 않습니다.
 - [quality-gate-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/quality-gate-policy.js) — 이름과 달리 threshold를 담지
   않습니다. content-quality 정규식 패턴과 상수 목록을 제공합니다
   (`SCOPE_SCORE_FIELDS`·`TOPIC_TIER_BUCKETS`·`LINKED_EVIDENCE_*`·`BRIEFING_*`).
@@ -58,8 +59,9 @@
 판정은 UTC ISO 주와 반개구간 `[coverage_start 00:00Z, coverage_end_exclusive_at)`으로 합니다.
 끝 시각 정각은 그 주에 들어가지 않고 `not_yet_eligible`이 됩니다.
 
-primary 구간(7일)은 ISO 주 구조 자체라 정책 값으로 바꿀 수 없습니다. fallback·reference 경계만
-`windowDays`로 조절하고, 안 넘기면 21일·35일로 동작합니다.
+이 함수의 primary 구간은 ISO 주로 고정됩니다.
+fallback·reference 경계만 `windowDays`로 조절합니다. 입력이 없을 때의 기본 기간은
+[[newsletter-policy-json]]의 현재 기간과 같습니다.
 
 이번 주에 아직 이르다고 떼어 둔 `not_yet_eligible` 후보를 다음 실행이 이어받는 흐름은
 [[shared-collect]]의 carry-forward에 있습니다.
@@ -128,5 +130,5 @@ primary 구간(7일)은 ISO 주 구조 자체라 정책 값으로 바꿀 수 없
 - [value-coercion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/value-coercion.js)
 
 ---
-**출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/)  
-*마지막 갱신: 2026-10-05*
+**출처(repo 원본):** [src/shared/common/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/common/)  
+*마지막 갱신: 2026-12-15*

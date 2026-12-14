@@ -19,20 +19,18 @@ layer끼리 참조하는 방향은 `shared ← collector ← discovery ← gener
 - `domain/` — 도메인 모델과 분류 규칙입니다(`newsletter-domain-schema.js`, `aosp-camera-scope.js` 등).
 - `evidence/` — linked-evidence 추출·해소·진단과 resolver입니다. `resolvers/` 하위에 github/cve/gerrit 등이 있습니다.
 - `sources/` — source registry와 source별 parser adapter입니다.
-- `llm/model-policy` — model policy(`llm/model-policy.js`)와 LLM provider 공통 로직입니다.
-- `adapters/llm/` — raw provider(Gemini/Internal) response shape이 허용되는 **유일한** 위치입니다
-  (`gemini-newsletter-response-adapter.js` 등).
+- `llm/` — model policy(`llm/model-policy.js`)와 LLM provider 공통 로직입니다.
+- `adapters/llm/` — 제공사별 응답을 공통 형식으로 변환합니다.
+  [경계 검사기](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/check-domain-model-boundary.js)는 `llm/`, `adapters/llm/`과
+  지정된 `llm-response/` 테스트 경로에서만 원본 응답을 읽는 표현을 허용합니다.
 - `cli/collect-news-candidates.js` — candidate collection 등 core command entrypoint입니다.
 - `tooling/` — `check-*`/`validate`/`test` entrypoint입니다
   (`check-circular-dependencies.js`, `check-domain-model-boundary.js`, `tooling/cli/run-node-tests.js`, `tooling/cli/validate-config.js` 등).
 - `config/newsletter-policy.json` — 런타임 정책 config입니다([[newsletter-policy-json]], [[config-driven-policy]]).
 - `data/news-sources.json` — machine-readable source registry입니다. 이 layer가 소유합니다.
 
-## 문서와 코드가 어긋나는 곳
-
-CLAUDE.md와 AGENTS.md는 `common/`을 "runtime config·artifact path·scope helper"로 서술합니다.
-하지만 실제 코드에는 policy loader(`newsletter-policy.js`, `quality-gate-policy.js`)도 `common/`에
-함께 들어 있습니다. 그래서 위 목록은 코드 기준으로 적었습니다.
+- [editorial-feedback.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/editorial-feedback.json) — 검토한 편집 의견을 저장합니다.
+  [[shared-domain]]이 적용 시점과 버전을 확인합니다.
 
 ## 테스트
 
@@ -51,7 +49,8 @@ CLAUDE.md와 AGENTS.md는 `common/`을 "runtime config·artifact path·scope hel
 - [android-developers-jetpack-release.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/sources/adapters/android-developers-jetpack-release.js)
 - [registry.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/sources/registry.js)
 - [source-monitor-registry-validator.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/validate/source-monitor-registry-validator.js)
+- [quirk-ledger-state-validator.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/validate/quirk-ledger-state-validator.js) — `state/quirk-ledger.json`의 계약 검증기입니다. 쓰는 쪽(`quirk-ledger-state.js`)과 `validate:config`가 같은 스키마 버전·보존 기간 상수를 씁니다.
 
 ---
-**출처(repo 원본):** [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [src/shared/cli/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/) · [src/shared/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/render/) · [src/shared/sources/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/sources/) · [src/shared/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/validate/) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-07-16*
+**출처(repo 원본):** [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/adapters/llm/) · [src/shared/cli/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/cli/) · [src/shared/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/render/) · [src/shared/sources/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/sources/) · [src/shared/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/validate/) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) · [src/shared/tooling/check-domain-model-boundary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/check-domain-model-boundary.js) · [src/shared/data/editorial-feedback.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/editorial-feedback.json)  
+*마지막 갱신: 2026-12-15*

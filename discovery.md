@@ -12,7 +12,7 @@
 
 [linked-evidence-candidate-expansion.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/linked-evidence-candidate-expansion.js)가
 맡습니다. 수집 단계에서 보존해 둔 후보의 outgoing link를 분류·정규화하고, 중복과 이미 아는 URL을
-뺍니다. 남은 링크 목록을 Gemini(`sourceDiscovery` 단계)에게 보내 기사 가치가 있는 것만 고르게 합니다.
+뺍니다. 남은 링크 목록을 Gemini(`source_discovery` 단계)에게 보내 기사 가치가 있는 것만 고르게 합니다.
 
 - LLM은 URL과 링크 문맥만 봅니다. 이 선택 호출은 추가 fetch를 하지 않습니다.
 - 고른 링크는 `origin: 'gemini_linked_discovery'` 후보가 됩니다. 다른 후보와 똑같은 selection
@@ -61,7 +61,7 @@ Gerrit 변경 주소(android-review 등)는 HTML을 읽지 않습니다. 변경 
 ### seed 후보의 근거 점수
 
 seed 후보도 목록 수집 후보와 같은 정본으로 근거를 판정합니다. 파서 항목 그대로를
-`rawItemEvidenceMetadata`(collect-news-candidates.js)에 넘기고, 이 함수는 `normalizeCandidate`와 같은
+[수집기](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)의 `rawItemEvidenceMetadata`에 넘기고, 이 함수는 `normalizeCandidate`와 같은
 backfill·마크업 제거·길이 상한을 거쳐 `evidenceMetadata`를 부릅니다.
 
 - 이유: reporter 자격 검사는 `evidence_score >= 6`을 요구합니다. 예전 seed는 점수 없이 자체 규칙(날짜+사실
@@ -74,6 +74,15 @@ backfill·마크업 제거·길이 상한을 거쳐 `evidenceMetadata`를 부릅
   실으면 병합 때 같은 URL의 더 강한 수집 후보까지 강등됩니다.
 - 수집기가 출처당 8건 상한(`source_cap`)으로 놓친 기사를 사람이 seed로 살리는 것이 이 경로의 쓰임입니다.
 
+## 원문 조회와 발행 자격은 어떻게 다른가
+
+[gemini-source-discovery-boundary.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-source-discovery-boundary.js)의
+`compareEvidenceTargets`는 최종 선정 자격을 먼저 비교하고 그다음
+[검토 신호](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/reader-review.js)를 봅니다.
+공식 릴리스의 테스트 실패 감지나 중단된 작업 재개 변경은 품질 등급이 낮더라도 조회 대상에 들어갈 수 있습니다.
+최종 선정 자격이 있고 중복이 아니며, 출처 공백이 없고 본문 출처로 허용되어야 합니다.
+조회 기회가 생겨도 품질 등급이나 발행 자격은 올라가지 않습니다.
+
 ## 근거 검증
 
 [validate-candidate-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/validate-candidate-evidence.js)가 맡습니다.
@@ -84,7 +93,8 @@ backfill·마크업 제거·길이 상한을 거쳐 `evidenceMetadata`를 부릅
 ## 호출량 예산
 
 [gemini-usage-budget.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/gemini-usage-budget.js)가 맡습니다.
-`config/newsroom-budget.json`을 기준으로 stage별 호출 수를 집계하고 soft/hard limit을 적용합니다.
+[newsroom-budget.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/config/newsroom-budget.json)의 호출 수 한도와 전체 요청 횟수를 비교합니다.
+단계별 집계에는 실패한 시도도 포함됩니다. [[newsroom-workflow]]의 비용 경고와는 다른 제한입니다.
 
 한도에 걸렸을 때의 처리는 stage 종류에 따라 다릅니다.
 
@@ -102,7 +112,7 @@ strong/review/weak/blocked bucket을 매깁니다.
 
 linked-evidence의 본체 구현은 이 layer에 없습니다. types/schema/extractor/link-classifier/resolver,
 impact-classifier, event-bundle-builder, diagnostics까지 총 8개이며, [[shared]] layer의
-[src/shared/evidence/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/evidence/)에 있습니다.
+[src/shared/evidence/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/evidence/)에 있습니다.
 
 discovery 코드는 이를 직접 import해 씁니다. 예를 들어
 [seed-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/seed-evidence.js)는 link-classifier를 직접 import합니다.
@@ -136,5 +146,5 @@ discovery 코드는 이를 직접 import해 씁니다. 예를 들어
 - [validate-candidate-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/validate-candidate-evidence.js)
 
 ---
-**출처(repo 원본):** [src/discovery/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/discovery/)  
-*마지막 갱신: 2026-10-26*
+**출처(repo 원본):** [src/discovery/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/discovery/) · [src/shared/collect/reader-review.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/reader-review.js) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [config/newsroom-budget.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/config/newsroom-budget.json)  
+*마지막 갱신: 2026-12-15*

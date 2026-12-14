@@ -46,8 +46,8 @@ newsroom 구현, tooling, 그리고 layer별 test가 그 대상입니다.
   (안전 검사 통과) AND (모든 기사 publishable)의 boolean, 즉 참/거짓 판정입니다.
   - **읽을 때 주의.** 이 조항은 **품질 관문의 PASS 판정**을 말합니다.
     그보다 위층인 발행 준비(`final_publish_ready`)는 `score >= qualityGatePolicy.threshold`도
-    AND 조건으로 요구합니다(`publish-status.js`, 2026-07-16 코드 확인).
-    즉 `threshold`(`60`)는 사장된 값이 아닙니다. 층별 구분은 [[quality-gate-llm-handoff]] 참고.
+    조건으로 요구합니다([publish-status.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publish-status.js)).
+    층별 구분은 [[quality-gate-llm-handoff]], 기준값은 [[newsletter-policy-json]]에 있습니다.
 - generated artifact의 경로를 바꿀 때는 workflow·docs·test를 함께 갱신합니다.
 
 ## coverage 권한 경계 (#724)
@@ -57,8 +57,8 @@ newsroom 구현, tooling, 그리고 layer별 test가 그 대상입니다.
 
 - 발행 가능한 main *자격*은 **결정론적 코드가 결정합니다.**
   기준은 source-binding, evidence, freshness, cap, floor, forbidden bucket입니다.
-- 그 허용된 범위 *안에서* coverage 등급(main/short/reference/exclude) 재배치만
-  LLM editorial-plan이 **제안**합니다.
+- `src/AGENTS.md`에는 예전 분류가 남아 있습니다. 실제 편집 계획이 제안할 수 있는 값은
+  `main_article`과 `exclude`입니다. 참고자료는 별도로 선정합니다. ([[coverage-authority]])
 - 제안은 결정론 reconciler(`select/coverage-reconciliation.js`)가 강제합니다.
   승급 자격 가드(main-eligibility), cap clamp, 발행 floor backfill,
   `publish_ready` 단조 하향을 적용합니다.
@@ -74,8 +74,13 @@ PR이 발행 가능한 상태인지 판정하는 방법에 대한 규칙입니�
   `Diagnostics-only Status`, `발행 상태 요약`, `Public Newsletter Readiness` 같은
   concrete state section을 기준으로 `diagnostics_only`와 `review_publication_ready`를 판정합니다.
 - `final_publish_ready=false`는 AI 자동 발행 기준에 못 미쳤다는 뜻일 뿐입니다.
-- `review_publication_ready=true`이면 public artifact가 있어야 합니다.
-  `index.html`, `newsletter.md`, `newsletters.json` entry입니다.
+- 새 실행은 `public_output_lane=weekly`, `legacy_dated_output_enabled=false`입니다.
+  기존 날짜별 URL과 영문 URL은 유지하고 새 날짜별 공개 파일과 인덱스 항목은 생성하지 않습니다.
+- `review_publication_ready=true`이면 발행 주의 `articles/newsletters/YYYY-Wnn/` 아래
+  `index.html`, `newsletter.md`, `issue.json`과 `articles/data/newsletters-weekly.json`의 정규 경로 항목이 필요합니다.
+- `homepage_visible_after_merge=true`는 해당 주간호와 홈, 두 인덱스의 계약까지 검증한 결과여야 합니다.
+  이번 실행의 쓰기 실패를 과거 정상 산출물로 가리면 안 됩니다. 같은 주를 정상 재실행했을 때 모든 파일에
+  변경 차이가 생길 필요는 없습니다. 과거 출력 방식은 기존 상태의 검증 계약을 따릅니다.
 - `diagnostics_only=true`이면 merge해도 homepage에 표시되지 않습니다. 이 사실을 PR body에
   명시해야 합니다.
 
@@ -137,13 +142,14 @@ schemaVersion 2가 그 source of truth입니다.
 
 상위 안전 계약은 [[agents-root]], 전체 개요는 [[overview]], 파이프라인은 [[pipeline]]을 보세요.
 
-코드와 이 서술이 어긋나는 곳은 발견되지 않았습니다. `fixture-policy.test.js`와
-`news-sources.json` 경로 모두 실재를 확인했습니다.
+생성된 seed 근거는 회귀 확인이나 워크플로 입력 모양을 검증할 때만 제한적으로 사용합니다.
+출처의 정확성이나 주장과 근거의 연결을 판정할 정답으로 사용하면 안 됩니다.
+전체 예외와 금지 조건은 [원본 지침](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)의 Seed evidence artifact boundary에 있습니다.
 
-다만 2026-07-31 대조에서 원본에는 있는데 이 요약에 빠져 있던 규칙 두 가지를 채웠습니다.
+2026-07-31 대조에서 원본에는 있는데 이 요약에 빠져 있던 규칙 두 가지를 채웠습니다.
 source registry의 보수적 설정 규칙과, generated artifact 경로 변경 시 workflow·docs·test를
 함께 갱신하라는 규칙입니다.
 
 ---
-**출처(repo 원본):** [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-10-06*
+**출처(repo 원본):** [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) · [src/generator/publish/publish-status.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publish-status.js)  
+*마지막 갱신: 2026-12-15*

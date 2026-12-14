@@ -24,6 +24,27 @@
   것이 아니라 앞으로의 run에만 생기는 값을 지난 주에 대해 재계산하는 도구입니다. 발행 아티팩트는
   고치지 않고 별도 출력 디렉터리에만 씁니다.
 
+## 기본 편성과 실험 편성 비교
+
+`npm.cmd run newsroom:replay`는 과거에 저장한 후보를 현재 정책으로 다시 선정합니다.
+과거 노출 이력과 홈페이지 상태를 제외하므로 당시의 발행 결정을 재현한 결과로 읽을 수 없습니다.
+`--planned`로 실험 편성을 적용하고, `--holdout`으로 별도 평가용 주차도 포함할 수 있습니다.
+
+[워크플로 03](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)은 생성 전에 `npm run newsroom:shadow`를 실행합니다.
+한 주의 같은 후보를 두 방식으로 비교해 `.tmp/weekly-shadow.json`에 남깁니다.
+모델 호출과 외부 조회는 없고, 비교 실패만으로 발행을 멈추지 않습니다.
+
+`--evaluate`는 일주일 간격의 보고서 두 건을 받습니다. 같은 선정 정책으로 다른 입력을 검토했는지,
+필수 사건이 누락되지 않았는지, 글의 근거와 비용·품질 검증 결과가 있는지 확인합니다.
+서로 다른 엔지니어와 리드의 답변 및 인용 문단, 적어도 한 번의 판단 변화도 필요합니다.
+비교 결과만으로는 검토 준비를 통과할 수 없고, 통과해도 실험 기능을 자동으로 켜지 않습니다.
+
+## 공개 표와 검토 자료의 경계
+
+기기 우회 장부는 [주간 출력 전](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)에 갱신합니다.
+검토 보고서는 내부에 남기고 [[generator-render]]는 누적 상태에서 공개 조건을 충족한 항목만 표로 만듭니다.
+별도의 `editorial_evidence`는 [[generator-quality]]에 실리는 검토 자료입니다.
+
 ## 되풀이되는 권고를 이슈 초안으로
 
 기준은 **10회 연속**입니다(`FOLLOWUP_CONSECUTIVE_RUNS`). 같은 출처에 같은 조치형 권고가 10회 연속
@@ -73,6 +94,10 @@
 
 ## 구성 파일
 
+- [editorial-evidence.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/editorial-evidence.js) — 검토한 근거 수와 기사 표현, 출처별 수집·탈락 내역을 정리합니다.
+- [weekly-replay.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/weekly-replay.js) — 저장한 후보를 현재 정책으로 다시 선정하고 필수 사건의 누락을 확인합니다.
+- [weekly-shadow.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/weekly-shadow.js) — 같은 입력으로 두 편성을 비교하고 전환 검토에 필요한 자료를 확인합니다.
+
 - [candidate-diagnostics-backfill.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/candidate-diagnostics-backfill.js)
 - [candidate-dispositions.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/candidate-dispositions.js)
 - [diagnostics-helpers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/diagnostics-helpers.js)
@@ -82,7 +107,9 @@
 - [source-followup-issues.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/source-followup-issues.js)
 - [source-quality-diagnosis-labels.ko.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/source-quality-diagnosis-labels.ko.js)
 - [source-quality-diagnosis.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/source-quality-diagnosis.js)
+- [quirk-ledger.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/quirk-ledger.js) — 기기 우회 장부(quirk ledger)를 만듭니다. AndroidX Gerrit 응답의 커밋 메시지와 쿼크 파일 diff 추가 줄에서만 기기 식별자·우회 클래스·Exynos 표시를 뽑고, 못 뽑으면 비워 둡니다. LLM을 쓰지 않으며 실패해도 발행을 막지 않습니다.
+- [quirk-ledger-state.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/quirk-ledger-state.js) — `state/quirk-ledger.json`에 최근 12주의 장부 항목을 누적합니다. 이번 조회 창 안의 기존 항목은 이번 결과로 통째로 바꾸고, 창 밖 항목은 보존 기간 안이면 남깁니다. 목록을 못 읽은 실행은 상태를 건드리지 않습니다.
 
 ---
-**출처(repo 원본):** [src/generator/diagnostics/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/)  
-*마지막 갱신: 2026-09-27*
+**출처(repo 원본):** [src/generator/diagnostics/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/diagnostics/) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [package.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/package.json)  
+*마지막 갱신: 2026-12-15*

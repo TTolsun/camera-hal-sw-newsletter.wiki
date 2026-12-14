@@ -4,12 +4,8 @@
 
 **기사의 재료를 채워 본문을 만드는 곳**입니다. LLM reporter가 일하는 layer입니다.
 
-앞 단계인 [select](deterministic-selection-vs-llm)가 고른 후보를 압축본(article capsule) 형태로 받습니다.
-그것을 바탕으로 기사 본문을 빌드합니다. LLM이 채우지 못한 자리는 코드가 결정론적으로(같은 입력이면
-늘 같은 결과가 나오게) 대신 채웁니다([[glossary]]).
-
-맡은 책임은 다섯 가지입니다. 기사 빌드, 출처 연결(source binding) 정책, article section 계약,
-background context, weekly newsletter 빌드입니다.
+[[generator-select]]가 만든 압축본에 원문을 읽은 결과를 연결하고 기사 작성에 쓸 자료와 제약을 준비합니다.
+최종 초안은 [[generator-publish]]의 편집 단계가 요청하고 [[generator-editor]]가 계약을 검사합니다.
 
 ## 핵심 파일
 
@@ -33,6 +29,14 @@ canonical key 계약을 정합니다. 즉 어떤 항목이 반드시 있어야 �
 - overclaim risk — 근거보다 세게 말할 위험도
 - direct-HAL 표현을 거르는 가드레일 정규식
 - `blocked`, `failed`, `skipped`, `unsupported` 상태인 linked evidence는 사실의 근거로 쓰지 못하게 막는 규칙
+
+### 원문을 어디까지 읽었나
+
+[원문 읽기](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-source-reader.js)는 [후속 조사](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/event-research.js)에서 정한
+호환성 시험 태그·모듈, 플랫폼 API 변경 자료 등 허용된 링크를 후보당 최대 다섯 개까지 추가로 확인합니다.
+읽은 문서는 근거 ID와 역할, 리비전, 발췌 여부를 기록하고 실패한 요청은 별도로 남깁니다.
+[원문 확인 기록](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/primary-reading-provenance.js)으로 확인한 버전과 출처를 추적합니다.
+접근하지 못한 연결 문서나 실행하지 않은 테스트 결과를 확인된 사실로 쓸 수 없습니다.
 
 ### 배경 설명과 기사 field 조립
 
@@ -97,10 +101,10 @@ public-article judge 프롬프트에는 desk-review 축 4개가 들어 있습니
 `n` 두 글자로 이중 이스케이프해 돌려준 적이 있습니다(2026-09-26 첫 v2 실전 실행, PR #1176). 그러면
 본문 전체가 문단 하나로 세어져 `insufficient_public_body_paragraphs`로 발행이 막힙니다.
 `normalizeBodyMarkdown`은 **실제 개행이 하나도 없는 본문에서만** 그 두 글자 표기를 줄바꿈으로 읽습니다.
-실제 개행이 있는 본문에서는 `C:\new`처럼 산문일 수 있어 건드리지 않습니다. 같은 요구를 프롬프트도
+실제 개행이 있는 본문에서는 `dir\new`처럼 산문일 수 있어 건드리지 않습니다. 같은 요구를 프롬프트도
 `BODY_MARKDOWN_LINE_BREAK_RULE` 상수 하나로 말합니다(editor 본문 규칙과 주간 병합 규칙이 공유).
 
-이 모듈은 지금 배선돼 있습니다. 두 곳이 씁니다.
+본문 검증과 렌더링의 역할은 다음과 같습니다.
 
 - 계약 검증 [public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)가
   `normalizeBodyMarkdown`으로 본문을 정본 값으로 정규화하고, `lintBodyMarkdown`이 낸 문제를 그대로
@@ -108,7 +112,11 @@ public-article judge 프롬프트에는 desk-review 축 4개가 들어 있습니
   초안 전체를 실패시키지 않습니다. 그런 위반은 품질 리포트가 감점으로 바꿔 repair로 넘깁니다
   ([[generator-quality]]).
 - 렌더 [newsletter-renderer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-renderer.js)가 `parseBodyBlocks`로
-  본문을 소제목 블록과 문단 블록으로 갈라 HTML을 찍습니다([[generator-render]]).
+  본문을 소제목과 문단으로 나눕니다([[generator-render]]).
+  [reader-guides.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/reader-guides.js)는 검사를 거친 평문 문단 중
+  `버전 비교`와 `실무 체크리스트` 또는 영문 대응 소제목 아래의 내용을 묶습니다.
+  비교 표는 열 이름 한 줄과 데이터 두 줄 이상이 필요합니다. 가운데점으로 나눈 열이 2~4개로 일정해야 하며
+  빈 칸을 허용하지 않습니다. 체크리스트에는 적어도 한 항목이 필요합니다.
 
 본문 게이트의 정본이 어디인지는 기사마다 story contract 버전이 정합니다. 계약 검증이
 `usesBodyMarkdown`(버전 2 이상)으로 갈라지기 때문입니다. 버전 2 기사는 `lintBodyMarkdown`이 막고,
@@ -124,16 +132,15 @@ public-article judge 프롬프트에는 desk-review 축 4개가 들어 있습니
 [weekly-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/weekly-newsletter.js)는 ISO-week identity, week 경계,
 public route, weekly metadata shape을 유도하는 순수 모듈입니다. [[weekly-newsletter-model]] 참고.
 
-## 주의: CLAUDE.md 서술과 다른 점
-
-CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다.
-하지만 **실제 코드에는 `src/generator/reporter/providers/`가 없습니다.**
-그것들은 [llm-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-client.js)와 `src/shared/llm/providers/`에 있습니다
-([[shared]], [[llm-provider-operation]]). reporter는 이 client를 가져다 쓰는 쪽입니다.
+LLM 클라이언트는 [llm-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-client.js)와 `src/shared/llm/providers/`에 있습니다
+([[shared]], [[llm-provider-operation]]).
 
 관련: [[pipeline]], [[generator-select]], [[generator-editor]], [[generator-quality]], [[config-driven-policy]].
 
 ## 구성 파일
+
+- [event-research.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/event-research.js) — 후속 조사 대상과 읽은 근거·누락된 문서의 목록을 만듭니다.
+- [reader-guides.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/reader-guides.js) — 버전 비교와 실무 체크리스트의 문단 형식을 정합니다.
 
 - [archive-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/archive-policy.js)
 - [article-anchor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/article-anchor.js)
@@ -169,7 +176,9 @@ CLAUDE.md는 LLM client와 provider가 reporter 아래에 있다고 적습니다
 - [gerrit-source-reader.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/gerrit-source-reader.js) — Gerrit 변경의 공식 REST metadata와 revision별 patch를 읽습니다. change 번호·project·수집 당시 commit sha가 맞지 않으면 읽지 않고 `unavailable`로 남깁니다. metadata와 patch 합계가 64,000자를 넘을 때도 `unavailable`이며, 일부만 잘라 근거로 쓰지 않습니다.
 
 - [readable-prose-prompt.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/readable-prose-prompt.js) — 한국어 작성·수선과 영어 번역 프롬프트가 함께 쓰는 가독성 지침 문단입니다. 핵심 변경을 앞에 두고, 짧은 문단과 첫 등장 용어 풀이를 요구합니다(#1332).
+- [korean-prose-style-prompt.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/korean-prose-style-prompt.js) — 한국어 공개 기사의 말투 지침과 문체 예시를 쓰기 단계(reporter·editor·completion·repair) 프롬프트에만 넣습니다. 판정·fact-check 프롬프트와 영어 번역에는 넣지 않습니다(#1380).
+- [translated-technical-terms.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/translated-technical-terms.js) — 영어 번역문에서 누출 검사가 걸린 용어가 한국어 원문 대응어(예: 폴백 → fallback)를 옮긴 카메라 기술 용어인지 판정합니다. 번역 검사와 `validate:public`이 같은 판정을 씁니다.
 
 ---
-**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/) · [src/generator/publish/orchestrator-stage-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-stage-prompts.js) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-10-26*
+**출처(repo 원본):** [src/generator/reporter/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/reporter/) · [src/generator/publish/orchestrator-stage-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-stage-prompts.js) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/shared/llm/llm-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-client.js) · [src/generator/render/newsletter-renderer.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/newsletter-renderer.js)  
+*마지막 갱신: 2026-12-15*

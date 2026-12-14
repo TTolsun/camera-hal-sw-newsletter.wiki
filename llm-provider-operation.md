@@ -17,19 +17,25 @@
 
 ## 단계마다 쓰는 모델이 다릅니다
 
-먼저 이 표를 봐야 앞의 이야기가 이해됩니다. 값은 코드에 고정되어 있습니다.
+[runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)의 기본값입니다.
+같은 모델을 여러 단계가 쓰더라도 각 단계의 환경변수는 별개입니다.
 
 | 단계 | 기본 모델 |
 | --- | --- |
-| reporter | `gemini-2.5-flash` |
+| reporter | `gemini-3.8-flash` |
 | editor | `gemini-3.8-flash` |
 | factcheck | `gemini-3.8-flash` |
 | repair | `gemini-3.8-flash` |
-| editorialPlan | `gemini-2.5-flash` |
-| judge, sourceDiscovery | `gemini-2.5-flash-lite` |
-| translate | `gemini-2.5-flash` |
+| editorialPlan | `gemini-3.5-flash-lite` |
+| judge | `gemini-2.5-flash-lite` |
+| sourceDiscovery | `gemini-2.5-flash-lite` |
+| translate | `gemini-3.8-flash` |
+| fallback | `gemini-3.5-flash-lite` → `gemini-2.5-flash-lite` |
 
-공용 fallback(대체 모델)은 `['gemini-2.5-flash', 'gemini-2.5-flash-lite']`입니다.
+[model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)의 `configuredModelsForGroup`은
+기본 모델 뒤에 대체 모델을 붙이고, 먼저 나온 이름만 남깁니다.
+예를 들어 기본 설정의 `editorialPlan`은 첫 대체 모델과 이름이 같습니다.
+첫 호출에서 시간 초과가 나면 두 번째 대체 모델로 넘어갑니다. (#1410)
 
 단계마다 하는 일이 다르니 붙는 모델도 다릅니다.
 글을 쓰는 단계가 있고, 고르고 나누는 단계가 있습니다.
@@ -60,7 +66,7 @@ temperature 0.20과 thinking budget 1024는 judge 수준을 그대로 씁니다.
 모델은 그룹에서 빌리고, sampling은 그 단계가 하는 일에 맞춥니다.
 
 - **수집 후보 1차 선별**(`candidate_triage`)은 editorialPlan 그룹 모델을 씁니다.
-  분류·판단이라 temperature는 judge 수준이고, 목록이 길어 thinking은 끕니다(#1258).
+  분류·판단이라 temperature는 judge 수준이고, 목록이 길어 추론 예산을 0으로 요청합니다(#1258).
 - **주간 중복 병합**(`weekly_merge`)은 reporter 그룹 모델을 씁니다.
   하지만 temperature는 judge 수준입니다. 덧붙일지·합칠지·버릴지를 판정하는 단계이기 때문입니다.
 - **누락 기사 보충**(`editor.completion`)은 editor 그룹 모델을 씁니다.
@@ -72,6 +78,11 @@ temperature 0.20과 thinking budget 1024는 judge 수준을 그대로 씁니다.
 그래서 실제로는 기본값 0.35로 돌고 있었습니다.
 옵션을 넘겨도 읽는 곳이 없으면 아무 일도 일어나지 않습니다.
 그래서 sampling은 호출부가 아니라 catalog 정의 한 곳에서만 정합니다(#979).
+
+[gemini-provider.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/gemini-provider.js)는 모델별로 추론 예산을 변환합니다.
+3.x는 0도 `LOW`로 보냅니다. 따라서 `disabled` 단계에서도 추론 토큰이 생길 수 있습니다.
+512 이하면 `LOW`, 2048 이하면 `MEDIUM`, 그보다 크면 `HIGH`입니다.
+2.5 Flash-Lite는 0일 때 설정을 생략하고, 양수는 512~24576 범위로 맞춥니다.
 
 ## Pro 모델은 아예 들어올 수 없습니다
 
@@ -85,30 +96,32 @@ Gemini Pro급 모델 이름은 실행 시점 검증이 차단합니다.
 예약 실행이든 수동 override든 **Pro 계열은 통과할 수 없습니다.**
 과거에 Pro를 켜던 env key들도 이제 거부됩니다.
 
-## 예약 실행은 바깥 설정을 아예 무시합니다
+## 예약 실행에서 예상과 다른 모델이 보인다면
 
-세 번째 잠금장치입니다.
+전역 모델을 지정하면 모든 단계가 그 모델을 씁니다. `LLM_MODEL`이 `GEMINI_MODEL`보다 우선합니다.
+전역 지정이 없으면 해당 단계의 `NEWSROOM_*_MODEL`을 적용하고, 그 값도 비어 있으면 위 표를 따릅니다.
 
-예약 자동 실행(scheduled run)은 `DEFAULT_RUNTIME_CONFIG`에 코드로 박아 둔
-provider/model/fallback 기본값을 그대로 씁니다.
+[워크플로 03](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)은
+전역 provider·모델·대체 모델을 수동 실행 입력에서만 받습니다.
+**예약 실행에서도** reporter·editor·factcheck·repair·judge의 모델과 추론 예산은
+워크플로가 전달한 저장소 변수에 따라 달라질 수 있습니다.
+[워크플로 04](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-04-translation-pr.yml)의 번역 모델은
+자동 실행에서는 코드 기본값을 쓰고 수동 실행에서는 `translate_model`을 받습니다.
 
-`LLM_PROVIDER`, `LLM_MODEL`, `LLM_FALLBACK_MODELS` 같은 repo variable은 **읽지 않습니다.**
-이 값들이 실행 환경으로 전달되는 경로는 **수동 `workflow_dispatch` 하나뿐**입니다.
-([[newsroom-workflow]])
+원인을 찾을 때는 `llmStageModelSources`로 설정이 어디서 왔는지 먼저 확인합니다.
+그다음 [[shared-llm]]의 `model_routing`과 비용 기록을 대조합니다.
+처음 선택한 모델과 재시도 끝에 성공한 모델은 다를 수 있습니다.
 
-바꿔 말하면, 예약 실행에서 어떤 모델이 불릴지는 저장소 설정이 아니라 코드가 정합니다.
+## provider 선택 범위
 
-## 문서와 코드가 다른 곳
-
-> CLAUDE.md는 두 번째 provider를 "internal-provider"라고 일반화해 부릅니다.
-> **실제 enum 값은 `gemini`와 `openapi` 둘뿐입니다**(`LLM_PROVIDER_VALUES`).
-> 게다가 `openapi` adapter는 아직 구현체가 없어서, 호출하면 `provider_not_implemented`로
-> 즉시 실패합니다([src/shared/adapters/llm/openapi-newsletter-response-adapter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/openapi-newsletter-response-adapter.js)).
+런타임이 받는 이름은 `gemini`와 `openapi`입니다.
+[openapi-provider.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/openapi-provider.js)는 예약된 구현으로,
+실제 요청을 실행하면 `provider_not_implemented`로 실패합니다.
 
 ## provider 차이는 한곳에 가둡니다
 
 provider마다 요청·응답 모양이 다릅니다. 그 차이는
-[src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/)의 adapter 안에만 갇혀 있습니다.
+[src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/adapters/llm/)의 adapter 안에만 갇혀 있습니다.
 
 각 adapter는 raw 응답을 공용 도메인 모델로 정규화해서,
 `llm-response-adapter-contract.js`의 `adapterOutput` 모양으로 돌려줍니다.
@@ -124,7 +137,7 @@ provider마다 요청·응답 모양이 다릅니다. 그 차이는
 핵심은 **영구 오류와 일시 오류를 구분해 헛된 재시도를 막는 것**입니다.
 [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js)가 담당합니다.
 
-**시간 초과.** 총 소요 시간이 `geminiCallTimeoutMs`(기본 480000ms = 8분)를 넘으면
+**시간 초과.** [llm-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-client.js)에서 한 번의 요청 시간이 `geminiCallTimeoutMs`(기본 480000ms = 8분)를 넘으면
 `LlmCallTimeoutError`를 던져 `timeout`으로 잡습니다.
 멈춘 같은 모델을 다시 부르지 않고 **다음 fallback으로 넘어갑니다.**
 
@@ -145,20 +158,12 @@ provider마다 요청·응답 모양이 다릅니다. 그 차이는
 "거부"가 아니라 "확인 못 함"으로 따로 셉니다. 실행 경로는 [[github-workflows]]의
 schema-01 절을 보세요.
 
-## 남는 이야기
+## 모델을 바꿀 때 확인할 것
 
-이 페이지의 세 장치는 결국 같은 자리를 지킵니다.
-
-단계별 model group과 sampling profile을 catalog에 명시하는 것,
-Pro 이름을 실행 시점에 거부하는 것,
-예약 실행이 바깥 변수를 읽지 않는 것.
-
-**어떤 모델이 불릴지가 우연이나 바깥 설정으로 정해지지 않게 하는 것**입니다.
-#700이 보여준 게 그거였습니다. 아무도 정하지 않았는데 비싼 모델이 붙어 있었으니까요.
-
-그리고 실패 처리도 같은 결입니다.
-될 리 없는 재시도는 하지 않고, 대신 무엇이 한계를 넘었는지를 말해줍니다.
+단계 이름만 보고 영향을 가늠하면 `editorialPlan`을 함께 쓰는 후보 선별을 놓치기 쉽습니다.
+카탈로그에서 같은 그룹을 쓰는 단계를 먼저 찾고, 실행 환경의 우선순위를 확인한 뒤
+실제 요청 설정과 실패 유형을 확인하세요. 같은 모델이라도 단계별로 요청하는 추론량과 응답 형식은 다릅니다.
 
 ---
-**출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/stage-catalog.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/stage-catalog.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)  
-*마지막 갱신: 2026-10-15*
+**출처(repo 원본):** [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js) · [src/shared/llm/stage-catalog.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/stage-catalog.js) · [src/shared/llm/llm-errors.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-errors.js) · [src/shared/adapters/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/adapters/llm/) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/shared/llm/providers/gemini-provider.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/gemini-provider.js) · [src/shared/llm/providers/openapi-provider.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/openapi-provider.js) · [src/shared/llm/llm-client.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/llm-client.js) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [.github/workflows/newsletters-04-translation-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-04-translation-pr.yml)  
+*마지막 갱신: 2026-12-15*

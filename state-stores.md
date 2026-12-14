@@ -8,11 +8,10 @@
 - 읽기 전용 source registry([src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)) — 어디를 볼지 적어 둔 설정입니다.
 - 서빙되는 site data(`articles/data/`) — 사이트가 실제로 보여 주는 데이터입니다.
 
-`state/`의 파일은 public newsletter renderer의 입력이 아닙니다. 즉 이 파일들이 곧바로 사이트 화면이
-되지는 않습니다. 안에 있는 JSON key와 enum 같은 값은 machine contract, 즉 기계가 읽는 약속이라
-번역하지 않습니다([[agents-state]] 참고).
+상태 파일 자체를 사이트에 배포하지 않습니다. 다만 기기 우회 장부에서 검증한 일부 항목은
+주간호 표를 만드는 데 씁니다. JSON 키와 열거값은 코드에서 읽으므로 번역하지 않습니다.
 
-## 세 가지 핵심 저장소
+## 네 가지 핵심 저장소
 
 ### source-monitor-registry.json
 
@@ -65,10 +64,25 @@ homepage headline 등에 무엇을 노출했는지 추적하는 forward-only sta
 `title`은 표시용 값이라 발행 단계의 홈페이지 헤드라인 갱신이 렌더된 한국어 헤드라인으로 덮어쓰고,
 그러면 매 호의 헤드라인 기사 1건만 조용히 판정에서 빠집니다.
 
+재게재 제한과 지난 소식 보충 여부는 `newsletter_article` 노출을 기준으로 합니다.
+홈 헤드라인 노출만으로는 기사를 다시 쓰지 못하게 막지 않습니다.
+`coverage`의 시작일과 과거 기록 보충 범위는 [[agents-state]]에서 확인하세요.
+
+### quirk-ledger.json
+
+[기기 우회 장부 생성기](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-quirk-ledger-report.js)가 AndroidX Gerrit에서
+기기별 우회 코드 변경을 조회합니다. [장부 저장 모듈](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/quirk-ledger-state.js)이
+최근 12주를 보존합니다. 이번에 조회한 범위는 교체하고, 목록 조회에 실패하면 기존 상태를 유지합니다.
+
+[공개 표](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/device-workarounds.js)에는 실제 코드에 등장하는 기기(`diff_code`)만
+별도로 추려 냅니다. 커밋 설명이나 주석에만 등장하는 이름은 영향을 받는 기기로 단정할 수 없기 때문입니다.
+`queried_windows`는 조회를 완료한 기간입니다. 기록이 없는 주와 조회했지만 변경이 없는 주를 구분합니다.
+
 ## 정본과 검증
 
-실제 코드(파일 구성)는 [state/README.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/README.md)가 정리한 3분류와 일치합니다.
-상세 계약과 검증 규칙의 정본은 [state/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/AGENTS.md)입니다.
+[state/README.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/README.md)는 장부를 `shadow`로 소개합니다. 현재 주간 출력은
+[weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js)에서 장부를 읽습니다.
+상세 기록·검증 계약은 [state/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/AGENTS.md)를 따릅니다.
 
 state JSON 계약이나 표시값을 바꾼 뒤에는 `npm.cmd run validate:config`, `validate:localization`,
 `validate`를 실행합니다.
@@ -76,5 +90,5 @@ state JSON 계약이나 표시값을 바꾼 뒤에는 `npm.cmd run validate:conf
 연관 페이지: [[collector]], [[discovery]], [[generator-select]], [[publish-safety-contract]], [[config-driven-policy]].
 
 ---
-**출처(repo 원본):** [state/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/) · [state/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/AGENTS.md) · [state/README.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/README.md) · [state/source-monitor-registry.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/source-monitor-registry.json) · [state/source-snapshots/aosp-camera-docs.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/source-snapshots/aosp-camera-docs.json) · [state/article-exposure-history.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/article-exposure-history.json)  
-*마지막 갱신: 2026-09-03*
+**출처(repo 원본):** [state/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/state/) · [state/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/AGENTS.md) · [state/README.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/README.md) · [state/source-monitor-registry.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/source-monitor-registry.json) · [state/source-snapshots/aosp-camera-docs.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/source-snapshots/aosp-camera-docs.json) · [state/article-exposure-history.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/article-exposure-history.json) · [state/quirk-ledger.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/state/quirk-ledger.json) · [src/generator/publish/build-quirk-ledger-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-quirk-ledger-report.js) · [src/generator/diagnostics/quirk-ledger-state.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/quirk-ledger-state.js) · [src/generator/render/device-workarounds.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/device-workarounds.js) · [src/generator/render/weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js)  
+*마지막 갱신: 2026-12-15*

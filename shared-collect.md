@@ -65,7 +65,10 @@
 맡습니다. `source.id` 기준 레지스트리 테이블로 소스마다 맞는 리졸버를 디스패치한 뒤, 링크를 따라가
 날짜가 있는(dated) 후보를 만듭니다. 새 리졸버를 붙일 때는 테이블에 항목만 추가하면 됩니다(OCP).
 
-등록된 소스는 열넷입니다.
+전체 목록은 `followedSourceResolverIds()`로 확인합니다. 아래는 처리 방식별 진입점입니다.
+
+- [compatibility-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/compatibility-releases.js) (`aosp-camera-compatibility`)
+- [android-developer-articles.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/android-developer-articles.js) (`android-developers-blog`)
 
 - `android-security-bulletin`
 - [mediatek-security-bulletin.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/mediatek-security-bulletin.js)
@@ -76,17 +79,17 @@
 - [patchwork-libcamera-patches.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/patchwork-libcamera-patches.js)
 - [aosp-release-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/aosp-release-camera-changes.js)
 - `aosp-gerrit-camera-changes`
+- `androidx-gerrit-camera-changes`, `androidx-gerrit-heifwriter-changes`
 - `chromeos-gerrit-camera-changes`
 - `claude-blog`
 - `anthropic-news`
-- [ai-coding-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/ai-coding-releases.js) (`codex-releases`, `claude-code-changelog`)
+- [ai-coding-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/ai-coding-releases.js) (`codex-releases`, `claude-code-changelog`, `android-ndk-releases`)
 
-raspberrypi·patchwork·aosp·Gerrit 넷은 사연이 있어서 따로 설명합니다. Gerrit 둘은 호스트만 다르고
-응답 계약이 같아서 [gerrit-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/gerrit-camera-changes.js)
-하나를 나눠 씁니다.
+AOSP·AndroidX·ChromeOS의 Gerrit 출처는 [gerrit-camera-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/gerrit-camera-changes.js)를 공유합니다.
+사용하는 저장소와 경로는 각 출처의 질의가 정합니다.
 
-`codex-releases`와 `claude-code-changelog` 둘도
-[ai-coding-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/ai-coding-releases.js) 하나를 나눠 씁니다.
+Codex, Claude Code, Android NDK는 [ai-coding-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/ai-coding-releases.js)를 공유합니다.
+NDK는 `r30` 같은 태그를 허용하고 나머지 두 제품은 세 자리 버전 형식을 확인합니다.
 GitHub Releases API를 3건씩 최대 8페이지까지 정해진 예산 안에서 읽고, 정식 릴리스만 날짜 있는
 후보로 만듭니다 — draft·prerelease, `published_at`이 없는 태그, 변경 항목(bullet)이 없는 릴리스
 본문은 후보가 되지 않습니다. 예산 상한에 닿으면 "소식 없음"과 구분되는 진단
@@ -95,10 +98,21 @@ GitHub Releases API를 3건씩 최대 8페이지까지 정해진 예산 안에�
 `claude-blog`와 `anthropic-news`는 둘 다
 [dated-article-index-resolver.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/dated-article-index-resolver.js)를 쓰고
 `pathPrefix`·`origin`만 다릅니다. 아래 "목록에 날짜가 함께 있는 기사 소스" 절에서 설명합니다.
-이 둘에는 레지스트리 항목에 `requiresFetchClient: true` 표식이 붙습니다. 같은 표식이 붙은 소스는
-지금 넷입니다 — 이 둘에 `qualcomm-security-bulletins`와 `aosp-site-updates`가 더 있습니다. 개별 기사를 따라가려면
-아래 bounded fetch client가 있어야 하는데, 이 표식이 곧 수집 CLI가 그 client를 만들어 넘기는
-조건입니다. 소스 id 목록을 다른 파일에 또 두면 등록만 하고 배선을 빠뜨려 조용히 0건이 됩니다.
+어떤 출처가 제한된 용량 안에서 본문을 읽는지 보려면 `sourceIdsRequiringFetchClient()`를 확인합니다.
+등록부의 `requiresFetchClient: true`가 [수집기](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)에
+해당 클라이언트를 준비하도록 지시합니다.
+
+### 호환성 테스트와 버전별 변경의 근거
+
+호환성 테스트는 다운로드 목록에서 찾은 버전으로 CTS와 VTS 태그를 조회합니다.
+주석이 붙은 태그의 날짜가 수집 기간에 들고 해당 버전의 `Android.bp`에서 카메라 모듈이 확인돼야 후보가 됩니다.
+이 정보만으로 테스트 합격 기준이 달라졌다고 추정하면 안 됩니다.
+
+[출처별 파서](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-item-parsers.js)는 Samsung 월별 공지의 발행일과
+각 항목의 적용 버전·수정 설명을 함께 확인합니다. GKI는 해당 브랜치의 정식 빌드 표에서
+날짜와 최초 태그(`_r1`)가 맞는 행을 읽습니다.
+[수집기](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)의 `dated_build_reference`는 참고용 표시입니다.
+`finalSelectionEligibility`가 `short`여도 이 행의 `main_eligible`은 거짓입니다.
 
 ### Raspberry Pi libcamera 릴리스
 
@@ -186,16 +200,18 @@ patchwork 후보는 URL이나 message-id로 시리즈를 묶을 수 없어서, R
   완결돼야 합니다.
 - **camera 경로를 건드렸다는 사실만으로는 카메라 뉴스가 아닙니다.** 트리 전역 리팩터링이 camera
   아래 파일 몇 개를 스쳐 가는 경우가 있어서, 실질 변경 파일의 절반 이상이 카메라 경로일 때만 후보로
-  삼습니다.
+  삼습니다. `platform/frameworks/support`에서는 `heifwriter/`도 카메라 출력 경로로 인정합니다.
 
 `Code-Review`에 긍정 표가 없는 NEW 변경은 후보 수준에서 `mainArticlePolicy`를 `watchlist_only`로
 내립니다. 자동 검증 label(`Verified`, `Presubmit-Verified`)에만 긍정 표가 붙은 변경도 여기에
 들어갑니다. 검증을 통과했다는 것은 사람이 코드를 봤다는 뜻이 아니기 때문입니다. 부정 표는
 반대로 세 label을 함께 봅니다 — 리뷰어가 +1을 줬어도 검증이 깨진 제안은 올리지 않습니다.
-지금 이 소스가 만드는 후보는 대부분 감시 목록이고 그게 의도한 결과입니다.
+2026-09-02에 확인한 AOSP 표본은 대부분 감시 목록에 해당했습니다.
 
-상세 조회에도 상한이 있습니다. 목록 한 페이지가 수집 창을 못 덮거나 창 안 변경이 상한을 넘으면
-patchwork와 같은 `collection_window_truncated` 진단을 냅니다 (#1059).
+목록의 첫 페이지가 수집 기간을 덮지 못하면 최대 5페이지까지 읽습니다.
+상세 조회는 보통 최신 12건까지, `androidx-gerrit-camera-changes`는 100건까지입니다.
+목록이나 상세가 잘리면 `collection_window_truncated`를 기록합니다 (#1059).
+상세 조회 수와 [[collector]]의 후보 전달 상한은 서로 다릅니다.
 
 Google이 운영하는 JSON API(Gerrit·Gitiles)는 응답 앞에 방어용 접두사 한 줄을 붙여 보냅니다.
 `JSON.parse` 전에 떼야 하는데, 이 규칙을 수집기마다 따로 적으면 한쪽만 고친 순간 다른 수집기가 조용히
@@ -402,11 +418,11 @@ Claude Blog에는 JSON-LD가 있고 Anthropic News에는 없습니다. 한쪽 �
 
 ## 수집 후보 1차 선별 (candidate triage)
 
-[candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js)는 수집 체인의 마지막 상한 자리에서 LLM에게 50개를 고르게 합니다. 체인 안의 위치와 폴백 규칙은
+[candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js)는 최종 후보의 수와 출처별 상한을 함께 지킵니다. 체인 안의 위치와 폴백 규칙은
 [[collector]]에 있습니다.
 
 - 판단 풀은 `MAX_TRIAGE_POOL`(400)건까지입니다. 프롬프트에는 후보마다 제목·출처·날짜와 요약 앞
-  280자만 넣습니다.
+  280자 외에도 날짜 근거, URL, 분류와 동작 변경, 개발 도구 사용 근거 등을 넣습니다.
 - 응답에서 풀에 없는 id는 버립니다.
 - 모드는 `llm`·`all_fit`·`keyword_fallback` 셋입니다(`TRIAGE_MODES`).
 
@@ -477,7 +493,10 @@ followed-resolver가 등록된 소스에서 큐레이션 추출이 비었다면,
 - [versioned-release-row.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/versioned-release-row.js)
 
 - [android-developer-articles.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/android-developer-articles.js) — Android Developers 블로그 기사는 RSS 소개문 대신 공식 상세 페이지의 머리글·본문만 근거로 읽습니다. 날짜·canonical 주소·본문 경계가 맞지 않거나 fetch가 실패하면 RSS 소개문으로 대체하지 않습니다(#1331).
+- [androidx-quirk-gerrit-changes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/androidx-quirk-gerrit-changes.js) — 장부용으로 AndroidX Gerrit에서 쿼크 변경 목록과 쿼크 파일 diff를 직접 읽습니다. 후보 풀은 주당 상한 때문에 쿼크 변경 대부분이 빠지므로 수집 단계를 거치지 않습니다.
+- [compatibility-releases.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/compatibility-releases.js) — CTS·VTS의 태그와 카메라 모듈을 확인하고 같은 버전을 연결합니다.
+- [reader-review.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/reader-review.js) — 검토 후보를 상한 안에서 보존하고 버전별 중복과 탈락 단계를 추적합니다.
 
 ---
-**출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/)  
-*마지막 갱신: 2026-10-26*
+**출처(repo 원본):** [src/shared/collect/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/collect/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)  
+*마지막 갱신: 2026-12-15*

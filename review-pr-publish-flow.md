@@ -12,10 +12,10 @@
 실제 발행(뉴스레터 공개)은 사람이 승인한 PR을 `main`에 merge할 때만 일어납니다.
 **어떤 단계도 뉴스레터를 `main`에 자동 발행하지 않습니다.**
 
-## 월요일 09:00, 세 단계가 순서대로 돕니다
+## 월요일 아침에 세 단계가 순서대로 돕니다
 
-[.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)이
-cron `0 0 * * 1`(한국 시간 월요일 09:00)으로 돌면서 하위 workflow를 순서대로 부릅니다.
+[00 워크플로](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)가 하위 워크플로를 부릅니다.
+예약 시각과 이미 발행한 주를 확인하는 방법은 [[github-workflows]]에 있습니다.
 
 ```
 collect -> discover -> generate
@@ -61,39 +61,31 @@ editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)�
 
 **PR 생성 성공 ≠ 발행 준비 완료**(PR-creation success ≠ publish-ready).
 
-발행 준비 여부는 [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)의 `publish-status.js`가
-결정론으로 다시 계산합니다. 두 단계입니다.
+[publish-status.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publish-status.js)의 판정을 두 단계로 나눠 확인합니다.
 
-**1단계 — 산출물 조건이 전부 AND로 통과해야 합니다**(`computeArtifactFinalPublishReady`).
+첫 단계에서 `computeArtifactFinalPublishReady`는 필요한 보고서의 상태와 선정 결과를 확인합니다.
+품질이 `PASS`이고 점수가 기준 이상이어야 합니다. 사실 확인 결과도 `PASS`여야 하고
+`must_fix`와 출처 누락이 각각 0건이어야 합니다. 낡은 주장 검사에서 `NEEDS_FIX`나
+중대 오류가 없어야 합니다. 검토용으로 남긴 수선 실패도 발행 준비로 인정하지 않습니다.
 
-- 선정 결과가 publish-ready
-- 품질 관문 `PASS`와 임계값
-- fact-check `PASS`, must-fix 0개, source-gap 0개
-- stale-claim 등 나머지 조건
-
-**2단계 — 여기에 `validate:post-generation` 성공까지 결합되어야**
-(`computeFinalPublishReady`) 비로소 `final_publish_ready`가 됩니다.
-
-한 번 통과했다고 끝이 아니라, 산출물을 넘어선 검증까지 붙여 한 번 더 조입니다.
+두 번째 단계는 `computeFinalPublishReady`입니다. 산출물 판정에 생성 후 검증과 이미지 감사 결과를
+더합니다. [03 워크플로](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)는 중간 판정 뒤에
+이미지를 감사하므로 PR 본문과 라벨을 만들 때 감사 결과까지 결합합니다. 감사 취소나 건너뛰기는
+성공으로 인정하지 않습니다. 감사 결과를 보고하지 않는 로컬 실행의 예외는
+[publication-mode.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/publication-mode.js)의 `imageAuditGatePassed`에 있습니다.
 
 ## 결과는 label로 드러납니다
 
-> **표기 주의.** 코드는 CLAUDE.md 서술보다 더 잘게 나눈 결과를 label로 표현합니다.
-
-- 통과하면 `publish-ready`.
-- 아니면 `review-only`, `review-only-publication`, `diagnostics-only`,
-  `failed-repair-reviewable` 등으로 분류합니다.
-
-사람은 이 label을 보고 검토한 뒤 merge 여부를 판단합니다.
+공개 파일이 준비됐지만 추가 검토가 필요하면 `review-only-publication`입니다.
+`diagnostics-only`는 merge해도 공개할 기사가 없는 PR입니다. 정확한 분기 순서는
+[[github-workflows]]에서 확인하세요.
 
 ## 남는 것
 
 자동화가 여기서 하는 일은 결국 하나입니다.
 
-**사람이 판단할 수 있는 상태까지 만들어 놓는 것.**
-
-그래서 PR이 만들어졌다고 자동 발행되는 것이 아니라,
-**merge가 유일한 발행 방아쇠입니다.**
+사람이 merge한 뒤에는 [[agents-workflows]]의 기준으로 실제 주간호 파일과 인덱스를 확인합니다.
+한국어 원본을 반영한 뒤에는 [[generator-translate]]의 영문 PR도 따로 검토합니다.
 
 ## 바뀌어 온 과정
 
@@ -103,5 +95,5 @@ editor PR workflow는 모든 작업 branch와 PR을 `ref: main`을 기준(base)�
 관련 문서: [[github-workflows]], [[generator-publish]], [[publish-safety-contract]], [[reason-codes-and-failure-modes]], [[deterministic-selection-vs-llm]].
 
 ---
-**출처(repo 원본):** [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/)  
-*마지막 갱신: 2026-09-24*
+**출처(repo 원본):** [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [src/generator/publish/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/publish/) · [src/shared/common/publication-mode.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/publication-mode.js)  
+*마지막 갱신: 2026-12-15*

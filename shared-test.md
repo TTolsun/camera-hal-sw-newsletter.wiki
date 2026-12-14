@@ -24,7 +24,9 @@
 ## 공용 자원
 
 - `helpers/` — 테스트 헬퍼입니다. fixture-loader와 `*-builders` 등이 있습니다.
-- `fixtures/` — golden fixture입니다. linked-evidence·quality·selection·source-html 등이 있고,
+- `fixtures/` — 검수된 통과 사례와 실패 사례, 원문 파싱 표본, 워크플로 입력 예시를 구분해 둡니다.
+  [신뢰 규칙](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)에 따라 `good/`에는 사람이 검수한 비생성 PASS 사례만 둡니다.
+  생성물에서 가져온 회귀 사례는 최소 입력으로 줄여 실패 또는 회귀 검증에 한정합니다.
   `fixture-ledger.json`이 함께 있습니다.
 
 ## 구성 파일
@@ -173,7 +175,11 @@
 
 - [android-developer-articles.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/android-developer-articles.test.js) — Android Developers 기사 수집이 공식 본문으로만 승격하고, 날짜·주소 불일치와 fetch 실패에서 실패로 닫히는지 검증합니다.
 - [candidate-keyword-scoring.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/candidate-keyword-scoring.test.js) — 후보 키워드 점수가 단어 일부 일치로 오르지 않고, 기술 약어·복합어·API 이름은 계속 잡히는지 검증합니다(#1258).
+- [androidx-gerrit-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/helpers/androidx-gerrit-builders.js) — AndroidX Gerrit REST 응답 모양을 최소 필드로 흉내 내는 테스트 도우미입니다. 생성 산출물을 복사한 fixture가 아니고, 테스트가 네트워크를 부르지 않게 합니다.
+- [compatibility-releases.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/compatibility-releases.test.js) — 공식 발표의 원문과 호환성 테스트 태그·모듈을 확인합니다.
+- [dated-platform-updates.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/dated-platform-updates.test.js) — 월별 공지 날짜와 정식 빌드의 버전 경계를 검증합니다.
+- [reader-review.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/unit/collect/reader-review.test.js) — 버전별 검토, 후보 수 제한, 누락 사유 추적을 검증합니다.
 
 ---
-**출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/)  
-*마지막 갱신: 2026-10-26*
+**출처(repo 원본):** [src/shared/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/test/) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
+*마지막 갱신: 2026-12-15*

@@ -8,7 +8,7 @@
 폴더별로 따로 있는 `AGENTS.md`는 이 지침을 **상속**합니다. 즉 그 폴더에 필요한 제약을 더할 뿐,
 저장소 전체 규칙을 대체하지 않습니다.
 
-서두의 한국어 작성 원칙은 [[claude-md]]와 같습니다. 코드 식별자·명령어·JSON key·enum·URL·
+공통 응답은 한국어로 작성합니다. 코드 식별자·명령어·JSON key·enum·URL·
 외부 제품명·공식 출처명은 원문을 유지합니다.
 
 ## 저장소 전체 원칙
@@ -22,7 +22,7 @@
   - dated evidence, 즉 날짜 근거가 없는 watch/reference page.
   - source gap, 즉 출처가 빠진 곳이 남아 있는 article.
 - 외부 기사 이미지를 임의 URL로 대체하지 않습니다. 기존 image resolver와
-  `assets/images/fallback/` 계약을 따릅니다.
+  `assets/images/fallback/` 계약을 따릅니다. `selectedImage`는 최종 발행 가능한 이미지 경로입니다.
 - 과거 생성 산출물은 명시 요청 없이 대량 수정하지 않습니다. 대상은
   `articles/content/newsroom/**`, `articles/content/collected-news/**`,
   기존 `articles/newsletters/**`입니다.
@@ -36,8 +36,9 @@
   파생 문서이므로 정확한 수치와 경로는 코드로 재확인합니다.
 - **명령어.** Windows PowerShell에서는 `npm` 대신 `npm.cmd`를 씁니다. 스크립트는
   `test`/`validate`/`ci`/`collect`/`generate`이고 `validate`가 full safety gate입니다.
-  단일 테스트는 `node src/shared/tooling/cli/run-node-tests.js src` 또는
-  `node --test <file>`로 실행합니다.
+  전체 단위 테스트는 [테스트 러너](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/run-node-tests.js)를 통해
+  `node src/shared/tooling/cli/run-node-tests.js src`로 실행합니다.
+  파일 하나만 검사할 때는 `node --test <file>`을 씁니다.
 - **구현 컨벤션.** CommonJS `require`, 2칸 들여쓰기, 세미콜론, Node 24 compatibility.
 - **검증.** 수정 후 기본 검증은 `npm.cmd run test` + `npm.cmd run validate`입니다. 로컬
   `validate:quality` 실패는 코드 버그로 단정하기 전에 미커밋 `editor-draft.json` 잔재
@@ -78,5 +79,5 @@ fixture는 test에 쓰는 표본 데이터입니다.
 [[agents-articles-content]]입니다.
 
 ---
-**출처(repo 원본):** [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-10-06*
+**출처(repo 원본):** [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) · [src/shared/tooling/cli/run-node-tests.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/run-node-tests.js)  
+*마지막 갱신: 2026-12-15*

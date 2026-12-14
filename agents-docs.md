@@ -40,13 +40,11 @@
 
 ## 짚어둘 점
 
-CLAUDE.md 요약은 이 파일을 "문서 한글화, generated-artifact 보존"으로 묶습니다.
-하지만 **실제 파일에는 generated-artifact 보존 규칙이 없습니다.**
-그 규칙은 [[agents-articles-content]]에 따로 있습니다.
-이 파일이 다루는 것은 문서 한글화와 중간 산출물 배제입니다.
+문서 한글화와 중간 산출물 배제는 이 지침을 따릅니다.
+생성된 뉴스룸 산출물의 보존 규칙은 [[agents-articles-content]]에 따로 있습니다.
 
 관련 문서로는 [[newsroom-workflow]], [[agents-root]]를 참고하세요.
 
 ---
 **출처(repo 원본):** [docs/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/AGENTS.md)  
-*마지막 갱신: 2026-07-16*
+*마지막 갱신: 2026-12-15*

@@ -19,7 +19,7 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
   코드인데, 그 단계 하나하나를 봅니다.
   orchestrator-*·editorial-plan-stage·publish-decision·public-state-reconciliation 등이 있습니다.
 - **`unit/` — 모듈별 단위 테스트.** 모듈 하나씩 떼어서 봅니다.
-  cli·common·domain·generate·llm·llm-response·publish·render·reporter·validate로 나뉩니다.
+  `generate/`, `publish/`, `render/` 같은 하위 폴더와 `unit/` 바로 아래의 시험 파일을 함께 확인합니다.
   `publish/`에는 대상 주와 carry-forward 판정이 PR 본문 상태 절과 artifact manifest 요약까지
   사람이 읽는 값으로 도달하는지 보는 검사가 있습니다.
 - **`workflow/` — 운영 워크플로 테스트.** 실제 운영에서 도는 흐름을 봅니다.
@@ -34,6 +34,16 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - 품질·복구·렌더·검증 — [[generator-quality]], [[generator-repair]], [[generator-render]], [[generator-validate]]
 
 ## 구성 파일
+
+- [translation-facts.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/translation-facts.test.js) — 번역 중 원문의 사실과 적용 범위가 유지되는지 확인합니다.
+- [editorial-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/editorial-evidence.test.js) — 기사별 검토 자료와 출처별 수집 내역을 확인합니다.
+- [event-research.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/generate/event-research.test.js) — 원문을 우선 읽고 적절한 범위에서만 후속 근거를 수집하는지 확인합니다.
+- [issue-events.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/issue-events.test.js) — 관련 사건을 묶고 편성 순서를 정하는 규칙을 확인합니다.
+- [reader-guides.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/reader-guides.test.js) — 한영 비교 표와 체크리스트의 행과 항목이 유지되는지 확인합니다.
+- [reader-review.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/reader-review.test.js) — 관심 항목이 근거 규칙을 우회하지 못하는지, 버전 표기가 유지되는지 확인합니다.
+- [device-workarounds.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/render/device-workarounds.test.js) — 주간 기기 우회 표의 공개 조건을 확인합니다.
+- [weekly-replay.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/weekly-replay.test.js) — 과거 후보의 재선정 결과를 확인합니다.
+- [weekly-shadow.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/weekly-shadow.test.js) — 두 편성의 비교와 생성·독자 검토의 경계를 확인합니다.
 
 - [selection-camera-evidence.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/selection-camera-evidence.test.js) — ITS source event의 관련성 점수 전달과 libcamera 제어 패치의 원문 근거 기반 승급을 검증한다.
 
@@ -235,7 +245,12 @@ generator layer는 기사감을 고르고(선택), 글을 쓰고(작성·편집)
 - [weekly-publication-transition.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-publication-transition.test.js) — 주간 콘텐츠 검사가 날짜 인덱스 없이 동작하고, 실행일 파일이 엄격한 발행 주를 고르는지 검증합니다(#1315 준비).
 - [weekly-quality-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-quality-validation.test.js) — 실행일 품질 보고서가 날짜 공개 인덱스 없이 검사되고, 보고서가 없으면 hard failure가 되는지 검증합니다.
 - [weekly-site-validation.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/weekly-site-validation.test.js) — 날짜 산출물 없는 주간호가 사이트 검사를 통과하되, 이미지 binding과 출처 URL 계약은 그대로 집행되는지 검증합니다.
+- [prose-style.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/contract/prose-style.test.js) — 문체 참고 지표의 계산 규칙과, 문체만 다른 기사의 품질 판정이 달라지지 않는다는 계약을 검증합니다.
+- [quirk-ledger.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/quirk-ledger.test.js) — 장부의 쿼크 파일 판정, 제외 사유, 기기 식별자 추출(오탐 방지 포함), Exynos 표시, 실패 시 failed 보고서를 검증합니다.
+- [quirk-ledger-state.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/unit/quirk-ledger-state.test.js) — 장부 누적 상태의 창 단위 교체, 재실행 멱등성, 12주 보존 경계, 상태 검증기 통과를 검증합니다.
+- [build-quirk-ledger-report-cli.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/build-quirk-ledger-report-cli.test.js) — 장부 CLI가 산출물과 상태를 쓰고, 조회가 실패해도 종료 코드 0으로 기존 상태를 지키며, 공개 산출물에는 쓰지 않는지 검증합니다.
+- [quirk-ledger-wiring.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/workflow/quirk-ledger-wiring.test.js) — 기기 우회 장부를 생성 전에 만들고, 실패해도 발행을 막지 않으며 보고서와 누적 상태를 검토 자료로 보존하는지 검사합니다.
 
 ---
-**출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/test/)  
-*마지막 갱신: 2026-10-26*
+**출처(repo 원본):** [src/generator/test/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/test/)  
+*마지막 갱신: 2026-12-15*

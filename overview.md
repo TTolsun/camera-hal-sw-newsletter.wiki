@@ -1,13 +1,8 @@
 # 시스템 개요
 
-여기는 **LLM이 기사를 쓰는 뉴스레터**입니다.
-
-그런데 LLM은 무엇을 쓸지 못 정합니다.
-발행 여부도 못 정합니다.
-발행 버튼은 아예 손도 못 댑니다.
-
-요즘 만드는 방식과는 반대로 갑니다.
-이 저장소를 이해하는 건, 왜 이렇게까지 했는지를 이해하는 일에 가깝습니다.
+뉴스레터 초안이 멀쩡하고 PR도 열렸는데, 이번 호를 공개할 수 없는 경우가 있습니다.
+예를 들어 주간 페이지를 쓰다가 실패하면 예전 페이지가 남아 있어도 이번 실행은 실패입니다.
+그래서 운영자는 초안과 함께 **이번 실행의 판정과 실제 출력 파일**을 봅니다.
 
 ## 무엇을 만드는 곳인가
 
@@ -35,35 +30,32 @@ SoC platform 뉴스를 모읍니다.
 ```
 src/shared/data/news-sources.json (source registry, source of truth)
   -> candidate collector            -> articles/content/collected-news/YYYY-MM-DD/
-  -> deterministic shortlist + final article selection (NOT the LLM)
-  -> LLM reporter / editor / fact-checker (default: Gemini)
-  -> quality gate                   -> articles/content/newsroom/YYYY-MM-DD/ (review artifacts)
-  -> static artifact writer         -> articles/newsletters/YYYY-MM-DD/{newsletter.md,index.html} + articles/data/newsletters.json
+  -> optional source discovery
+  -> shortlist -> reporter -> editorial plan -> coverage reconciliation
+  -> editor / fact-checker -> quality gate -> articles/content/newsroom/YYYY-MM-DD/
+  -> weekly output -> articles/newsletters/YYYY-Wnn/{newsletter.md,index.html,issue.json}
+                   -> articles/data/newsletters-weekly.json
   -> validate:post-generation       -> review PR -> (human merge) -> GitHub Pages
 ```
 
-여기에 눈에 잘 안 띄는 성질이 하나 있습니다.
-
-**각 단계는 사람이 검토할 수 있는 파일(artifact)을 남깁니다.**
-
-결과가 이상하면 어느 단계에서 어긋났는지 되짚을 수 있다는 뜻입니다.
-단계별 흐름은 [[pipeline]]에 있습니다.
+날짜는 수집·검토 기록을 찾을 때, 주차는 공개 페이지를 찾을 때 씁니다.
+[주간 출력 계약](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)은 기존 일자별 주소도 보존합니다.
+한국어 호가 병합되면 [[generator-translate]]가 별도 영문 PR을 준비합니다.
+실행 순서와 각 단계의 파일은 [[pipeline]]에서 확인할 수 있습니다.
 
 ## 이해의 열쇠 넷
 
-### 1. 무엇을 기사로 낼지는 LLM이 아니라 코드가 정한다
+### 1. 후보는 어디서 좁혀지는가
 
-`src/generator/select/`의 코드가 후보에 점수를 매기고 추립니다.
-그다음 압축본(`article-capsules.json`)만 LLM에게 넘깁니다.
+수집 단계의 LLM은 다음 단계로 보낼 후보를 추립니다. 이때 선택돼도 본문 기사 자격이 생기지는 않습니다.
+[[generator-select]]가 날짜와 출처, 주제, 점수로 후보를 추리고 reporter가 기사 재료를 채웁니다.
 
-원본이 아니라 압축본입니다. 그리고 LLM은 이 결정을 되돌릴 수 없습니다.
-([[deterministic-selection-vs-llm]])
+### 2. 편집 계획은 무엇을 바꾸는가
 
-### 2. LLM은 채우는 역할이다
-
-reporter·editor·fact-checker는 요약과 tag, 근거를 채우고 한국어 초안을 씁니다.
-
-하지만 코드가 정한 `selected=true`(최종 기사) 결정은 그대로 따라야 합니다.
+편집 계획은 어떤 후보를 본문에 실을지 제안합니다. 이 제안으로 예비 후보가 올라갈 수도 있습니다.
+[재조정 코드](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)가 승급 자격과 기사 수 제한을 적용합니다.
+확정된 기사를 쓰는 editor에게는 이 결정을 다시 내릴 권한이 없습니다.
+[[coverage-authority]]에서 후보 한 건을 따라가 보세요.
 
 ### 3. 마지막 방어선은 다시 코드다
 
@@ -76,7 +68,9 @@ fact-check가 `must_fix`를 냈거나, 중복이거나, 링크가 깨졌으면 �
 ### 4. PR이 만들어졌다고 발행 준비가 끝난 게 아니다
 
 검토용 파일과 PR 본문이 생겼다는 사실과,
-발행해도 될 품질이라는 사실은 별개입니다(PR-creation success ≠ publish-ready).
+발행해도 될 품질이라는 사실은 별개입니다.
+[최종 판정](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-publish-decision.js)에서 `final_publish_ready`가 거짓이면
+[[reason-codes-and-failure-modes]]에서 검토 가능한 출력과 진단 전용 상태를 구분하세요.
 
 ## 절대 하지 않기로 한 것들
 
@@ -92,11 +86,11 @@ fact-check가 `must_fix`를 냈거나, 중복이거나, 링크가 깨졌으면 �
 - `GEMINI_API_KEY`/`INTERNAL_LLM_API_KEY`는 GitHub Secrets에서만 읽습니다.
 
 > **표기 주의.** 이미지 fallback의 실제 디스크 경로는 `articles/assets/images/fallback/`입니다.
-> CLAUDE.md와 AGENTS.md는 약식으로 적습니다.
+> AGENTS.md는 약식으로 적습니다.
 
 ## 코드는 어떻게 나뉘어 있나
 
-`src/` 아래는 네 덩어리입니다. 코드로 확인한 결과이며 CLAUDE.md 서술과 일치합니다.
+`src/` 아래는 네 덩어리입니다. 역할 경계는 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)에 있습니다.
 (예전 이름 `core`는 `shared`로 바뀌었습니다.)
 
 - **`src/shared/**`** — 여러 곳에서 함께 쓰는 공통 기반입니다. 실제 하위 디렉터리는
@@ -106,7 +100,7 @@ fact-check가 `must_fix`를 냈거나, 중복이거나, 링크가 깨졌으면 �
 - **`src/discovery/**`** — 후보 보강(링크 파생 후보·seed 근거, Gemini 사용). ([[discovery]])
 - **`src/generator/**`** — 뉴스레터를 만드는 본체입니다. 실제 하위 디렉터리는
   `select/`, `reporter/`, `editor/`, `quality/`, `repair/`, `diagnostics/`, `render/`,
-  `validate/`, `publish/`, `test/`입니다.
+  `translate/`, `validate/`, `publish/`, `test/`입니다.
   ([[generator-select]], [[generator-reporter]], [[generator-editor]], [[generator-quality]],
   [[generator-repair]], [[generator-render]], [[generator-validate]], [[generator-publish]])
 
@@ -118,24 +112,18 @@ fact-check가 `must_fix`를 냈거나, 중복이거나, 링크가 깨졌으면 �
 정책을 바꾸고 싶으면 코드가 아니라 그 JSON을 고칩니다.
 ([[config-driven-policy]], [[newsletter-policy-json]])
 
-## 그래서 이 시스템의 결론은
+## 어느 결과를 믿을 수 있나
 
-여기서 LLM이 못 하는 일 목록이 긴 건, LLM을 못 믿어서가 아닙니다.
-
-**틀렸을 때 되돌릴 수 있는 것과 없는 것을 갈랐기 때문입니다.**
-
-어색한 문장은 고치면 됩니다.
-출처 없는 기사가 나가면 그 뉴스레터의 신뢰는 돌아오지 않습니다.
-
-그래서 되돌릴 수 있는 일은 LLM에게 열어주고,
-되돌릴 수 없는 일은 코드와 사람이 붙잡고 있습니다.
+초안은 무엇을 썼는지, 검증 보고서는 무엇을 확인했는지 알려 줍니다.
+실제 공개 여부를 판단할 때는 두 기록을 같은 실행의 주간 파일과 대조하세요.
 
 ## 다음에 읽을 것
 
 - 처음이라면 → [[glossary]](용어) → [[pipeline]](단계 순서)
 - 규칙의 근거가 궁금하면 → [[claude-md]], [[agents-root]], [[newsroom-workflow]]
+- 코드를 변경하기 전에는 [[change-impact]]에서 관련 결정과 회귀 테스트를 확인하세요.
 - 전체 페이지 목록 → [[Home]]
 
 ---
-**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/) · [src/generator/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/)  
-*마지막 갱신: 2026-10-09*
+**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) · [src/generator/publish/orchestrator-publish-decision.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-publish-decision.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/render/weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js) · [.github/workflows/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/.github/workflows/)  
+*마지막 갱신: 2026-12-15*

@@ -14,8 +14,6 @@
 - 실제 후보 수집 런타임은 [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js)에 있습니다.
 - `src/collector/` 폴더에는 [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js) 한 파일만 있습니다.
 
-이것은 코드를 직접 확인한 결과입니다. CLAUDE.md는 collect를 `src/shared/cli/`로 분류합니다.
-
 ## 수집은 어떤 순서로 도나
 
 먼저 어디를 볼지 읽습니다. source registry인
@@ -49,22 +47,29 @@ fetch가 끝나면 후보 목록이 아래 순서의 체인을 통과합니다.
    원시 상태 그대로 합류하므로 아래 체인을 전부 다시 통과합니다 — 파생 판정을 우회하지 않습니다.
    뒤에 붙이는 이유는 dedupe가 앞쪽 우선(first-win)이라, 같은 후보면 항상 live 쪽이 이기게
    하려는 것입니다.
-2. `dedupe` — url과 title로 중복을 지웁니다.
+2. `dedupe` — 출처 변경 이벤트를 우선하고 URL과 제목 중복을 제거합니다.
+   버전이 있는 릴리스는 URL에 버전을 조합해 같은 목록에 실린 서로 다른 버전을 구분합니다.
+   제목 중복 검사는 별도로 적용합니다.
 3. **대상 주 경계 분리** — `partitionByCoverageEligibility`가 이번 대상 주(coverage)보다
    최신인 후보를 떼어냅니다. 떼어낸 것은 버리지 않고 `not_yet_eligible`로 보존해
    **다음 실행의 carry-forward 원천**이 됩니다.
 4. lookback window 필터 — 기간을 벗어난 것을 뺍니다.
-5. 정렬(`candidateRankOrder`) — 이 순서가 곧 "캡에 걸렸을 때 누가 살아남는가"입니다.
-   source priority → source reliability → **primary selection window 안에 있는가** → relevanceScore.
+5. 대상 주의 검토 후보를 먼저 둡니다. 공식 출처의 날짜 있는 변경 중
+   [reader-review.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/reader-review.js)의 `reviewSignal`이 잡은 후보가 해당합니다.
+   날짜 근거가 있고 [편집 피드백](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/editorial-feedback.js)의 `interest` 또는
+   `missed`에 해당하는 후보도 앞세웁니다. 각 그룹 안에서는 `candidateRankOrder`가 출처 우선순위,
+   신뢰도, 대상 주 포함 여부, 관련성 점수 순으로 정렬합니다.
 6. `collapseSeriesRepresentatives` — (source, seriesId)가 같은 것들을 대표 1건으로 묶습니다.
    대표의 자리는 순위가 가장 높은 조각의 자리를 쓰고, 내용은 patch 번호가 가장 낮은 조각
    (시리즈 개요를 담은 커버레터)으로 채웁니다. `seriesId`가 없는 후보는 그대로 통과합니다.
    이어서 같은 함수 안에서 `collapseSeriesRerolls`를 한 번 더 돌려 재제출 버전을 묶습니다(아래 참고).
-7. `capPerSource` — source 하나당 최대 8개로 자릅니다.
-8. **LLM 1차 선별(triage)** — 남은 목록을 LLM(`candidate_triage` 단계)에게 보내 50개
-   (`MAX_FINAL_CANDIDATES`)를 고르게 합니다([candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js)). 판단 풀은 키워드 순서 상위 400건까지입니다.
-   LLM은 다음 단계로 넘길 후보만 고릅니다. main 자격은 정하지 않습니다.
-   50개보다 적게 고르면 남은 자리는 키워드 순서로 채웁니다.
+7. `capPerSource` — 출처당 최대 8건을 검토합니다.
+   `androidx-gerrit-camera-changes`만 검토 대상을 60건까지 넓힙니다.
+   다음 단계로 넘기는 상한은 이 출처도 8건입니다.
+8. [LLM 1차 선별](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js) — 앞에서부터 최대 400건을 검토하고
+   전체 최대 50건을 넘깁니다. LLM이 적게 고르면 판단 목록 안에 있는 키워드 후보로 보충합니다.
+   이어 자격을 갖춘 독립 주제와 검토 후보를 출처별·전체 상한 안에서 보존합니다.
+   이 과정은 검토 기회를 확보합니다. 발행 여부는 다음 단계가 결정합니다.
 
 LLM을 못 쓰면(키 없음, 호출 실패, 응답 형식 오류) 예전 방식으로 돌아갑니다. score≥30 또는
 high priority인 것만 남기고, 같은 정렬·시리즈 묶기·source 상한을 거쳐 상위 50개를 자릅니다.
@@ -74,12 +79,16 @@ high priority인 것만 남기고, 같은 정렬·시리즈 묶기·source 상�
 어느 쪽으로 골랐는지는 후보 파일의 `candidate_triage` 리포트에 남습니다. `mode`는 셋입니다.
 
 - `llm` — LLM이 골랐습니다.
-- `all_fit` — 풀이 50개 이하라 고를 필요가 없었습니다.
+- `all_fit` — LLM 호출 경로가 있고 후보가 전체·출처별 상한을 모두 충족해 호출을 생략했습니다.
+  예를 들어 AndroidX 한 출처에서 9건만 들어와도 8건을 골라야 하므로 이 모드가 아닙니다.
 - `keyword_fallback` — LLM을 못 써서 키워드 순서로 잘랐습니다. `failure_reason`에 이유가 남습니다.
 
 수집 통계에서 triage가 뺀 후보는 상한에 잘린 것과 따로 셉니다(`triage` 대 `global_cap`, #1261).
 
-마지막으로 image candidate를 보강합니다.
+후보가 빠졌다면 `candidate_triage.review_trace`에서 추적 대상의 탈락 단계를 먼저 확인합니다.
+LLM 선별 결과 중 독립 주제로 보존한 항목은 `coverage_preserved`, 검토 신호로 보존한 항목은
+`review_preserved`에 남습니다. 출처별 파싱 문제는 `extraction_issues_by_source`를 봅니다.
+이후 이미지 후보를 보강합니다.
 
 carry-forward가 어떻게 됐는지는 `carry_forward_status`로 남습니다. 값은 다섯입니다.
 
@@ -96,14 +105,14 @@ schema_version 3부터는 payload에 `coverage` 객체와 `not_yet_eligible` 배
 다음 실행의 carry-forward 원천이 끊긴 것이기 때문입니다.
 v1·v2로 이미 커밋된 과거 산출물은 이 검사를 받지 않습니다. (#929, #941)
 
-7번(시리즈 묶기)이 있는 이유는 이렇습니다. 한 patch 시리즈가 자기 조각 수십 개로 per-source 상한을 다 써버리면,
+6번(시리즈 묶기)이 있는 이유는 이렇습니다. 한 patch 시리즈가 자기 조각 수십 개로 per-source 상한을 다 써버리면,
 그 시리즈가 통째로 밀려나 버립니다. 대표 1건으로 묶어 이 일을 막습니다. (#799)
 
 처음에는 seriesId를 실어 주는 patchwork에만 실효가 있었습니다. lore 후보에는 seriesId가 없어서
 이 단계가 그냥 지나갔고, 2026-W31에는 최근 시리즈 2~3개의 조각이 lore 상한 8자리를 다 차지해
 수집 창 앞쪽 시리즈를 놓쳤습니다. 그래서 lore도 파싱 때 시리즈 키를 붙이게 했습니다 (#822).
 
-정렬 기준의 세 번째 항(최신성)도 같은 문제의 다음 갈래입니다. 캡은 35일 lookback 풀 전체에 걸리는데 정렬에
+`candidateRankOrder`의 세 번째 항(최신성)도 같은 문제의 다음 갈래입니다. 캡은 35일 lookback 풀 전체에 걸리는데 정렬에
 최신성 항이 없었습니다. 그러면 같은 우선순위·신뢰도 안에서 **오래된 후보가 앞자리를 차지해** 정작
 이번 주 신호를 밀어냅니다. 2026-W32 실측이 이렇습니다. lore 피드는 수집 창 안의 비-답장 카메라 신호를
 75건 돌려줬는데 실제로 남은 건 8건이었고, 그중 3건이 7월 24~26일 항목이었습니다. 그래서 R-Car ISP
@@ -113,7 +122,7 @@ v1·v2로 이미 커밋된 과거 산출물은 이 검사를 받지 않습니다
 
 여기에도 구멍이 하나 더 있었습니다. 같은 시리즈를 고쳐서 다시 내는 것을 **재제출(re-roll)**이라고
 부릅니다. v1을 냈다가 v2로 다시 내는 식입니다. 재제출하면 patchwork는 새 series id를, lore는 새
-message-id를 발급하므로, 위 7번의 (source, seriesId) 묶기를 그냥 통과합니다. 그래서 같은 신호가
+message-id를 발급하므로, 위 6번의 (source, seriesId) 묶기를 그냥 통과합니다. 그래서 같은 신호가
 상한 자리를 두 개씩 먹었습니다. 실측으로 2026-W31 patchwork 8자리 중 4자리가 v1/v2 중복이었습니다.
 
 `collapseSeriesRerolls`가 이 두 번째 묶기를 합니다. 시리즈 대표들끼리 제목 앞의 브래킷 부분
@@ -161,5 +170,5 @@ message-id를 발급하므로, 위 7번의 (source, seriesId) 묶기를 그냥 �
 - [build-raw-candidate-pr-body.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/build-raw-candidate-pr-body.js)
 
 ---
-**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/collect/candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js) · [src/shared/collect/source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js) · [src/shared/tooling/validate/artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js)  
-*마지막 갱신: 2026-10-09*
+**출처(repo 원본):** [src/collector/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/collector/) · [src/shared/cli/collect-news-candidates.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/cli/collect-news-candidates.js) · [src/shared/collect/carry-forward.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/carry-forward.js) · [src/shared/collect/candidate-triage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/candidate-triage.js) · [src/shared/common/candidate-artifacts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/candidate-artifacts.js) · [src/shared/collect/source-monitor.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/source-monitor.js) · [src/shared/tooling/validate/artifact-retention-tracked-check.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/artifact-retention-tracked-check.js) · [src/shared/collect/reader-review.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/collect/reader-review.js) · [src/shared/domain/editorial-feedback.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/domain/editorial-feedback.js)  
+*마지막 갱신: 2026-12-15*

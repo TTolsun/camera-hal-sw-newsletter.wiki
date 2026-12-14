@@ -12,11 +12,11 @@ LLM에게 편집 권한을 줬습니다.
 
 editorial-plan 단계의 LLM이 후보마다 `coverage_decision`을 냅니다.
 
-값은 셋입니다.
-`main_article` / `reference_only` / `exclude`.
-
-이 제안은 곧장 반영되지 않습니다.
-**결정론 재조정 단계**를 통과해야만 실제 main 기사 구성에 들어갑니다.
+[편집 계획 프롬프트](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/newsletter-prompts.js)가 요청하는 값은 두 가지입니다.
+`main_article`은 주요 기사 제안, `exclude`는 제외 제안입니다.
+주요 기사 제안이 있으면 [정책 검토](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)가
+각 제안을 원문과 다시 대조합니다. 검토 응답이 입력 ID를 빠뜨리거나 중복하면 실행이 중단됩니다.
+검토를 마쳐도 코드의 재조정을 거쳐야 실제 주요 기사로 들어갑니다.
 
 이건 발행 안전 계약을 건드리는 기능입니다.
 그동안 "무엇을 main으로 낼지는 전부 코드가 정한다"였으니까요.
@@ -44,24 +44,22 @@ editorial-plan 단계의 LLM이 후보마다 `coverage_decision`을 냅니다.
 
 `tier=main` 제안은 **코드가 이미 main 자격을 준 후보에만** 허용합니다.
 
-조건은 셋 다 만족이어야 합니다.
+예비 후보를 승급할 때 다음 조건을 모두 확인합니다.
 
 - `main_article_source_allowed === true`
 - `main_article_score_eligible !== false`
-- 금지 분류(forbidden bucket)가 아님
+- 금지 분류에 속하지 않음
+- `evidence_validation_status`가 `not_checked`가 아님
 
 위반하면 main에서 제외합니다.
 **LLM은 코드가 자격을 주지 않은 후보를 main으로 못 올립니다.**
 
 ### 둘, 너무 많으면 자릅니다
 
-`mainArticleCount.max`, `supportingMainMaxAllowed`, 금지 분류 규칙을 적용합니다.
-
-상한을 넘으면 살아남을 후보를 impact 순으로, 같으면 `deterministic_score` 순으로 고릅니다.
-
-여기에 세심한 장치가 하나 있습니다.
-**내보내는 순서는 결정론 `editorial_priority` 입력 순서를 그대로 지킵니다.**
-리드 기사가 뒤집히지 않게 하려고요.
+전체 기사 수, 보조 기사 수, 드라이버 기사 수 상한을 지킵니다.
+기본 경로는 정책의 주제 우선순위를 먼저 보고, 우선순위가 같으면 `deterministic_score`가 높은 후보를 고릅니다.
+결과는 주제 우선순위로 정렬하며 같은 주제에서는 원래 입력 순서를 유지합니다.
+[[generator-select]]의 사건 단위 편성 실험을 켜면 선별과 출력에 `orderEvents` 순서를 적용합니다.
 
 ### 셋, 너무 적으면 채웁니다
 
@@ -122,9 +120,9 @@ editor에게는 기사 재료 말고 **배경 설명**도 함께 넘어갑니다
 그리고 재조정의 입력은 언제나 손대지 않은 결정론 기준값(`primary_selected_articles`)입니다.
 그래서 재시도해도 결과가 누적되지 않습니다(retry-idempotent).
 
-editorial-plan에 넘기는 입력은 항상 shortlist 전체(selected + reserve) 화면입니다.
-그래야 승급 후보에도 등급을 매길 수 있으니까요
-([orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)).
+[편집 계획](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)은 압축본이 있는 후보 전체를 채점합니다.
+재조정기가 직접 편성을 바꿀 수 있는 범위는 최초 선정과 예비 후보입니다.
+이후 릴리스 후보를 별도로 보충하면 최종 기사 수와 그룹 요약을 다시 계산합니다([[generator-select]], #879).
 
 ## 정본만 바꾸면 숫자가 어긋납니다
 
@@ -162,19 +160,15 @@ diff를 담은 `coverage-reconciliation.json`은 저장소에 커밋되지 않�
 editor가 스스로 선언한 강등 목록에 합치지 않습니다.
 그 목록은 editor 출력 전용이라, 거기에 섞으면 등식이 새로 깨집니다.
 
-## 아직 여기까지만입니다
+## 제외한 기사가 참고자료에 보이는 이유
 
-LLM이 내는 등급은 셋이지만, **이 기능은 `main_article`만 main으로 반영합니다.**
+[참고자료 선정](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/reference-articles.js)은 `coverage_decision`을 읽지 않습니다.
+그래서 주요 기사에서 제외한 후보가 참고자료의 자체 기준을 충족할 수 있습니다.
 
-`reference_only`와 `exclude`는 둘 다 "main 아님"으로 합쳐집니다.
-둘을 구분한 정보는 diff 산출물에만 남습니다.
-
-예전에는 `short_mention`도 있었습니다. 렌더 경로가 없어 `exclude`와 결과가 완전히 같았고,
-2026-08-24호에서는 커널 카메라 신호 4건이 이 등급으로 독자에게 한 줄도 닿지 못했습니다.
-그래서 등급 자체를 뺐습니다(#969).
-
-참고자료(reference) 섹션은 [[generator-render]]의 기존 결정론 로직이 그대로 씁니다.
-`reference_only`와 `exclude`의 진짜 구분은 아직 이 기능의 범위가 아닙니다. 별도 후속 과제입니다.
+2026-08-24호에서는 커널 카메라 신호 네 건이 `short_mention`으로 분류됐지만 이를 보여 줄 경로가 없었습니다.
+이 등급을 제거하고(#969), 실제 참고자료 선정을 지시하지 못했던 `reference_only`도 제거했습니다(#1000).
+지금은 미채점 후보에 기존 등급을 유지합니다. 알려지지 않은 값으로 강등했다면
+원문 값은 보관하고 사유는 `editorial_plan_unrecognized`로 기록합니다.
 
 ## 바뀌어 온 과정
 
@@ -182,7 +176,7 @@ LLM이 내는 등급은 셋이지만, **이 기능은 `main_article`만 main으�
 
 그다음 플래그 `NEWSROOM_LLM_COVERAGE_AUTHORITY`를 제거하고 **항상 켜지도록** 바꿨습니다(PR #769).
 
-그래서 지금 코드에는 켜고 끄는 분기가 없습니다.
+이 원칙은 사건 단위 편성 실험을 끈 상태에서도 적용됩니다.
 
 > 경계 계약의 정본은 [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)입니다.
 
@@ -198,5 +192,5 @@ LLM이 내는 등급은 셋이지만, **이 기능은 `main_article`만 main으�
 관련: [[deterministic-selection-vs-llm]], [[generator-select]], [[generator-publish]], [[publish-safety-contract]], [[config-driven-policy]].
 
 ---
-**출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/generator/publish/orchestrator-status-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-status-builders.js) · [src/generator/reporter/background-context.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/background-context.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md)  
-*마지막 갱신: 2026-08-17*
+**출처(repo 원본):** [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/generator/publish/orchestrator-status-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-status-builders.js) · [src/generator/reporter/background-context.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/background-context.js) · [src/AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/AGENTS.md) · [src/generator/reporter/newsletter-prompts.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/newsletter-prompts.js) · [src/generator/render/reference-articles.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/reference-articles.js)  
+*마지막 갱신: 2026-12-15*

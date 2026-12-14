@@ -28,7 +28,7 @@
 - `actionability_level` — 읽고 나서 할 수 있는 일이 얼마나 구체적인가.
   `none`부터 `owner_metric_log`까지 다섯 단계입니다.
 - `signal_quality_status` — 신호로서 얼마나 쓸 만한가.
-  `strong_signal`·`usable_signal`·`weak_signal`·`watchlist_only`·`blocked_source_gap` 다섯 가지입니다.
+  [상태 목록](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/hal-signal-quality.js)은 `strong_signal`·`usable_signal`·`weak_signal`·`watchlist_only`·`blocked_source_gap`과 미상 값 `unknown`을 허용합니다.
 - `do_not_overstate` — 이 기사에서 과장하면 안 되는 지점.
 
 여기에 **capsule**이 하나 더 붙습니다. `hal_signal_capsule`은 독자가 바로 읽는 요약으로,
@@ -93,4 +93,4 @@ HAL 신호 품질은 **점수가 아니라 질문**입니다. 재는 일과 막�
 
 ---
 **출처(repo 원본):** [docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/editorial/HAL_SIGNAL_QUALITY_SCORECARD.md) · [src/generator/reporter/hal-signal-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/hal-signal-quality.js) · [src/generator/diagnostics/hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/diagnostics/hal-signal-quality-report.js) · [src/generator/publish/build-hal-signal-quality-report.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/build-hal-signal-quality-report.js) · [src/generator/editor/editor-output-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-output-contract.js) · [src/generator/quality/newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js) · [src/shared/tooling/cli/build-hal-signal-quality-scorecard.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/build-hal-signal-quality-scorecard.js)  
-*마지막 갱신: 2026-09-26*
+*마지막 갱신: 2026-12-15*

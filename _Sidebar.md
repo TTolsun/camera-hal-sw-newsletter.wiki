@@ -7,6 +7,7 @@
 
 - [공개 사이트 표면 (정적 프레젠테이션 층)](public-site-surface)
 - [발행 파이프라인](pipeline)
+- [주간호 영문 번역과 한영 대조](generator-translate)
 - [파이프라인 상태 저장소(state/)](state-stores)
 - [GitHub Actions 워크플로](github-workflows)
 - [src/collector layer](collector)
@@ -33,8 +34,10 @@
 **Concepts — 아이디어·계약·정책**
 
 - [결정론적 선정 vs LLM](deterministic-selection-vs-llm)
+- [대체 모델은 응답했는데 기사가 사라졌을 때](editor-retry-investigation)
 - [리뷰 PR 기반 발행 흐름](review-pr-publish-flow)
 - [발행 안전 계약](publish-safety-contract)
+- [변경 전에 확인할 결정과 회귀 테스트](change-impact)
 - [용어 사전](glossary)
 - [위클리 뉴스레터 모델](weekly-newsletter-model)
 - [품질 게이트의 LLM 이전](quality-gate-llm-handoff)

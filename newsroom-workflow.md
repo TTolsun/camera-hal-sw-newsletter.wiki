@@ -7,10 +7,9 @@
 
 단계 순서는 이렇습니다. 후보 수집 → 코드가 기사감 선정 → LLM reporter/editor/fact-checker → 산출물 작성 → 검토용 PR.
 
-이 문서는 오랫동안 값 일부가 코드와 어긋나 있었습니다. **2026-07-16에 원본을 코드에 맞춰 정정했습니다.**
-그 뒤 fact-checker 기본 모델 표기만 다시 어긋났고(아래 "어떤 모델을 쓰는가" 절), 정정은 아직 반영되지 않았습니다. 이 문서는 정책 블록을 빼면 자동 생성물이 아니라서
-코드가 바뀌면 다시 어긋날 수 있습니다. **값이 다르면 언제나 코드가 정본입니다.**
-자세한 내용은 맨 아래 "코드가 정본이다" 절을 보세요.
+정책 블록 외의 운영 설명은 수동으로 관리합니다. 과거에 어긋났던 fact-checker 기본값은
+현재 문서의 모델 조합 표와 본문에서 모두 코드와 일치합니다. 모델 설정을 바꿀 때는
+[runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)와 함께 확인하세요.
 
 용어가 낯설면 [[glossary]]를 보세요. 단계별 자세한 흐름은 [[pipeline]], provider 운영 세부는
 [[llm-provider-operation]]을 함께 봅니다.
@@ -45,49 +44,15 @@
 게이트를 못 넘으면 재시도합니다. 단 뉴스레터 전체를 다시 만들지 않고, **실패한 section만 repair 또는
 replace**합니다. 횟수는 `NEWSROOM_MAX_QUALITY_RETRIES`와 `NEWSROOM_MAX_SECTION_REPAIRS`로 제한합니다.
 
-## 어떤 모델을 쓰는가
+## 모델과 추론 예산
 
-stage마다 쓰는 모델이 다릅니다. 어느 것을 쓸지는 아래 순서로 정합니다.
+단계별 기본 모델, 대체 순서, 오류별 대응, 추론 예산의 변환 규칙은 [[llm-provider-operation]]에 모았습니다.
+[워크플로 03](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)은 예약 실행 때도 일부 단계의
+모델과 추론 예산을 저장소 변수로 전달합니다. 전역 모델은 수동 입력이 있을 때 우선합니다.
 
-1. `LLM_MODEL` 또는 `GEMINI_MODEL`이 있으면 **모든 stage의 primary를 일괄 override**합니다.
-2. 없으면 stage별 `NEWSROOM_*_MODEL`을 봅니다.
-3. 그것도 비어 있으면 code default를 씁니다.
-
-stage별 code default는 다음과 같습니다.
-
-| stage | 기본 모델 |
-| --- | --- |
-| reporter | `gemini-2.5-flash` |
-| fact-check / article source review | `gemini-3.8-flash` |
-| editor / repair | `gemini-3.8-flash` |
-| judge / source-discovery | `gemini-2.5-flash-lite` |
-| editorial-plan | `gemini-2.5-flash` (env override는 `NEWSROOM_EDITORIALPLAN_MODEL`) |
-
-원본 문서의 일부 줄(모델 조합 표, fact-checker 설명, 코드 기본값 요약 문장)은 아직 fact-checker를
-`gemini-2.5-flash`로 적고 있습니다. 위 표는 코드(`runtime-config.js`)의 값을 따랐습니다.
-
-primary 모델이 실패하면 fallback chain으로 넘어갑니다. 코드의 fallback chain은
-`gemini-2.5-flash` → `gemini-2.5-flash-lite`입니다(`DEFAULT_LLM_FALLBACK_MODELS`, runtime-config.js:18).
-flash를 먼저 쓰고, flash-lite는 최후 안전망입니다.
-
-Gemini Pro 계열 모델명은 **모든 public override 경로에서 validation으로 차단**합니다.
-
-## 예약 실행은 코드 기본값만 따른다
-
-예약 자동 실행(scheduled run)은 `runtime-config.js`의 `DEFAULT_RUNTIME_CONFIG`를 따릅니다.
-`LLM_PROVIDER`/`LLM_MODEL`/`LLM_FALLBACK_MODELS` repo variable은 **읽지 않습니다**.
-이 입력들이 runtime env로 전달되는 경우는 `workflow_dispatch` 수동 실행뿐입니다.
-
-## thinking budget과 temperature
-
-두 값 모두 stage별 기본값이 있고, `GEMINI_THINKING_BUDGET_*`/`GEMINI_TEMPERATURE_*` 환경변수로
-**코드를 고치지 않고** 조정합니다.
-
-thinking 설정은 부르는 모델 계열에 따라 다르게 전달됩니다.
-
-- **Gemini 3.x(editor)** — budget을 thinkingLevel(LOW/MEDIUM/HIGH)로 번역합니다.
-- **flash-lite** — budget을 512~24576으로 클램프합니다(범위를 벗어나면 그 안으로 자릅니다).
-- **2.5/2.0-flash** — thinkingBudget을 그대로 씁니다.
+비용을 조사할 때는 요청한 예산과 실제로 적용된 설정을 구분합니다.
+[Gemini 요청 코드](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/gemini-provider.js)는 3.x 모델에서
+추론 예산을 `thinkingLevel`로 변환합니다. 요청 예산 0도 실제 호출에서는 `LOW`입니다.
 
 ## 비용 리포트
 
@@ -101,18 +66,14 @@ cost report는 특정 provider에 매이지 않습니다(provider-neutral).
 넘어도 workflow를 실패시키지 않고, publish 판정도 바꾸지 않습니다.
 
 기본값은 warn `0.5` / max `0.7`이고, 정본은 코드 한 곳(`DEFAULT_RUNTIME_CONFIG`,
-runtime-config.js:92-93)입니다. 워크플로는 이 값을 하드코딩하지 않습니다 —
+[runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js))입니다. 워크플로는 이 값을 하드코딩하지 않습니다 —
 repository variable이 없으면 빈 문자열을 넘겨 코드 기본값이 그대로 적용됩니다.
 
 ## GitHub Actions 구성
 
-00 orchestrator 하나에 3-stage(01 source collect / 02 source discovery / 03 editor PR)가 붙은 구조입니다.
-
-- `newsletters-00-orchestrator.yml`이 **주 1회 월요일 09:00 KST**에 돕니다(cron `0 0 * * 1`).
-  collect → discover → generate를 자동으로 이어 호출합니다.
-- **01에는 cron이 없습니다.** `workflow_dispatch`/`workflow_call`만 있습니다.
-  그래서 스케줄 진입점은 00이며, generation도 스케줄 경로에서 자동 실행됩니다.
-- 단계별 단독 실행은 `workflow_dispatch`로 가능합니다.
+예약 시각과 단계별 실행 조건은 [[github-workflows]]에서 관리합니다.
+00이 01 수집, 02 출처 보강, 03 한국어 검토 PR 생성을 순서대로 호출합니다.
+01에는 자체 예약이 없습니다. 한국어 호가 병합되면 04가 영문판 검토 PR을 따로 만듭니다.
 
 `GEMINI_API_KEY`는 Secrets에서만 읽고 log/artifact/PR body 어디에도 출력하지 않습니다. ([[github-workflows]])
 
@@ -134,6 +95,8 @@ article count, bucket, selection window, hard-fail 같은 **정책 수치의 정
 코드가 바뀌면 사본은 다시 어긋날 수 있습니다.
 
 ### 2026-07-16에 정정된 어긋남 (이력)
+
+아래 표는 정정 당시의 값입니다. 현행 설정은 [[llm-provider-operation]]에서 확인하세요.
 
 이 문서는 #574(weekly 전환, 2026-06-20) 이후 오래 어긋나 있었고, 더 나쁘게는 **문서가 자기 자신과도
 모순**이었습니다. 같은 값을 두 곳에서 다르게 적었고, "값은 코드 기본값과 동일합니다"라고 보증하는
@@ -165,10 +128,9 @@ article count, bucket, selection window, hard-fail 같은 **정책 수치의 정
 `gemini-2.5-flash`는 nested section schema를 serving 단계에서 HTTP 400으로 거부하기 때문입니다.
 같은 문서의 model routing 표와 `Cost Report` 절은 이미 `gemini-3.5-flash`라고 적고 있었습니다.
 
-> **예외는 그대로 둡니다.** 문서의 override 예시(`GEMINI_THINKING_BUDGET_JUDGE=0`,
-> 표의 `NEWSROOM_EDITOR_MODEL=gemini-2.5-flash` 행)는 기본값 주장이 아니라
-> "이렇게 바꾸면 이렇게 된다"는 동작 예시라 정확합니다.
+> 원본 표의 `NEWSROOM_EDITOR_MODEL=gemini-2.5-flash` 행은 설정 우선순위를 보여 주는 예시입니다.
+> 그 모델이 현재 편집 스키마를 수용한다는 뜻은 아닙니다.
 
 ---
-**출처(repo 원본):** [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)  
-*마지막 갱신: 2026-10-15*
+**출처(repo 원본):** [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [src/shared/llm/providers/gemini-provider.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/gemini-provider.js) · [src/shared/llm/model-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/model-policy.js)  
+*마지막 갱신: 2026-12-15*

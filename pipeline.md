@@ -20,23 +20,27 @@
 
 ### 2. 후보를 모은다
 
-candidate collector가 켜져 있는 출처의 RSS/HTML에서 후보를 수집합니다. ([[collector]])
+[00 워크플로](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml)가 이미 발행된 호인지 확인합니다.
+01에서 [[collector]]가 활성 출처의 후보를 수집한 뒤 02의 [[discovery]]가 보강합니다.
+수집에 성공했다면 보강에 실패해도 03의 생성 단계로 넘어갑니다.
 
-그 앞에 Gemini source discovery 단계가 후보 출처를 보강합니다. ([[discovery]])
+입력은 `articles/content/collected-news/YYYY-MM-DD/`에 남습니다. 수동 수집 후보와 보강 결과,
+각각의 입력 정보를 기록한 파일을 구분합니다. ([[agents-articles-content]])
 
-**남기는 파일:** `articles/content/collected-news/YYYY-MM-DD/`에 `candidates.json` 등 수집 결과.
+### 3. 코드가 기사감을 고른다
 
-### 3. 코드가 기사감을 고른다 (LLM 아님)
+[newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js)가 중복을 처리하고 점수를 매깁니다.
+후보 압축 목록의 기본 상한은 [selection-policy-constants.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-policy-constants.js)의
+`SHORTLIST_CAP`입니다. 기자 단계에는 후보 압축본과 선정 맥락을 전달합니다.
 
-이 단계가 파이프라인의 핵심입니다. **LLM이 아니라** `src/generator/select/newsroom-selection.js`가
-후보의 중복을 없애고 점수를 매겨 shortlist를 만듭니다. 기본 8~12개이고 상한은 12개입니다.
-
-그다음 `article-capsules.json`의 압축본(capsule)만 LLM에게 넘깁니다. 본문 전체를 넘기지 않습니다.
+[03 워크플로](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)는 생성 전 별도로 주간 선정을
+비교하고 기기 우회 장부를 갱신합니다. 비교 결과를 실제 선정 결과로 쓰지 않습니다.
+`NEWSROOM_ISSUE_PLANNING`을 켰을 때의 사건별 구성은 [[generator-select]]에서 설명합니다.
 ([[generator-select]], [[deterministic-selection-vs-llm]])
 
 ### 4. LLM이 글을 만든다
 
-네 역할이 순서대로 돕니다. 기본 모델은 Gemini입니다.
+[생성 진입점](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js)의 주요 역할은 다음과 같습니다.
 
 1. **reporter** — capsule을 받아 내용을 채웁니다. 단 코드가 정한 `selected=true` 결정은
    그대로 지켜야 합니다.
@@ -63,21 +67,23 @@ editor-draft, manifest 등 검토용 자료.
 
 ### 6. 정적 파일로 찍어낸다
 
-static artifact writer가 공개 산출물을 만듭니다. ([[generator-render]])
-
-**남기는 파일:** `articles/newsletters/YYYY-MM-DD/{newsletter.md,index.html}` 그리고
-`articles/data/newsletters.json` 갱신.
-주 단위로 묶는 방식은 [[weekly-newsletter-model]]에 있습니다.
+[주간 출력 모듈](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js)이 발행 주에 맞춰
+`articles/newsletters/YYYY-Wnn/` 아래에 HTML·Markdown·`issue.json`을 쓰고
+`articles/data/newsletters-weekly.json`을 갱신합니다. 같은 주의 기사를 합치는 규칙과
+대상 주 판정은 [[weekly-newsletter-model]]에 있습니다. 공개 가능한 우회 기기가 있으면
+[[state-stores]]의 장부에서 확인한 표도 실립니다.
 
 ### 7. 찍어낸 결과물을 다시 검사한다
 
-`npm run validate:post-generation`이 렌더된 공개 산출물을 검사합니다.
-발행 직전 마지막 관문입니다. ([[generator-validate]])
+03은 공개 파일이 준비되면 `npm run validate:post-generation`을 실행합니다.
+이미지 계보 감사도 따로 확인합니다. PR을 만들 수 있는 조건과 발행할 수 있는 조건은 다릅니다.
+([[generator-validate]], [[review-pr-publish-flow]])
 
-### 8. 사람이 승인해야 발행된다
+### 8. 사람이 검토하고 배포 결과를 확인한다
 
-검토용 PR을 만들고, 사람이 merge하면 GitHub Pages에 반영됩니다.
-([[generator-publish]], [[review-pr-publish-flow]])
+검토한 한국어 PR을 merge하면 Pages 배포와 영문 번역 작업이 시작됩니다. 번역은 별도 PR을 거칩니다.
+새 호의 파일과 인덱스 확인 기준은 [[agents-workflows]], 영문판의 원본 대조는
+[[generator-translate]]에 있습니다.
 
 ## 더 볼 것
 
@@ -88,12 +94,12 @@ static artifact writer가 공개 산출물을 만듭니다. ([[generator-render]
 - 운영 문서 원본은 [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md), 저장소 개요는
   [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md).
 
-## 구성 파일
+## 관련 파일
 
 - [orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js)
 - [article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js)
 - [newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js)
 
 ---
-**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [articles/data/newsletters.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/data/newsletters.json)  
-*마지막 갱신: 2026-07-16*
+**출처(repo 원본):** [CLAUDE.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/CLAUDE.md) · [docs/NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) · [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/generator/select/newsroom-selection.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/newsroom-selection.js) · [src/generator/select/selection-policy-constants.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-policy-constants.js) · [src/generator/select/article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js) · [src/generator/publish/orchestrator-editorial-plan-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editorial-plan-stage.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js) · [src/generator/render/weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js) · [.github/workflows/newsletters-00-orchestrator.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-00-orchestrator.yml) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml) · [articles/data/newsletters-weekly.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/data/newsletters-weekly.json)  
+*마지막 갱신: 2026-12-15*

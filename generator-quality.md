@@ -2,8 +2,8 @@
 
 ## 무엇을 하는 곳인가
 
-**발행해도 되는지 판정하는 안전 관문**입니다. editor 초안, reporter candidate, fact-checker 결과를
-받아서 판정합니다. LLM이 끼지 않고 코드가 정하므로 같은 입력이면 늘 같은 결과가 나옵니다.
+편집 초안과 후보, 사실 확인 결과를 대조해 발행 가능한지 판단합니다.
+원문을 대조하는 과정에서는 LLM도 호출합니다. 그 결과를 모아 품질 상태를 정하는 함수는 같은 입력에 항상 같은 답을 냅니다.
 
 진입점은 [newsletter-quality.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/newsletter-quality.js)의
 `buildNewsletterQualityReport`입니다. 섹션별 deduction(감점)을 모아 리포트를 만듭니다.
@@ -14,8 +14,12 @@
 이 layer에서 가장 중요한 점입니다. [[quality-gate-llm-handoff]]에 따라 **편집 품질과 깊이 점수는
 더 이상 코드가 매기지 않습니다.**
 
-기사가 쓸 만한지는 fact-checker LLM이 판정합니다. 그 판정은 `factCheck.article_quality.publishable`
-불리언 하나로 들어옵니다. 코드 주석과 `determineQualityStatus`가 이 점을 분명히 밝히고 있습니다.
+기사별 판정은 `factCheck.article_quality[].publishable`에 기록합니다.
+[기사별 원문 검토](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/article-source-review.js)는 해당 기사의 공개 문단과 읽은 원문만 대조합니다.
+조건과 동작, 확인 방법, 제품 반영 범위, 효과의 한계를 따로 봅니다.
+확인 방법이 적용되고 충족됐다는 응답은 조건·관찰 대상·결과 해석을 뒷받침하는 공개 문단 ID를 제시해야 합니다.
+답이 불완전하거나 이전 검토 근거가 사라지면 해당 판정을 실패로 바꿉니다.
+원문 대조가 있는 기사는 기존 판정과 추가 판정이 모두 통과해야 합니다.
 
 코드가 보는 것은 안전 조건뿐입니다. source gap, must_fix, blocking deduction, unpublishable 기사
 이 네 가지만 boolean AND로 검사합니다.
@@ -65,17 +69,17 @@ claim(주장)을 후보에 맞추고 섹션을 출처에 묶는 일은 두 파�
 claim 이슈를 분류할 때는 [claim-source-binding.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/claim-source-binding.js)와
 [claim-issue-category.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/claim-issue-category.js)의 reason-code 매핑 테이블을 씁니다.
 
-## 하나 남은 stray id 때문에 기사를 버리지 않는다
+## 근거를 찾지 못한 ID를 어떻게 처리하나
 
 claim과 출처를 묶는 일은 fail-closed가 원칙입니다. 확실하지 않으면 막습니다.
 
-여기에 좁은 예외가 하나 있습니다(claim-level salvage). 다음 조건을 **모두** 만족할 때만 적용됩니다.
+[주장별 근거 검사](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/claim-source-binding.js)는 다음 조건을 함께 확인합니다.
 
-- claim이 이미 resolved·allowed 상태의 지원 evidence를 갖고 있다.
-- 유일하게 남은 차단 사유가 해석할 수 없는 redundant `unknown_evidence_id` 하나뿐이다.
+- 해당 주장을 뒷받침하는 허용된 근거를 하나 이상 찾았습니다.
+- 남은 차단 사유가 모두 `unknown_evidence_id`입니다.
 
-이때는 그 참조 하나만 참고용(advisory)으로 강등합니다. 떠도는 id 하나 때문에 기사 전체가 버려지는 것을
-막으려는 장치입니다(#651).
+두 조건을 충족하면 해석하지 못한 ID가 여러 개여도 모두 참고용으로만 기록합니다.
+이를 통해 유효한 근거를 가진 기사가 불필요한 ID 때문에 통째로 빠지는 일을 막습니다(#651).
 
 반대로 지원 evidence가 아예 없거나, 다른 차단 사유가 있으면 그대로 막습니다.
 다른 차단 사유란 source mismatch, blocked evidence, 뒷받침 없는 fact, overclaim(과장된 주장)입니다.
@@ -126,6 +130,15 @@ Story Contract v2 body check failed: body_markdown_forbidden_construct (markdown
 한계가 하나 있습니다. 블록이나 줄마다 **처음 걸린 구문 하나**만 사유에 실립니다. 그래서 repair가 그
 구문만 고치고 같은 블록의 다른 활성 문자로 다시 걸릴 수 있습니다.
 
+## 문체와 편집 근거를 확인하는 방법
+
+[생성 단계](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js)가 품질 보고서의
+`metrics.prose_style.stages`에 시도·단계별 문장 길이와 도입부 문장 수를 기록합니다.
+한 실행에서는 같은 주 출처 URL에 같은 기사 번호를 붙입니다.
+주 출처가 없거나 중복된 기사, 측정할 문장이 없는 기사는 뺍니다.
+`editorial_evidence`에는 [[generator-diagnostics]]의 기사별 독자 검토 단서와 출처별 탈락 내역이 들어갑니다.
+두 기록 모두 검토용이며 품질 점수나 발행 허가를 바꾸지 않습니다.
+
 ## 조용한 주에 살릴 수 있는 것만 살리기
 
 newsletter-quality 모듈은 thin-week salvage(`salvagePublishableSubset`)도 제공합니다.
@@ -142,6 +155,8 @@ composition, bucket, primary camera stack 정책 값은 [[config-driven-policy]]
 
 ## 구성 파일
 
+- [prose-style-trace.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/prose-style-trace.js) — 주 출처로 같은 기사를 식별해 단계별 문체 변화를 기록합니다.
+
 - [candidate-claim-matching.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/candidate-claim-matching.js)
 - [claim-issue-category.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/claim-issue-category.js)
 - [claim-source-binding.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/claim-source-binding.js)
@@ -157,7 +172,8 @@ composition, bucket, primary camera stack 정책 값은 [[config-driven-policy]]
 - [stale-claims.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/stale-claims.js)
 
 - [article-source-review.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/article-source-review.js) — 내부 요약을 제외한 공개 본문·원문 대조 후 기존 품질 판정을 하향만 합니다.
+- [prose-style-metrics.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/prose-style-metrics.js) — 공개 기사 문체의 참고 지표(평균 문장 길이, 120자 초과 비율, 목적절로 시작한 lead 수, 번역투 후보 수)를 계산합니다. quality report에 싣기만 하고 점수·판정·관문에는 연결하지 않습니다(#1380).
 
 ---
-**출처(repo 원본):** [src/generator/quality/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/quality/) · [src/generator/reporter/public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js)  
-*마지막 갱신: 2026-10-26*
+**출처(repo 원본):** [src/generator/quality/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/quality/) · [src/generator/reporter/public-article-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/public-article-contract.js) · [src/generator/publish/gemini-newsroom-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/gemini-newsroom-newsletter.js)  
+*마지막 갱신: 2026-12-15*

@@ -2,15 +2,12 @@
 
 ## 무엇을 하는 곳인가
 
-LLM이 쓴 **초안을 검사하고 고치는 곳**입니다. [[generator-reporter]]가 만든 editor 초안을 받아
-출력 계약(정해진 모양대로 나왔는지)을 검증하고, 어긋난 곳을 수선하고, weekly 중복 기사를 병합하고,
-section을 조립합니다.
+편집에 쓸 비교 자료를 준비하고, LLM이 쓴 초안을 검사하고 수선합니다.
+주간호에서 중복 기사를 병합하고 인트로 레터를 만들 때 쓰는 LLM 호출도 이곳에서 구성합니다.
 
-이름과 달리 **이 디렉터리에는 editor 초안을 생성하는 LLM 호출 진입점이 없습니다.**
-초안이 만들어진 *뒤*를 검증·수선하는 코드만 모여 있습니다.
-
-> 주의: CLAUDE.md의 "editor stage" 서술과 달리, LLM 클라이언트 호출은 reporter/orchestrator 쪽에 있습니다.
-> 여기서는 그 결과물을 받아 처리할 뿐입니다.
+초안을 요청하는 코드는 [편집 실행 단계](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editor-stage.js)에 있습니다.
+[decision-context.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/decision-context.js)는 현재 후보와 이전 주간호 최대 네 호의 제목·도입부에서
+공통 용어를 찾아 중복 검토용 단서를 건넵니다. 같은 결함이라는 판정이나 이번 기사의 사실 근거로 쓸 수 없습니다.
 
 ## 출력 계약 검증과 수선
 
@@ -49,7 +46,7 @@ briefing보다 앞입니다.
 
 1. 먼저 field별로 코드가 결정론적으로 고쳐 봅니다
    (`deterministicallyRepairEditorSchema`, `deterministicallyBackfillFactClaims`).
-2. 그래도 안 되면 LLM `repairFn`에게 넘깁니다.
+2. 고칠 수 있는 오류가 남으면 LLM `repairFn`에 넘깁니다. 수선 불가 판정이나 지원하지 않는 기사 계약 표식은 여기서 중단합니다.
 3. 단 LLM에게 넘길 때도 article-preserving patch 계약을 겁니다
    ([[generator-repair]]의 `checkRepairPatchContract`). 이 계약이 기사 정체성과 출처의 변경을 막습니다.
 
@@ -114,7 +111,7 @@ merge할 때는 source evidence를 보존합니다. [[weekly-newsletter-model]] 
 editor는 LLM의 변덕과 schema 호환성 문제에 민감합니다. 그 사실이 코드 모양에 드러나 있습니다.
 
 - 출력 검증이 다수의 hard blocker를 fail-closed로 둡니다.
-- 코드 수선이 막히면 곧장 LLM 재수선에 의존합니다.
+- 수선 가능한 필드와 오류에만 제한된 재시도를 허용합니다.
 - 그 재수선조차 patch 계약으로 제약합니다.
 
 editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-codes-and-failure-modes]]와
@@ -124,6 +121,8 @@ editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-code
 
 ## 구성 파일
 
+- [decision-context.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/decision-context.js) — 편집 판단을 도울 이전 보도와 원문 발췌의 한계를 요약합니다.
+
 - [editor-contract-helpers.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-contract-helpers.js)
 - [editor-output-contract.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-output-contract.js)
 - [editor-section-builders.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/editor-section-builders.js)
@@ -132,5 +131,5 @@ editor schema가 특정 모델만 수용하는 호환성 문제는 [[reason-code
 - [weekly-merge.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/weekly-merge.js)
 
 ---
-**출처(repo 원본):** [src/generator/editor/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/editor/)  
-*마지막 갱신: 2026-10-15*
+**출처(repo 원본):** [src/generator/editor/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/editor/) · [src/generator/publish/orchestrator-editor-stage.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-editor-stage.js)  
+*마지막 갱신: 2026-12-15*

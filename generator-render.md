@@ -12,18 +12,12 @@
 두 함수의 `locale` 옵션은 기본값이 `ko`이며, `en`을 전달하면 영문 UI를 렌더합니다.
 공개 문구는 `locale/ko.js`와 `locale/en.js`에 있고, 내부 검토 보고서는 한국어를 유지합니다.
 
-`applyTranslation(issue, translation, { sourceText })`은 번역 문구만 원본 객체에 적용합니다.
-실제 파일을 읽는 호출부는 UTF-8 원문 문자열을 `sourceText`로 전달해야 합니다.
-`source_hash`는 그 문자열의 SHA-256 해시에 `sha256:`을 붙인 값입니다.
-기사 ID와 개수를 검사하고, 출처·이미지·날짜와 기사 순서는 원본에서 보존합니다.
-현재 계약은 `weekly_key`가 있는 주간호를 대상으로 합니다.
-
-렌더 모듈은 번역 모델을 호출하지 않습니다. 번역 호출은
-[translate-newsletter.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translate-newsletter.js)가 담당하고,
-[translation-schema.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-schema.js)와
-[translation-checks.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-checks.js)가 입력과 응답을 제한합니다. 이 검사는 번역본을 `validate:public`과 같은 `validatePublicArticle`로도 확인해, 원문에 없던 위반(예: LLM이 식별자에 붙인 인라인 코드)을 기사별 위치와 함께 2차 시도의 `previous_check_error`로 넘깁니다(PR #1359). `validatePublicArticle`은 검사하면서 `public_article`을 정규화해 입력에 다시 넣는 것이 의도된 설계라, 원본을 지켜야 하는 호출자는 사본을 넘깁니다.
-한국어 호가 머지되면 별도의 번역 PR을 만들며 과거 호는 자동 백필하지 않습니다. 공개 계약은
-[NEWSROOM_WORKFLOW.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/docs/NEWSROOM_WORKFLOW.md)의 영문 로케일 절을 참고하세요. (#1190, #1191, #1193)
+출처 URL과 기사 순서를 유지하면서 제목 등 표시 문구만 번역합니다.
+`applyTranslation(issue, translation, { sourceText })`에 넘기는 `sourceText`는 UTF-8 원문 그대로입니다.
+[[generator-translate]]가 모델 호출, 기사별 출처 제목 ID, 한영 대조와 부분 재시도를 맡습니다.
+[translation-checks.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-checks.js)는 번역본도
+`validate:public`과 같은 `validatePublicArticle`로 확인합니다. 이 함수는 검사 중 `public_article`을
+정규화해 입력에 다시 넣으므로 원본을 보존하려면 사본을 넘겨야 합니다. (#1190, #1191, #1193, #1359)
 
 `weekly-newsletter-page.js`는 발행 가능한 editor draft 하나를 weekly issue 페이지로 조립합니다
 ([[weekly-newsletter-model]] 참고). **이 빌더는 중복을 다시 걸러내지 않습니다.** 받은 section을
@@ -133,9 +127,22 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 - `weekly-newsletter-page.js`는 자기 자신이 순수 빌더라고 밝힙니다. daily 파이프라인이 이 파일을
   직접 호출하지는 않습니다.
 
-## 주간호 영문판
+## 버전 비교와 기기 우회 표
 
-영문판은 커밋된 렌더 입력 `articles/newsletters/<key>/issue.json`과 같은 폴더의 번역 overlay `translation.en.json` 쌍으로 만듭니다. overlay의 `source_hash`는 `issue.json` 바이트에 묶이고, `english-edition.js`가 `applyTranslation` 결과를 `buildHtml(issue, { locale: 'en' })`로 렌더해 `articles/en/newsletters/<key>/`에 씁니다. 한국어 산출물은 읽기만 합니다. 검증기(`validate/english-locale.js`)는 `en`이 있는 주간호마다 overlay가 현재 `issue.json`에 적용되는지 확인합니다(PR #1195).
+[reader-guides.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/reader-guides.js)가 인식한 버전 비교와 실무 체크리스트는
+렌더러가 별도 블록으로 보여 줍니다. 번역 검사는 항목별 수치와 식별자가 유지됐는지도 확인합니다.
+
+[weekly-newsletter-output.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/weekly-newsletter-output.js)가 대상 주에 맞게
+[[state-stores]]의 기기 우회 장부를 읽습니다. 쿼크 코드 변경에 직접 등장하는 기기(`diff_code`)만
+주간호에 싣습니다. 해당 기기가 없거나 표 생성이 실패하면 표를 생략합니다.
+최근 4주 요약은 네 주를 빠짐없이 조회했다는 기록이 있을 때만 붙입니다. (#1387)
+
+## 영문판 렌더링
+
+[english-edition.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/english-edition.js)가 한국어 `issue.json`과 번역 문구
+`translation.en.json`을 합쳐 영문 페이지를 만듭니다. [english-locale.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/english-locale.js)는
+영문판이 연결된 주간호마다 현재 원본에 번역을 적용할 수 있는지 확인합니다. (#1195)
+원본이 바뀌었을 때의 처리와 공개 전 검사는 [[generator-translate]]를 보세요.
 
 ## 관련 페이지
 
@@ -143,7 +150,8 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 
 ## 구성 파일
 
-- [translation-state.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/translation-state.js)
+- [device-workarounds.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/device-workarounds.js) — 대상 주의 공개 가능한 기기와 최근 4주 요약을 고릅니다.
+- [translation-state.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/translation-state.js) — 원본에 맞지 않는 번역과 색인 정보를 정리합니다.
 
 - [apply-translation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/apply-translation.js) — 원본 해시와 기사 키를 검사하고 번역 문구만 적용합니다. 기사 `id`가 없으면 `sectionIdentity`, 참고 기사는 URL이 키입니다.
 - [english-edition.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/english-edition.js) — `issue.json`과 `translation.en.json`으로 주간호 영문판을 렌더하고 두 인덱스의 `en` 필드와 sitemap을 갱신합니다.
@@ -168,5 +176,5 @@ fallback 그림에는 붙이지 않습니다.** 그 그림은 어느 기사에�
 - [archive-publication.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/archive-publication.js) — 이미 공개된 파일만 읽는 아카이브 경계입니다. 공개 문장·출처·이미지·앵커 보존 검사와 옛 날짜 페이지 복원을 제공하며, 지원하지 않는 마크업은 실패로 닫습니다(#1317).
 
 ---
-**출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/render/) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)  
-*마지막 갱신: 2026-10-26*
+**출처(repo 원본):** [src/generator/render/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/render/) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [src/generator/translate/translation-checks.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/translate/translation-checks.js) · [src/generator/reporter/reader-guides.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/reporter/reader-guides.js) · [src/generator/validate/english-locale.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/english-locale.js)  
+*마지막 갱신: 2026-12-15*

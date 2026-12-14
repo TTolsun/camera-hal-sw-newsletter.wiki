@@ -59,5 +59,5 @@
 - [validate-source-quality-rollout-exit.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/validate/validate-source-quality-rollout-exit.js)
 
 ---
-**출처(repo 원본):** [src/shared/tooling/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/)  
+**출처(repo 원본):** [src/shared/tooling/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/tooling/)  
 *마지막 갱신: 2026-08-29*

@@ -22,25 +22,15 @@ README와 docs에 적힌 정책 문장들이 있습니다.
 값이 여기 하나에만 있으니, 값을 바꾸려면 여기를 열 수밖에 없습니다.
 코드를 뒤질 필요도, 어느 쪽이 진짜인지 헷갈릴 일도 없습니다.
 
-## 그 파일에는 이런 값이 들어 있습니다
+## 정책을 바꾸기 전에 구분할 것
 
-- **`articlePolicy.mainArticleCount`** = `{ "min": 1, "max": 5 }` — main 기사는 최소 1개, 최대 5개.
-- **bucket(주제 분류)** — 카메라 본류는 `primaryCameraStack.buckets`에 셋입니다.
-  `direct_aosp_camera`, `camera_driver_image_pipeline`, `android`.
-  (Android 계열 세 분류는 `android` 하나로 합쳐졌습니다.) 그 밖에 `supportingMainBuckets`는
-  `android_supporting` 하나이고, `cpp_ai_tooling_fallback`은 `independentMainBuckets`
-  (카메라 기사 수에도 보조 상한에도 세지 않는 독립 main)로 분리됐으며, `forbiddenMainBuckets`에는
-  `generic_tech_watchlist`가 들어 있습니다(main 기사가 될 수 없는 분류). bucket 전체의 편집
-  순서는 `editorialPriority`가 정하고, driver main 기사는 `driverMainMaxAllowed`(2)로
-  주간호당 상한이 걸립니다.
-- **`selectionWindowPolicy`(선정 기간)** — `primarySelectionDays:7`,
-  `fallbackSelectionDays:21`, `referenceContextDays:35`.
-- **`qualityGatePolicy.threshold`** = `60`. `hardFailConditions`에는
-  `source-less main article`, `source candidate binding failure`, `missing dated evidence`,
-  `fact-check must_fix` 등 **11개 조건**이 있습니다.
-  (이 `threshold` 값이 실제로 어떻게 쓰이는지는 [[quality-gate-llm-handoff]]를 함께 보세요.)
-- **`weeklyArticlePolicy`** — 주간 발행 한도는 따로 분리되어 있습니다.
-  `dailyNewArticleLimit:5`, `weeklyArticleLimit:10`. ([[weekly-newsletter-model]])
+주간호 전체의 기사 한도와 한 번의 선정에서 뽑을 기사 수는 별개입니다.
+기사 한 건을 더 실으려면 먼저 어느 단계의 상한에 걸렸는지 살펴야 합니다.
+정책별 키와 수치는 [[newsletter-policy-json]]에 모았습니다.
+
+같은 점수라도 쓰임이 다릅니다. 선정 점수는 후보를 추리는 데 쓰고,
+품질 기준값은 최종 발행 준비 상태를 계산할 때 검사합니다.
+품질 관문이 안전 검사와 기사별 판정을 어떻게 합치는지는 [[quality-gate-llm-handoff]]에 있습니다.
 
 ## 출처 목록은 다른 파일에 있습니다
 
@@ -49,7 +39,7 @@ README와 docs에 적힌 정책 문장들이 있습니다.
 
 - `schemaVersion:2`
 - `sectionMap` — 카테고리를 뉴스레터 섹션으로 이어주는 표.
-- `sources` — 출처 항목 73개의 배열(2026-09-06 실측). 이 값은 계속 늘어납니다.
+- `sources` — 출처 항목 배열. 현재 수는 `sources.length`로 확인합니다.
 
 각 출처는 수집·검증에 쓰는 정보를 가집니다. `priority`, `reliability`, `mainArticlePolicy`,
 `linkedEvidencePolicy` 등입니다.
@@ -57,7 +47,10 @@ README와 docs에 적힌 정책 문장들이 있습니다.
 ## 그래서 JSON을 고쳤으면 문서를 다시 만들어야 합니다
 
 README와 docs에 적힌 정책 텍스트는 **위 JSON에서 만들어 낸 결과물**입니다.
-그래서 JSON을 고쳤으면 반드시 다음을 실행해야 합니다.
+[정책 동기화 명령](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/sync-policy-docs.js)은
+`newsletter-policy.json`을 읽어 정책 블록을 갱신합니다.
+출처 목록만 바꿨다면 [[agents-src]]의 출처 검증 절차를 따릅니다.
+발행 정책을 바꿨다면 다음 명령으로 문서를 다시 만듭니다.
 
 ```
 npm.cmd run sync:policy-docs
@@ -83,5 +76,5 @@ README에도 docs에도 값은 여전히 적혀 있습니다. 사람은 그걸 �
 관련: [[deterministic-selection-vs-llm]], [[quality-gate-llm-handoff]], [[newsletter-policy-json]], [[agents-state]].
 
 ---
-**출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json)  
-*마지막 갱신: 2026-09-20*
+**출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [src/shared/data/news-sources.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/data/news-sources.json) · [src/shared/common/newsletter-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/newsletter-policy.js) · [src/shared/tooling/cli/sync-policy-docs.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/tooling/cli/sync-policy-docs.js)  
+*마지막 갱신: 2026-12-15*

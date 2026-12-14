@@ -2,23 +2,21 @@
 
 ## 이 layer는 무엇인가
 
-발행 직전에 산출물이 안전한지 검사하는 **마지막 방어선**입니다. 검사는 결정론적입니다.
-LLM이 끼지 않고 코드가 판정한다는 뜻입니다. 용어가 낯설면 [[glossary]]를 보세요.
+발행 직전에 구조·출처·이미지·번역이 계약에 맞는지 검사합니다.
+대부분은 코드로 판정합니다. 별도 품질 검사인 `validate-llm-publication-quality.js`는 LLM도 호출합니다.
 
 여기서 꼭 기억할 것이 하나 있습니다. **PR이 만들어졌다고 발행 준비가 끝난 게 아닙니다**
 (PR-creation success ≠ publish-ready). 이 layer를 통과해야 비로소 발행 후보가 됩니다.
 
-## validator 10개
+## 무엇을 검사하나
 
-디렉터리에는 각각 따로 실행할 수 있는 validator 10개가 들어 있습니다.
-
-- `validate-site.js` — `articles/data/newsletters.json`, 필수 필드, 날짜 형식,
+- `validate-site.js` — 발행 인덱스, 필수 필드, 날짜 형식,
   briefing/legacy section heading을 점검합니다. 기사 그림의 출처 캡션
   계약도 여기서 겁니다. 예전에는 날짜 폴더 호에만 걸려 있었지만, 지금은 독자가 실제로 여는
   주간호 페이지에도 같은 검사를 겁니다 — 걸려 있지 않던 동안 주간호는 캡션 규칙을 하나도 받지
   않았습니다.
-- `validate-quality.js` — quality gate report를 `qualityGatePolicy` 기준으로 검증합니다
-  (→ [[newsletter-policy-json]]).
+- `validate-quality.js` — 품질 보고서를 정책값과 대조합니다. 이번 생성의 엄격한 검사 대상과
+  과거 호에 대한 처리 차이는 [[publish-safety-contract]]를 보세요.
 - `validate-archive.js` — `historical-archive`를 통해 과거 발행 archive 상태(status)를 검증합니다.
 - `validate-url-parity.js` — `assembleSite()`를 임시 디렉터리에 조립해, 이동 전 공개 URL이 backing
   file로 해석되는지 봅니다. 404 회귀가 없는지 확인하는 것입니다. 순수 정적 검사입니다.
@@ -36,23 +34,21 @@ LLM이 끼지 않고 코드가 판정한다는 뜻입니다. 용어가 낯설면
   나머지 과거 호는 경고로만 남습니다 — 과거 호 하나가 어긋났다고 이후 모든 발행 검증이 막히지
   않게 하기 위해서입니다. issue.json 이미지 필드 같은 구조 검사는 이 레인이 아니라 발행 시점
   게이트가 맡습니다.
-- `validate-llm-publication-quality.js` — 발행 품질을 판정합니다. **10개 중 유일하게 LLM
-  (`callLlmJson`)을 호출하는 검사이며** P1/P2/P3 severity를 다룹니다.
+- `validate-llm-publication-quality.js` — `callLlmJson`으로 발행 품질을 판정하고 P1/P2/P3 심각도를 다룹니다.
 - `validate-external-images.js` — 외부 이미지 URL을 검증합니다.
+- `validate-translation-parity.js` — 영문판이 있는 호의 외부 링크와 기사·참고 링크 순서를
+  한국어 원본의 렌더 결과와 대조합니다. 번역하지 않은 호는 따로 집계합니다. ([[generator-translate]])
 
-## 어떻게 실행되나 (10개가 한곳에 모여 있지 않다)
+## 어떤 명령으로 실행하나
 
-CLAUDE.md는 `validate`를 "encoding, hygiene, fixtures, policy, config, site, quality,
-localization, ..."로만 요약하며(CLAUDE.md:52) validator를 일일이 나열하지 않습니다.
+`validate-*.js` 실행 파일은 11개입니다. 이 중 10개는 [package.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/package.json)의
+`validate:*` 명령으로 실행합니다. `english-locale.js`는 이들이 호출하는 보조 모듈입니다.
 
-실행 경로는 두 갈래입니다. **한 목록만 봐서는 10개를 다 찾을 수 없으니 주의하세요.**
-
-- **9개는 package.json의 `validate:*` 스크립트로 실행됩니다** —
-  `validate:site`/`quality`/`archive`/`url-parity`/`localization`/`seo`/`public`/
-  `llm-publication-quality`/`images`.
-- **`validate-pr-body.js` 하나는 npm 스크립트가 없습니다.**
-  workflow가 직접 부릅니다(`.github/workflows/newsletters-03-editor-pr.yml`).
-  (2026-07-16 코드로 확인.)
+- `npm run validate`에는 `validate:quality`가 포함됩니다.
+- `npm run validate:post-generation`에는 `validate:llm-publication-quality`가 포함됩니다.
+  두 묶음은 서로 다릅니다. 둘 다 `validate:translation-parity`를 실행합니다.
+- [03 워크플로](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)는 PR을 만들기 전에
+  `validate-pr-body.js`를 Node로 직접 실행해 본문의 판정과 발행 상태가 일치하는지 확인합니다.
 
 ## 연결
 
@@ -77,5 +73,5 @@ localization, ..."로만 요약하며(CLAUDE.md:52) validator를 일일이 나�
 - [validate-url-parity.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-url-parity.js)
 
 ---
-**출처(repo 원본):** [src/generator/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/)  
-*마지막 갱신: 2026-09-28*
+**출처(repo 원본):** [src/generator/validate/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/validate/) · [package.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/package.json) · [.github/workflows/newsletters-03-editor-pr.yml](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/.github/workflows/newsletters-03-editor-pr.yml)  
+*마지막 갱신: 2026-12-15*

@@ -91,5 +91,5 @@ status role은 부모와 무관하게 같습니다. 판정은 `judge`, 판정 �
 - [provider-registry.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/providers/provider-registry.js)
 
 ---
-**출처(repo 원본):** [src/shared/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/llm/)  
+**출처(repo 원본):** [src/shared/llm/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/shared/llm/)  
 *마지막 갱신: 2026-10-09*

@@ -16,7 +16,7 @@ LLM에게 맡깁니다([[coverage-authority]], [[deterministic-selection-vs-llm]
 
 - 후보마다 판단 재료를 붙입니다(decorate). 카메라 범위(scope), 점수, freshness window를 매깁니다.
 - 중복을 하나로 묶습니다. 같은 patch 시리즈, 같은 URL, 비슷한 title이 대상입니다.
-- selection window로 나눕니다. `primary`, `fallback`, `reference`, `stale` 네 갈래입니다.
+- 대상 주를 기준으로 `primary`, `fallback`, `reference`, `stale`을 구분합니다. 대상 주가 끝난 뒤에 나온 후보는 `not_yet_eligible`로 따로 세고 참고자료에서도 제외합니다.
 - main 기사를 `MIN_FINAL_ARTICLES`개 이상 `MAX_FINAL_ARTICLES`개 이하로 고릅니다.
 - reserve와 catch-up pool도 같이 만듭니다(아래 catch-up 절 참고).
 
@@ -25,8 +25,8 @@ main 슬롯에는 점수 게이트(`main_article_score_eligible`) 말고도 main
 `false`)와, 원문을 한 번도 받지 않은 후보(`evidence_validation_status`가 `not_checked`)입니다.
 둘 다 명시적인 신호가 있을 때만 막습니다. 값이 없는 후보(로컬 실행·테스트 입력)를 프로덕션과
 다르게 다루지 않기 위해서입니다. 이 술어에 걸린 후보는 main에서만 빠지고 reserve와 참고
-레인에는 남습니다. 편집 계획이 reserve에서 main으로 올릴 때 쓰는 승급 가드도 같은 정의를
-씁니다(아래 coverage 등급 재조정 절). 원문 미수신 후보가 몇 건 막혔는지는 선정
+레인에는 남을 수 있습니다. 예비 후보 승급 때는 출처가 명시적으로 허용됐는지도 확인합니다
+([[coverage-authority]]). 원문 미수신 후보가 몇 건 막혔는지는 선정
 리포트의 `evidence_unchecked_main_blocked`(건수·URL)에 남습니다.
 
 같은 시리즈를 하나로 묶을지는 `candidatesAreDuplicate`와 `shouldPreferDuplicateCandidate`가 판단합니다.
@@ -116,15 +116,24 @@ composition 카운트만 보고 `DEEP`, `CONTEXT`, `QUIET` 중 하나를 고릅�
 
 기준값(임계값)은 [selection-policy-constants.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-policy-constants.js)에
 모여 있습니다. 대부분은 [[newsletter-policy-json]] 설정에서 끌어옵니다([[config-driven-policy]]).
-예를 들어 `SHORTLIST_CAP=12`, `MAIN_ARTICLE_SCORE_THRESHOLD=42`가 있습니다.
+[후보 점수 계산](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/selection-candidate-scoring.js)은 연결된 근거의 가감점을 더하기 전
+`base_total`을 기준으로 하한을 검사합니다. 점수 외에도 날짜, 출처 공백, 구체적인 API·구성 요소 근거를 확인합니다.
+기준 점수는 [[newsletter-policy-json]]에 있습니다.
+
+## 사건 단위 편성 실험
+
+[실행 설정](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)의 `NEWSROOM_ISSUE_PLANNING`은 기본적으로 꺼져 있습니다.
+기본 경로의 `prioritizeConfirmedFixes`는 공식 일자와 카메라 서비스 보안 수정 근거를 갖춘 후보를
+다른 짧은 소식보다 앞에 놓습니다. 이때도 같은 등급 안의 기존 순서를 지킵니다.
+켜면 사건 키를 중복 판정에 활용하고, 편성에 `orderEvents`를 적용합니다.
+이때도 자격 검사는 그대로 유지합니다. 두 경로의 결과를 발행 없이 비교하는 방법은 [[generator-diagnostics]]에 있습니다.
 
 ## LLM에게 넘기는 압축본(capsule)
 
 LLM에게는 후보 원문 전체가 아니라 압축본만 넘깁니다.
 이 압축본은 [article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js)가 만듭니다.
 
-CLAUDE.md는 이 압축본을 `article-capsules.json`이라고 부릅니다.
-다만 코드상 실제 빌더 이름은 `buildArticleCapsuleReport`와 `buildArticleCapsule`입니다.
+`buildArticleCapsuleReport`와 `buildArticleCapsule`이 `article-capsules.json`의 내용을 구성합니다.
 
 각 capsule은 `CAPSULE_TOKEN_TARGET`(700-1200 토큰) 크기로 줄입니다.
 그리고 source-quality, readiness blocker(발행을 막는 사유), do_not_claim 가드레일을 함께 담습니다.
@@ -139,7 +148,7 @@ LLM editorial-plan이 낸 `coverage_decision` 제안은 제안일 뿐입니다.
 `reconcileCoverage`가 강제하는 것은 세 가지입니다.
 
 - **승급 자격 가드** — 코드가 main 자격을 준 후보만 올라갈 수 있습니다.
-- **cap clamp(상한 자르기)** — 상한을 넘으면 잘라냅니다. 내보낼 때 `editorial_priority` 순서는 지킵니다.
+- **상한 적용** — 전체·보조·드라이버 기사의 상한을 지킵니다. 경로별 정렬은 [[coverage-authority]]에서 설명합니다.
 - **발행 floor backfill(하한 채우기)** — 기사 수가 하한에 못 미치면 모자란 만큼 채웁니다.
 
 `reconcileCoverage`는 최종 main 집합과 함께 그 집합에서 파생되는 요약(`selection_summary`)도
@@ -198,6 +207,8 @@ reserve였습니다).
 
 ## 구성 파일
 
+- [issue-events.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/issue-events.js) — 같은 사건을 식별하고 우선순위를 계산합니다. 후보별 판단과 누락된 주제를 기록합니다.
+
 - [article-capsules.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/article-capsules.js)
 - [camera-release-notes.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/camera-release-notes.js)
 - [coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)
@@ -214,5 +225,5 @@ reserve였습니다).
 - [stage-status-tracker.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/stage-status-tracker.js)
 
 ---
-**출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/)  
-*마지막 갱신: 2026-09-17*
+**출처(repo 원본):** [src/generator/select/](https://github.com/TTolsun/camera-hal-sw-newsletter/tree/main/src/generator/select/) · [src/shared/common/runtime-config.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/runtime-config.js)  
+*마지막 갱신: 2026-12-15*

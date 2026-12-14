@@ -15,10 +15,11 @@
 
 손으로 관리하는 홈페이지입니다. 세 덩어리로 되어 있습니다.
 
-- **featured 히어로** — `homepage-headline.json`의 current_headline을 보여줍니다.
-  데이터가 없으면 마크업에 있는 정적 브랜드 히어로가 H1을 유지합니다.
-- **"최신 소식" 그리드** — 모든 주간호를 이미지-포워드 카드로 늘어놓습니다.
-  토픽 chip 필터와 정렬이 함께 붙습니다.
+- **최신 주간호** — 주간 인덱스에서 최신 호를 골라 `renderLatestIssue`가 그립니다.
+  유효한 `reader_brief`가 있으면 첫 기사의 정보를 보여 줍니다. 없으면 기존 호의 표시 방식을 씁니다.
+- **최신 소식** — 기본은 주간호 목록입니다. 주제를 선택하면 해당하는 개별 기사를 찾을 수 있습니다.
+- **별도 편집 헤드라인** — `homepage-headline.json`의 `current_headline`을 읽습니다.
+  필수 정보가 없거나 최신 호의 기사와 겹치면 이 영역은 숨깁니다.
 
 처음 들어온 독자에게는 이 위에 **인트로 영상 배너**가 한 번 더 붙습니다. 영상은 본문 맨 앞,
 최신 주간호 바로 위에서 재생되고, 화면을 가리지 않습니다. 동작은 아래 "클라이언트 JS"의
@@ -57,11 +58,9 @@
 디자인 방향의 정본은 repo 루트 `DESIGN.md`입니다.
 
 ### 네 종류의 공통점
-
-모두 공유 스타일시트 하나(`css/styles.css`)를 링크합니다.
-그래서 CSS를 고치면 홈·아카이브·모든 이슈 페이지에 **구조 변경 없이 일관 반영**됩니다.
-단 학습 페이지는 그 위에 자기 시트를 하나 더 얹으므로, `styles.css` 하나만 고쳐서는 그 페이지의
-목차 띠와 카드 그리드가 따라오지 않습니다.
+네 종류 모두 [styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)를 사용합니다. 화면별로 추가 파일도 읽습니다.
+예를 들어 홈은 [homepage.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/homepage.css)와 [site-intro.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/site-intro.css)를,
+학습 페이지는 [learning.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/learning.css)를 함께 불러옵니다.
 
 ## 디자인 언어 — 지금 모습 (Camera SW Newsroom)
 
@@ -91,14 +90,13 @@
 
 이미지-포워드입니다. 16:9 썸네일 + uppercase 토픽 kicker + 톱 기사 headline + 주 meta로 구성합니다.
 
-featured 히어로의 fallback은 풀블리드가 아니라 중앙 브랜드 그래픽(`.featured-img.is-brand`)입니다.
-아카이브는 한 페이지(page size 12)이고, 페이지 전환은 슬라이드-업입니다.
+홈의 최신 호에서는 대체 이미지를 생략하고, 카드에서는 장식으로 표시합니다.
+아카이브는 한 페이지에 12개를 보여 줍니다.
 
 ### 이슈 페이지
 
-- 760px 단일 리딩 컬럼.
-- 마스코트 없는 히어로.
-- "2026 W##" 타이틀.
+- 넓은 화면에서 최대 1036px인 본문 바깥 영역과 한 열짜리 상단 소개 영역.
+- 대상 주와 발행 주 표시는 [[generator-render]]의 기간 판정 규칙을 따릅니다.
 - 풀폭 스택 이미지.
 - 회색 take 박스.
 - 본문은 평문 흐름입니다. 카드 프레임 없이 hairline으로 구분하고, 아웃라인 번호 `01`과
@@ -106,8 +104,7 @@ featured 히어로의 fallback은 풀블리드가 아니라 중앙 브랜드 그
 
 ## 공유 CSS
 
-[articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)가 유일한 정본 스타일시트입니다.
-서빙되는 CSS는 이 파일 하나뿐입니다. 담고 있는 것은 다음과 같습니다.
+[styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)에는 다음 공통 규칙이 있습니다.
 
 - 디자인 토큰 — `--space-*`·`--radius-*`·`--shadow-*`·색·`--focus-ring`.
 - 반응형 breakpoint.
@@ -122,8 +119,8 @@ featured 히어로의 fallback은 풀블리드가 아니라 중앙 브랜드 그
 [articles/en/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/en/archive.html)에서 제공하며, 배포 URL은 `/en/`으로 시작합니다.
 
 영문 홈에는 번역이 있는 호만 표시합니다. 영문 아카이브는 번역이 없는 호도 한국어 제목과
-`Korean only` 배지로 표시하고 한국어 원문에 연결합니다. 두 발행 인덱스의 선택 필드
-`en: { title, summary, html, md }`가 번역본 표시 정보를 제공합니다.
+`Korean only` 배지로 표시하고 한국어 원문에 연결합니다. `en`에는 제목과 요약, HTML·Markdown 경로가
+있습니다. 영문판의 `reader_brief`가 있으면 영문 화면에서 이를 사용합니다.
 날짜 인덱스의 주간호 항목도 대응하는 주간 인덱스와 같은 영문 주차 경로를 가리킵니다.
 
 언어 버튼은 이미 있는 페이지로 이동하며, 클릭할 때 번역하지 않습니다.
@@ -191,9 +188,9 @@ URL parity는 `assemble-site-url-parity.test.js`가 검증합니다.
 - 페이지 배경 순백 `#ffffff` — `.homepage`·`.newsletter-issue-page`. 그라디언트 없는 풀블리드입니다.
 - issue hero는 장식 glow 없는 평문 — 테스트가 `.issue-hero::before`가 **없다**는 것을 assert합니다.
 - `.archive-page-button.is-current` 배경 `#0066cc`.
-- archive-grid 컬럼 — 1fr → `@700px`에서 2col → `@1000px`에서 `.archive-page`·`.latest-grid` 3col.
-- `.featured-hero` grid + `.featured-thumb` 16:9 + `.featured-title` clamp.
-- 이슈 페이지 `.wrap` `min(100% - 44px, 760px)`.
+- 아카이브 그리드의 열 수는 기본 1개, 700px부터 2개, 1000px부터 3개입니다.
+- 홈의 `.reader-issue` 기본 그리드는 `minmax(0, 1fr)`입니다.
+- 이슈 페이지 `.wrap`의 기본 너비는 `min(100% - 44px, 1036px)`입니다.
 - issue-hero 단일 컬럼 — `grid-template-columns: 1fr`.
 - `.issue-story-number`·`.camera-hal-takeaway`.
 - `:root`의 `--text-tertiary` `#6e6e73` — 정렬 chevron은 data URI라 `var()`를 못 씁니다.
@@ -203,7 +200,7 @@ URL parity는 `assemble-site-url-parity.test.js`가 검증합니다.
 예를 들어 `.newsletter-card,\n.archive-card`처럼 콤마 뒤 개행까지 맞아야 합니다.
 
 같은 테스트가 `index.html`의 마크업도 리터럴로 assert합니다.
-featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
+최신 호, 별도 헤드라인, 최신 소식과 내비게이션이 대상입니다.
 
 **→ 디자인 의도를 바꾸려면 테스트를 함께 수정해야 합니다.**
 이것은 게이트를 약화하는 것이 아니라 바뀐 의도를 반영하는 것입니다. 둘을 구별하세요.
@@ -243,11 +240,10 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 - **날짜 폴더는 구 레이아웃으로 남습니다** — `issue.json`이 없어 재렌더가 불가능하기 때문입니다.
   daily 시절 페이지를 그대로 두기로 한 결정은 #777에서 아카이브 유지로 종결했습니다.
 
-  여기서 헷갈리기 쉬운 점이 하나 있습니다. 이 날짜 폴더는 **과거의 잔재만이 아닙니다.**
-  지금의 weekly 생성도 매주 날짜 폴더와 주차 폴더를 같이 씁니다. 예를 들어 2026-07-27 생성은
-  `2026-07-27/`에 `index.html`·`newsletter.md`를, `2026-W31/`에는 거기에 더해 `issue.json`까지
-  썼습니다. 그래서 `issue.json`이 없는 날짜 폴더는 발행할 때마다 하나씩 늘어납니다
-  (2026-08-07 기준 46개 폴더 중 31개).
+  전환기에는 두 경로를 함께 썼습니다. 예를 들어 2026-07-27 생성은 `2026-07-27/`에
+  HTML·Markdown을, `2026-W31/`에 그 두 파일과 `issue.json`을 썼습니다.
+  현재 [생성 코드](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-publish-decision.js)는 주간 경로만 만듭니다.
+  과거 날짜 경로는 기존 링크를 유지하기 위해 남겨 둡니다.
 
 관련 페이지: [[generator-render]], [[generator-validate]], [[generator-publish]], [[github-workflows]], [[weekly-newsletter-model]].
 
@@ -256,6 +252,9 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 - [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html)
 - [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html)
 - [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css)
+- [articles/css/homepage.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/homepage.css)
+- [articles/en/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/en/index.html)
+- [articles/en/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/en/archive.html)
 - [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js)
 - [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js)
 - [articles/assets/js/site-intro.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-intro.js)
@@ -265,5 +264,5 @@ featured 히어로·"최신 소식" 섹션·nav 마크업이 대상입니다.
 - [homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)
 
 ---
-**출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/assets/js/site-intro.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-intro.js) · [articles/css/site-intro.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/site-intro.css) · [articles/learning/ai-engineering/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/learning/ai-engineering/index.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/css/learning.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/learning.css) · [src/shared/test/workflow/learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js)  
-*마지막 갱신: 2026-11-21*
+**출처(repo 원본):** [index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/index.html) · [articles/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/archive.html) · [articles/assets/js/site-intro.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-intro.js) · [articles/css/site-intro.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/site-intro.css) · [articles/learning/ai-engineering/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/learning/ai-engineering/index.html) · [articles/css/styles.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/styles.css) · [articles/css/learning.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/learning.css) · [src/shared/test/workflow/learning-page.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/learning-page.test.js) · [articles/assets/js/newsletter-archive.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/newsletter-archive.js) · [articles/assets/js/site-header.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/assets/js/site-header.js) · [src/generator/publish/assemble-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/assemble-site.js) · [src/generator/validate/validate-site.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/validate/validate-site.js) · [src/shared/test/workflow/homepage-archive.test.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/test/workflow/homepage-archive.test.js) · [articles/css/homepage.css](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/css/homepage.css) · [articles/en/index.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/en/index.html) · [articles/en/archive.html](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/articles/en/archive.html) · [src/generator/publish/orchestrator-publish-decision.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/orchestrator-publish-decision.js)  
+*마지막 갱신: 2026-12-15*

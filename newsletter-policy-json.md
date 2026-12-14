@@ -20,9 +20,11 @@
   `direct_aosp_camera`, `camera_driver_image_pipeline`, `android` 셋입니다.
 - `editorialPriority`는 다섯 bucket 전체의 편집 순서입니다. `direct_aosp_camera` →
   `cpp_ai_tooling_fallback` → `android` → `generic_tech_watchlist` → `camera_driver_image_pipeline`
-  순이며, 결정론 정렬과 coverage 재조정이 1차 기준으로 씁니다.
+  순입니다. [coverage 조정](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)의 기본 정렬이 이 순서를 씁니다.
+  `issuePlanning` 실험에서는 이벤트 순서를 추가로 적용합니다.
 - `independentMainBuckets`는 카메라 기사 수에도 보조 상한에도 세지 않는 독립 main 주제입니다.
   `cpp_ai_tooling_fallback` 하나입니다(예전에는 supporting이었습니다).
+- `collectionIndependentBucketMin: 1`은 검토할 독립 주제 후보의 보존 목표입니다. 발행 수를 보장하지 않습니다.
 - `driverMainMaxAllowed: 2` — driver/image pipeline main 기사는 주간호당 최대 2개입니다.
 - `supportingMainBuckets`는 main 기사가 될 수는 있지만 한 호에 최대 1개(`supportingMainMaxAllowed`)인
   주제입니다. `android_supporting` 하나입니다.
@@ -44,7 +46,8 @@
 
 ### `qualityGatePolicy` — 발행을 막는 조건
 
-- quality threshold는 `threshold: 60`입니다.
+- 품질 기준값은 `threshold: 60`입니다. [publish-status.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publish-status.js)가
+  `final_publish_ready`의 조건 중 하나로 검사합니다. 점수만으로 품질 관문을 통과할 수 없습니다.
 - `hardFailConditions` 배열에 **협상 불가능한 차단 사유**가 들어 있습니다. 포함되는 조건은
   `source-less main article`, `source candidate binding failure`, `missing dated evidence`,
   `fact-check must_fix`, `duplicate source URL`,
@@ -62,12 +65,12 @@
 - `sourceEligibilityPolicy` — mailing-list 패치가 main article이 될 자격.
 - `selectionScoringPolicy` — `mainArticleScoreThreshold: 42`. main article 점수 임계값이며 코드가 결정론적으로 씁니다.
 
-## 짚어둘 점
+## 정책 변경 경로
 
-CLAUDE.md는 이 파일을 "article count, bucket, selection window, quality threshold, hard-fail condition의
-source of truth"라고 서술합니다. 실제 코드를 보면 **그 키들이 모두 존재하고**, 거기에 더해
-weekly/catch-up/headline/publish-mode 정책 키까지 함께 담고 있습니다.
+[AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md)에 따라 이 JSON을 먼저 수정하고 `npm.cmd run sync:policy-docs`를 실행합니다.
+[정책 로더](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/newsletter-policy.js)의 필수 차단 조건과 값 검사를 그대로 유지하세요.
+수집 출처의 변경 절차는 [[agents-src]]에 따로 있습니다.
 
 ---
-**출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json)  
-*마지막 갱신: 2026-09-20*
+**출처(repo 원본):** [src/shared/config/newsletter-policy.json](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/config/newsletter-policy.json) · [AGENTS.md](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/AGENTS.md) · [src/shared/common/newsletter-policy.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/shared/common/newsletter-policy.js) · [src/generator/publish/publish-status.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/publish/publish-status.js) · [src/generator/select/coverage-reconciliation.js](https://github.com/TTolsun/camera-hal-sw-newsletter/blob/main/src/generator/select/coverage-reconciliation.js)  
+*마지막 갱신: 2026-12-15*
